@@ -4,7 +4,8 @@ Role/state spoken-label maps for Classic Speech.
 
 This version does two separate passes for states:
 1. Harvest all positive spoken labels from NVDA's internal _stateLabels table.
-2. Harvest all negative spoken labels from NVDA's internal _negativeStateLabels table.
+2. Harvest explicit native negative labels and the native generated SORTED
+   negative used when NVDA reports sort removal.
 
 Then, for any State enum members that still have no spoken label entry at all,
 we add a conservative fallback based on the enum name so the full semantic state
@@ -67,26 +68,49 @@ ROLE_LABEL_ALIASES = {
 CUSTOM_STATE_MAP = {}
 
 
-def _get_nvda_role_map():
-    role_map = {}
+def _get_nvda_role_candidates():
+    """Retain every native identity sharing a translated spoken label."""
+    candidates = {}
     try:
         role_labels = getattr(ctRoleModule, "_roleLabels", {})
         for role in controlTypes.Role:
             label = _norm(role_labels.get(role))
-            if not label:
-                continue
-            role_map[label] = role.name.lower()
+            if label:
+                candidates.setdefault(label, []).append(role.name.lower())
     except Exception as e:
         log.debug(f"Role introspection failed: {e}")
         return {}
-    return role_map
+    return {label: tuple(roles) for label, roles in candidates.items()}
+
+
+def _get_nvda_role_map():
+    # Ambiguous rows have no single canonical ID until focus validation. Keep
+    # their spoken key, not whichever enum happened to be visited last.
+    return {label: roles[0] if len(roles) == 1 else label
+            for label, roles in _get_nvda_role_candidates().items()}
+
+
+def get_native_negative_state_labels():
+    """Explicit native negatives plus SORTED, emitted on native sort removal.
+
+    Do not manufacture negatives for all State members: negativeDisplayString
+    has a generic fallback even for states NVDA never reports negatively.
+    Evaluate the property each time so native translation stays authoritative.
+    """
+    labels = dict(getattr(ctStateModule, "_negativeStateLabels", {}))
+    sorted_state = getattr(controlTypes.State, "SORTED", None)
+    if sorted_state is not None:
+        negative = getattr(sorted_state, "negativeDisplayString", None)
+        if negative:
+            labels[sorted_state] = negative
+    return labels
 
 
 def _get_nvda_state_map():
     state_map = {}
     try:
         positive_labels = getattr(ctStateModule, "_stateLabels", {})
-        negative_labels = getattr(ctStateModule, "_negativeStateLabels", {})
+        negative_labels = get_native_negative_state_labels()
 
         # Pass 1: positive spoken labels actually defined by NVDA.
         for state in controlTypes.State:
@@ -118,6 +142,7 @@ def _get_nvda_state_map():
     return state_map
 
 
+ROLE_LABEL_CANDIDATES = _get_nvda_role_candidates()
 ROLE_MAP = _get_nvda_role_map() or FALLBACK_ROLE_MAP
 STATE_MAP = _get_nvda_state_map() or FALLBACK_STATE_MAP
 

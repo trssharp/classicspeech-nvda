@@ -241,7 +241,18 @@ class TokenEditorPanel(wx.Panel):
 		shape["mutedLabels"] = []
 		self.shapeConfig = shape
 		self._loadEditorsFromShapeConfig()
-		self.apply_live(save=True)
+		dialog = wx.GetTopLevelParent(self)
+		if hasattr(dialog, "_acceptImmediateReset"):
+			def save_reset():
+				# Controls own token fields; accepted runtime owns timing here.
+				self.apply_live(save=True)
+			dialog._acceptImmediateReset(
+				save_reset, lambda: self.apply_live(save=False),
+				[("shapeData", key) for key in ("order", "renames", "mutedLabels")],
+			)
+		else:
+			self.apply_live(save=True)
+		return True
 
 	def get_working_order(self):
 		self._refreshWorkingConfigFromControls()

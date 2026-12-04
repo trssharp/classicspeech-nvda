@@ -119,6 +119,7 @@ li { margin: .25em 0; }
 <h2 id="general-settings">General Settings</h2>
 <p>Open this dialog from the NVDA menu: Preferences, then ClassicSpeech, then General Settings. The dialog is called ClassicSpeech Settings, and its Categories list has eleven pages, described below in order.</p>
 <p>Next to the OK button there is a reset button whose name depends on the page: <strong>Reset Profile Now</strong> on Verbosity, <strong>Reset Tokens to Defaults Now</strong> on Token Editor, and <strong>Reset Key Labels to Defaults Now</strong> on Key Labels. Other pages have no reset button.</p>
+<p>Choosing No at a reset confirmation changes nothing. A confirmed reset takes effect immediately for that category and is not undone by Cancel. It does not accept unrelated pending changes: use Apply or OK to accept those, or Cancel to discard them.</p>
 
 <h3 id="verbosity">Verbosity</h3>
 <p>Choose how much ClassicSpeech says about each object. A verbosity profile is a named set of these choices.</p>
@@ -160,6 +161,8 @@ li { margin: .25em 0; }
 </ul>
 </li>
 </ul>
+<p>Renames and mutes belong to individual labels. Changing "checked" does not change "not checked"; edit that separate row if you want to change it too. The same independence applies to "sorted" and "not sorted". Removing a rename with Delete does not unmute the item.</p>
+<p>Replacement text is literal, including percent signs and text such as <code>%(missing)s</code>; it is not a configuration-variable reference. Native roles that share a spoken label, such as the two frame roles, use the same editor row, with the focused object's role determining the underlying identity.</p>
 <p><strong>Reset Tokens to Defaults Now</strong> clears every rename and mute and restores the default order.</p>
 
 <h3 id="speech-timing">Speech Timing</h3>
@@ -175,7 +178,7 @@ li { margin: .25em 0; }
 <p>These options change text before it reaches your synthesizer.</p>
 <ul>
 <li><strong>Announce new lines during Say All</strong>: speak a message at each line break while NVDA reads continuously. <strong>New line message</strong> sets the words. Default: off, with the message "new line".</li>
-<li><strong>Split mixed-case words, such as SayAll into Say All</strong>. Default: off.</li>
+<li><strong>Split mixed-case words, such as SayAll into Say All</strong>. Default: off. This applies to text content, not recognized role and state labels. For example, NVDA's submenu state remains recognizable so a Token Editor rename such as "pulldown" can be applied. Configured replacement labels are spoken as entered.</li>
 <li><strong>Suppress dashes inside words, such as sister-in-law</strong>: read the parts as separate words without saying "dash". Default: off.</li>
 <li><strong>Spell alphanumeric data</strong>: spell words that mix letters and digits, such as a part number.
 <ul>

@@ -264,13 +264,32 @@ class VerbosityPanel(wx.Panel):
 		if result != wx.YES:
 			return
 
-		_clear_profile_override(self.currentEditProfile)
-		_clear_profile_behavior_override(self.currentEditProfile)
-		self.profileConfig = _clone_profile_from_manager(self.currentEditProfile)
-		self.profileBehavior = _get_profile_behavior(self.currentEditProfile)
-		self._loadEditorsFromProfileConfig()
-		self._refreshWorkingConfigFromControls()
-		self.apply_live(save=True)
+		def save_reset():
+			_clear_profile_override(self.currentEditProfile)
+			_clear_profile_behavior_override(self.currentEditProfile)
+			self.profileConfig = _clone_profile_from_manager(self.currentEditProfile)
+			self.profileBehavior = _get_profile_behavior(self.currentEditProfile)
+			self._loadEditorsFromProfileConfig()
+			self._refreshWorkingConfigFromControls()
+			# Clearing overrides is the entire persistence operation. Saving the
+			# legacy combined profile would also accept global shape and activation.
+			manager = _get_live_verbosity_manager()
+			if manager is not None and manager.current_profile == self.currentEditProfile:
+				_apply_profile_behavior_runtime(self.profileConfig, self.profileBehavior)
+
+		dialog = wx.GetTopLevelParent(self)
+		if hasattr(dialog, "_acceptImmediateReset"):
+			dialog._acceptImmediateReset(
+				save_reset, lambda: self.apply_live(save=False),
+				[(key, self.currentEditProfile) for key in ("profileData", "profileBehaviorData")]
+				+ [("positionMode",), ("readEditFieldContents",)],
+			)
+		else:
+			save_reset()
+			self.apply_live(save=False)
+		self.savedProfiles[self.currentEditProfile] = copy.deepcopy(self.profileConfig)
+		self.savedBehaviors[self.currentEditProfile] = copy.deepcopy(self.profileBehavior)
+		return True
 
 	def get_working_profile_name(self):
 		return _profile_name_from_choice(

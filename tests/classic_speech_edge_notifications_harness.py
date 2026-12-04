@@ -427,13 +427,12 @@ class EdgeNotificationsPanelTests(unittest.TestCase):
         self.assertEqual(panel.getEnabledActivityIds(), ("PageLoading",))
         self.assertEqual(changes, [True])
 
-    def test_every_activity_toggle_uses_deferred_native_state_and_changes_only_that_id_once(self):
-        """Exercise every real checklist row through RenameListPanel's queue.
+    def test_every_activity_toggle_reads_post_toggle_native_state_and_changes_only_that_id_once(self):
+        """Exercise every real checklist row through native post-toggle delivery.
 
-        CustomCheckListBox emits before it flips its native check state.  This
-        deliberately queues the real callback for each canonical Edge ID, then
-        applies the native flip before draining it.  Both directions prove a
-        row cannot accidentally add/remove a neighboring activity.
+        wx MSW Check/Toggle happens before EVT_CHECKLISTBOX is sent.
+        Both directions prove synchronous capture, no queued synchronization,
+        and that a row cannot accidentally add/remove a neighboring activity.
         """
         wx = sys.modules["wx"]
         queued = []
@@ -448,13 +447,10 @@ class EdgeNotificationsPanelTests(unittest.TestCase):
                 changes = []
                 panel._onChange = lambda: changes.append(True)
                 event = _ChecklistEvent(index)
+                panel.listCtrl.checked[index] = True
                 panel.onChecklistToggled(event)
                 self.assertEqual(event.skipCount, 1)
-                self.assertEqual(changes, [])
-                self.assertEqual(len(queued), 1)
-                panel.listCtrl.checked[index] = True
-                callback, args, kwargs = queued.pop()
-                callback(*args, **kwargs)
+                self.assertEqual(queued, [])
                 self.assertEqual(panel.getEnabledActivityIds(), (activity_id,))
                 self.assertEqual(changes, [True])
 
@@ -463,13 +459,10 @@ class EdgeNotificationsPanelTests(unittest.TestCase):
                 changes = []
                 panel._onChange = lambda: changes.append(True)
                 event = _ChecklistEvent(index)
+                panel.listCtrl.checked[index] = False
                 panel.onChecklistToggled(event)
                 self.assertEqual(event.skipCount, 1)
-                self.assertEqual(changes, [])
-                self.assertEqual(len(queued), 1)
-                panel.listCtrl.checked[index] = False
-                callback, args, kwargs = queued.pop()
-                callback(*args, **kwargs)
+                self.assertEqual(queued, [])
                 self.assertEqual(
                     panel.getEnabledActivityIds(),
                     tuple(candidate for candidate in all_ids if candidate != activity_id),
