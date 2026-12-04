@@ -733,14 +733,16 @@ class AuditionDialogTests(AuditionFixture, unittest.TestCase):
     def test_inherited_runtime_rate_only_routes_without_selector_trigger(self):
         from unittest.mock import patch
         from globalPlugins._speech_core import prosody_routing as routing
-        import synthDriverHandler
+        # Model the NVDA boundary explicitly; CI has source, not an installed module.
+        synthDriverHandler = SimpleNamespace(getSynth=lambda: self.driver)
         from speech.commands import RateCommand
         import speech.commands as commands
         class ConfigProfileTriggerCommand:
             pass
         record = {"baseline": {"voice": "voiceB", "variant": "variantA"},
                   "overrides": {"rate": 66}, "inheritNVDA": True}
-        with patch.object(routing, "_voice_profile_registry", return_value={
+        with patch.dict(sys.modules, {"synthDriverHandler": synthDriverHandler}), \
+             patch.object(routing, "_voice_profile_registry", return_value={
             self.driver.name: {"focusNavigation": record}
         }), patch.object(synthDriverHandler, "getSynth", return_value=self.driver), \
              patch.object(routing, "settings_gui_open", return_value=False), \
