@@ -107,6 +107,7 @@ class VoiceProfileControls:
 		# selected voice refresh its inherited dependent values without replacing
 		# the Voice combo that raised the change event.
 		self._controls_by_setting_id = {}
+		self._refresh_depth = 0
 
 	def _include(self, setting):
 		return bool(getattr(setting, "id", "")) and not setting.id.startswith("_")
@@ -124,6 +125,11 @@ class VoiceProfileControls:
 		return ProfileSetting(setting.id, _label(setting), kind, setting)
 
 	def set_value(self, setting_id: str, value) -> None:
+		# EnhancedInputSlider.SetValue synchronously emits EVT_SLIDER. Keep the
+		# native setter/events (including accessibility notifications), but do not
+		# turn display refreshes into explicit edits or audition transactions.
+		if self._refresh_depth:
+			return
 		if setting_id not in {setting.setting_id for setting in self.settings}:
 			raise KeyError(setting_id)
 		self.snapshot[setting_id] = value
@@ -201,6 +207,7 @@ class VoiceProfileControls:
 				# Harness controls need only the same setter surface as wx controls.
 				pass
 
+		self._refresh_depth += 1
 		try:
 			for setting_id, profile_setting in settings_by_id.items():
 				if setting_id == skip_setting_id:
@@ -222,6 +229,9 @@ class VoiceProfileControls:
 					control.SetSelection(selection)
 		except Exception:
 			return False
+		finally:
+			# Nested synchronous refreshes must not release their caller's guard.
+			self._refresh_depth -= 1
 		self.settings = fresh
 		return True
 

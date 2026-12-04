@@ -133,6 +133,9 @@ def _resolve_profile_snapshot(record):
     baseline = record.get("baseline")
     overrides = record.get("overrides")
     if isinstance(baseline, dict) and isinstance(overrides, dict):
+        if record.get("inheritNVDA") is True:
+            # No selectors: unedited settings follow NVDA, even after reopening.
+            return {key: value for key, value in overrides.items() if value is not None}
         snapshot = {}
         # Voice and Variant are selectors, not stale dependent settings. Preserve
         # both selected baseline selectors, then let explicit overrides win.

@@ -198,12 +198,13 @@ class VoiceProfileStore:
 		self.synth_id = get_synth_id(driver)
 		self._section = section if section is not None else _ensure_classic_speech_section()
 		self._opening_section = _to_plain_data(self._section)
+		# Explicit provenance survives saving; ambiguous old baselines are not migrated.
+		self._opening_snapshot = _supported_snapshot(driver)
+
 		self._working_registry = _load_registry(self._section.get("voiceProfileData", "{}"))
 		if not isinstance(self._working_registry, dict):
 			self._working_registry = {}
-		# A Voice Profiles transaction always owns the complete editable set.
-		# This avoids a category becoming routable only after a control-change
-		# event happens to materialize its record.
+		# Materialize editor rows, but do not persist untouched inherited rows.
 		for row in self.rows:
 			if row.editable:
 				self._profile_record(row.profile_id)
@@ -223,8 +224,9 @@ class VoiceProfileStore:
 		synth_profiles = self._working_registry.setdefault(self.synth_id, {})
 		record = synth_profiles.get(profile_id)
 		if record is None:
-			record = {"baseline": _supported_snapshot(self.driver), "overrides": {}}
+			record = {"baseline": {}, "overrides": {}, "inheritNVDA": True}
 			synth_profiles[profile_id] = record
+
 		return record
 
 	def _is_new_record(self, record) -> bool:
@@ -235,21 +237,31 @@ class VoiceProfileStore:
 		_debug(f"reset all overrides synth={self.synth_id} profiles={sorted(self._working_registry.get(self.synth_id, {}))}")
 		self._working_registry.pop(self.synth_id, None)
 
+
 	def get_snapshot(self, profile_id: str):
 		"""Return the editor's resolved, display-only baseline plus overrides."""
 		record = self._profile_record(profile_id)
 		if not self._is_new_record(record):
 			# Migration choice: keep old flat snapshots as full explicit overrides.
 			return record
-		resolved = dict(record["baseline"])
+		resolved = dict(self._opening_snapshot if record.get("inheritNVDA") is True else record["baseline"])
 		resolved.update(record["overrides"])
 		return resolved
+
+	def get_audition_snapshot(self, profile_id: str) -> dict:
+		"""Resolve explicitly inherited categories against this dialog's NVDA state."""
+		record = self._profile_record(profile_id)
+		if self._is_new_record(record) and record.get("inheritNVDA") is True:
+			return self.get_snapshot(profile_id)
+		return self.get_preview_snapshot(profile_id)
 
 	def get_preview_snapshot(self, profile_id: str) -> dict:
 		"""Return voice first plus only explicit overrides for a safe preview."""
 		record = self._profile_record(profile_id)
 		if not self._is_new_record(record):
 			return dict(record)
+		if record.get("inheritNVDA") is True:
+			return {key: value for key, value in record["overrides"].items() if value is not None}
 		preview = {}
 		for selector_id in (_VOICE_SETTING_ID, _VARIANT_SETTING_ID):
 			if selector_id in record["baseline"]:
@@ -294,6 +306,9 @@ class VoiceProfileStore:
 			# Preserve legacy compatibility for non-selector edits.
 			record[setting_id] = _to_plain_data(value)
 			return
+		if record.get("inheritNVDA") is True:
+			# Variant probes must use this opening Voice, not a serialized baseline.
+			record["baseline"] = copy.deepcopy(self._opening_snapshot)
 		set_voice_record_value(
 			record,
 			self.driver,
@@ -302,6 +317,8 @@ class VoiceProfileStore:
 			capture_voice=self._capture_voice_baseline,
 			capture_variant=self._capture_variant_baseline,
 		)
+		if setting_id in {_VOICE_SETTING_ID, _VARIANT_SETTING_ID}:
+			record.pop("inheritNVDA", None)
 		if explicit and setting_id not in {_VOICE_SETTING_ID, _VARIANT_SETTING_ID}:
 			# In live audition the control shows actual post-selector defaults,
 			# which may differ from an older captured baseline. A deliberate edit
@@ -312,7 +329,7 @@ class VoiceProfileStore:
 		"""Return every synthesizer's working profiles, ready for a voice profiles file."""
 		from .voice_profile_packages import shareable_profiles
 
-		return shareable_profiles(self._working_registry)
+		return shareable_profiles(self._persistable_registry())
 
 	def import_profiles(self, synthesizers) -> list:
 		"""Replace the working profiles for each synthesizer and category in ``synthesizers``.
@@ -329,9 +346,23 @@ class VoiceProfileStore:
 		_debug(f"imported profiles for synths={sorted(synthesizers)}")
 		return sorted(synthesizers)
 
+	def _persistable_registry(self) -> dict:
+		"""Keep untouched inherited rows absent; never rewrite another synth."""
+		registry = copy.deepcopy(self._working_registry)
+		profiles = registry.get(self.synth_id, {})
+		for profile_id, record in list(profiles.items()):
+			if self._is_new_record(record) and record.get("inheritNVDA") is True:
+				if not record["overrides"]:
+					del profiles[profile_id]
+				else:
+					record["baseline"] = {}
+		if not profiles:
+			registry.pop(self.synth_id, None)
+		return registry
+
 	def apply(self) -> None:
-		"""Commit every working profile and persist it through NVDA's config manager."""
-		payload = _dump_registry(self._working_registry)
+		"""Persist deliberate profiles, leaving untouched categories native."""
+		payload = _dump_registry(self._persistable_registry())
 		_debug(f"apply synth={self.synth_id} registry={payload}")
 		self._section["voiceProfileData"] = payload
 		try:
@@ -349,6 +380,7 @@ class VoiceProfileStore:
 
 	def cancel(self) -> None:
 		_replace_section_contents(self._section, self._opening_section)
+
 		self._working_registry = _load_registry(self._opening_section.get("voiceProfileData", "{}"))
 		if not isinstance(self._working_registry, dict):
 			self._working_registry = {}

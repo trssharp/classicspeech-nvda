@@ -128,7 +128,7 @@ class VoiceProfilesDialog(wx.Dialog):
 		audition = getattr(self, "_audition", None)
 		if audition is not None:
 			try:
-				audition.select(self.store.get_preview_snapshot(profile_id) if profile_id else None)
+				audition.select(self.store.get_audition_snapshot(profile_id) if profile_id else None)
 			except Exception:
 				log.exception("ClassicSpeech Voice Profiles live audition failed")
 
