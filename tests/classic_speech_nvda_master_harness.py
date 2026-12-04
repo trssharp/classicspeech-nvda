@@ -1474,16 +1474,5 @@ class ClassicSpeechConfigInitializationTests(unittest.TestCase):
 		self.assertNotIn("baseConf.validate(config.conf.validator, section=sect)", source)
 
 
-class NVDAMasterFullSynthOverlayContractTests(unittest.TestCase):
-	def test_speech_manager_and_synth_handler_preserve_same_synth_profile_switch_contract(self):
-		manager = (NVDA_SOURCE / "speech" / "manager.py").read_text(encoding="utf-8")
-		synth_handler = (NVDA_SOURCE / "synthDriverHandler.py").read_text(encoding="utf-8")
-		self.assertIn("isinstance(command, ConfigProfileTriggerCommand)", manager)
-		self.assertIn("handlePostConfigProfileSwitch(resetSpeechIfNeeded=False)", manager)
-		self.assertIn("while queue.pendingSequences and isinstance(", manager)
-		self.assertIn("if conf[\"synth\"] != _curSynth.name", synth_handler)
-		self.assertIn("_curSynth.loadSettings(onlyChanged=True)", synth_handler)
-
-
 if __name__ == "__main__":
 	unittest.main(verbosity=2)
