@@ -1084,13 +1084,56 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
             return False
         return False
 
+    def _semantic_text_processing_indices(self, sequence):
+        """Protect native labels only on paths that will interpret UI semantics.
+
+        Classify before literal transforms erase label identity. Use indexed
+        copies so repeated equal strings (a name and a state, for example) do
+        not protect one another. Never install aliases for transformed text.
+        """
+        if (
+            self._is_review_cursor_literal_script_active()
+            or self._is_review_cursor_status_script_active()
+            or (self._is_object_navigation_script_active() and not get_object_navigation_processing_enabled())
+            or has_range_marks(sequence)
+            or is_history_list_focus(sequence)
+            or not self.processor.should_process(sequence)
+            or self.processor.should_bypass_literal_review(sequence)
+        ):
+            return set()
+        context = self.processor._get_focus_context()
+        if self.processor._is_spelling_sequence(sequence, context):
+            return set()
+        from ._speech_core.base_classifier import classify_tokens
+
+        class SourceText(str):
+            pass
+
+        indexed = [SourceText(item) if isinstance(item, str) else item for item in sequence]
+        indices = {id(item): index for index, item in enumerate(indexed) if isinstance(item, str)}
+        protect_name = self.processor._should_protect_leading_control_name(sequence)
+        first = next((index for index, item in enumerate(sequence) if isinstance(item, str) and item.strip()), None)
+        # An actual accessible name remains literal even when its spelling is
+        # itself a native state label (including outside a dialog).
+        focus = api.getFocusObject()
+        if first is not None and focus is not None:
+            name = getattr(focus, "name", None)
+            if name and self.processor._normalize_accessible_label_text(sequence[first]) == self.processor._normalize_accessible_label_text(name):
+                protect_name = True
+        tokens = classify_tokens(indexed, context=context, protect_first_name=protect_name)
+        return {
+            indices[id(source)]
+            for token in tokens if token.kind in {"role", "state"}
+            for source in token.source if id(source) in indices
+        }
+
     def _apply_text_processing(self, speechSequence):
         """Apply text-only processors at the speech-hook boundary.
 
-        Text processors operate on literal string data and must be independent
-        from semantic role demotion / formatting bypasses. This lets editor,
-        Say All, and command-wrapped text sequences use the same transformation
-        path while still preserving non-string speech commands.
+        Literal text uses the same transformations across editor, Say All and
+        command-wrapped sequences. Native role/state slots are identified before
+        those transformations so the semantic formatter can still recognize,
+        rename or mute their exact original labels. Names and values stay literal.
         """
         try:
             textProcessor = getattr(self.processor, "text_processor", None)
@@ -1101,9 +1144,15 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
             except Exception:
                 repeatedMode = "unknown"
             allowNumberModes = not self._sequence_is_character_navigation(speechSequence)
+            try:
+                preserveIndices = self._semantic_text_processing_indices(speechSequence)
+            except Exception:
+                log.debug("ClassicSpeech: semantic text protection unavailable", exc_info=True)
+                preserveIndices = ()
             processed = textProcessor.process_literal_sequence(
                 speechSequence,
                 allow_number_modes=allowNumberModes,
+                preserve_indices=preserveIndices,
             )
             if processed != list(speechSequence):
                 speechSequence.clear()

@@ -467,14 +467,27 @@ class ClassicSpeechDialog(SettingsDialogTransactionMixin, wx.Dialog):
 	def onCategoryChanged(self, evt):
 		self._showPanelByIndex(evt.GetIndex())
 
+	def _acceptImmediateReset(self, reset_saved, preview_reset, paths):
+		from .token_reset_transaction import accept_reset
+		accept_reset(self, reset_saved, preview_reset, paths)
+		self._markDirty()
+
 	def onResetCurrentProfile(self, evt):
 		index = self._getSelectedCategoryIndex()
 		if index == 0:
 			self.verbosityPanel.reset_current_profile()
-			self._captureTransactionBaseline()
 		elif index == 1:
 			self.tokenEditorPanel.reset_tokens_to_defaults()
-			self._captureTransactionBaseline()
 		elif index == 7:
+			# Key-label persistence is already scoped. Rebase that domain only,
+			# and only if the existing confirmation actually changed saved data.
+			before = _to_plain_data(_ensure_classic_speech_section().get("keyLabelData", {}))
 			self.keyLabelsPanel.reset_key_labels_to_defaults()
-			self._captureTransactionBaseline()
+			after = _to_plain_data(_ensure_classic_speech_section().get("keyLabelData", {}))
+			if after != before:
+				data = self.keyLabelsPanel.get_working_key_label_config()
+				self._acceptImmediateReset(
+					lambda: _save_key_label_config(data),
+					lambda: self.keyLabelsPanel.apply_live(save=False),
+					[("keyLabelData", "renames"), ("keyLabelData", "mutedLabels")],
+				)

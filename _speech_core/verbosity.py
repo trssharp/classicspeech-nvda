@@ -440,9 +440,9 @@ class VerbosityManager:
         conf = self._config_section()
         shapeSection = conf.get("shapeData", {})
 
-        if hasattr(shapeSection, "dict"):
-            shapeSection = shapeSection.dict()
-        elif not isinstance(shapeSection, dict):
+        from .config_raw import to_plain_data
+        shapeSection = to_plain_data(shapeSection)
+        if not isinstance(shapeSection, dict):
             try:
                 shapeSection = dict(shapeSection)
             except Exception:

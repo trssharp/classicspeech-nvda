@@ -34,9 +34,7 @@ class RenameListPanel(wx.Panel):
 		self._displayLabels = dict(displayLabels or {})
 		self._onChange = onChange
 		self._suspendEvents = False
-		# Deferred native checklist reads must belong to the current population.
-		# A queued callback may otherwise run after a dialog reload or destruction.
-		self._checklistSyncGeneration = 0
+		# Native checklist events are synchronized in their delivery turn.
 		self._checklistSyncDestroyed = False
 		self._compactDisplay = bool(compactDisplay)
 		self._renamePromptTitle = renamePromptTitle
@@ -99,20 +97,14 @@ class RenameListPanel(wx.Panel):
 			return f"{display}, {status}, {self._customDisplaySuffix.format(text=rename)}"
 		return f"{display}, {status}"
 
-	def _invalidateChecklistSync(self):
-		self._checklistSyncGeneration = self.__dict__.get("_checklistSyncGeneration", 0) + 1
-
 	def _onChecklistDestroy(self, evt):
-		# EVT_WINDOW_DESTROY can be delivered while wx is tearing down the panel.
-		# Never let a callback queued before that point touch the dead checklist.
+		# Ignore any late events once this panel (not just a child) is destroyed.
 		if evt is None or not hasattr(evt, "GetEventObject") or evt.GetEventObject() is self:
 			self._checklistSyncDestroyed = True
-			self._invalidateChecklistSync()
 		if evt is not None and hasattr(evt, "Skip"):
 			evt.Skip()
 
 	def populate(self):
-		self._invalidateChecklistSync()
 		selection = self.listCtrl.GetSelection()
 		self._suspendEvents = True
 		try:
@@ -128,7 +120,6 @@ class RenameListPanel(wx.Panel):
 			self._suspendEvents = False
 
 	def loadData(self, renames: dict, mutedLabels=None):
-		self._invalidateChecklistSync()
 		self._workingRenames = dict(renames)
 		self._workingMuted = set(mutedLabels or [])
 		self.populate()
@@ -255,7 +246,11 @@ class RenameListPanel(wx.Panel):
 		self._suspendEvents = True
 		try:
 			self.listCtrl.SetString(idx, self._displayTextFor(label))
-			self.listCtrl.Check(idx, check=(label not in self._workingMuted))
+			checked = label not in self._workingMuted
+			# wx MSW Check emits a state-change notification even if unchanged.
+			# Native input already applied its check before EVT_CHECKLISTBOX.
+			if self.listCtrl.IsChecked(idx) != checked:
+				self.listCtrl.Check(idx, check=checked)
 		finally:
 			self._suspendEvents = False
 
@@ -270,43 +265,21 @@ class RenameListPanel(wx.Panel):
 		self._notifyChanged()
 
 	def onChecklistToggled(self, evt):
-		# CustomCheckListBox also handles this event to emit NVDA accessibility
-		# state-change notifications. Propagate it even while programmatic updates
-		# are suspended; suspension only suppresses ClassicSpeech state changes.
+		# Preserve native propagation, including during programmatic updates.
 		if evt is not None and hasattr(evt, "Skip"):
 			evt.Skip()
-		if self._suspendEvents:
+		if self._suspendEvents or self.__dict__.get("_checklistSyncDestroyed", False):
 			return
 		idx = evt.GetInt() if evt else self._getSelectedIndex()
-		# NVDA's CustomCheckListBox receives this event before its native checked
-		# state has flipped. Reading IsChecked here loses a just-checked item when
-		# the parent dialog saves its live transaction. Let the native handler run
-		# first, then synchronize ClassicSpeech state and notify exactly once.
-		generation = self.__dict__.get("_checklistSyncGeneration", 0)
-		wx.CallAfter(self._syncChecklistToggled, idx, generation)
-
-	def _syncChecklistToggled(self, idx, generation):
-		# Deferred work can outlive a repopulation, reload, or window teardown.
-		# Only the exact checklist generation that queued the work may synchronize.
-		if (
-			self.__dict__.get("_checklistSyncDestroyed", False)
-			or generation != self.__dict__.get("_checklistSyncGeneration", 0)
-			or self._suspendEvents
-		):
-			return
-		if idx == -1 or idx >= len(self._labels):
+		# wxWidgets MSW Check/Toggle precede SendEvent for mouse, Space and +/-.
+		# CustomCheckListBox only supplies accessibility; it does not defer the flip.
+		# Capture now so snapshots, F2 and Delete cannot discard an uncaptured edit.
+		if idx < 0 or idx >= len(self._labels):
 			return
 		try:
 			checked = bool(self.listCtrl.IsChecked(idx))
 		except Exception:
-			# wx may have deleted the native control before its destroy event reaches
-			# this panel. A stale callback must not escape into the event loop.
-			return
-		if (
-			self.__dict__.get("_checklistSyncDestroyed", False)
-			or generation != self.__dict__.get("_checklistSyncGeneration", 0)
-			or self._suspendEvents
-		):
+			# Native teardown may precede delivery of the panel's destroy event.
 			return
 		label = self._labels[idx]
 		if checked:

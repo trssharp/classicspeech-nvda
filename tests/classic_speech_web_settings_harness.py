@@ -543,11 +543,10 @@ class WebBrowseEdgeNotificationsIntegrationTests(unittest.TestCase):
 		)
 		self.assertNotIn("msedge.exe", dialog_source)
 
-	def test_edge_checklist_defers_native_state_read_then_persists_pageloading_through_ok_and_reopen(self):
-		"""A CustomCheckListBox event precedes its checked-state mutation in Edge.
+	def test_edge_checklist_captures_native_state_immediately_then_persists_pageloading_through_ok_and_reopen(self):
+		"""Native checked-state mutation precedes CustomCheckListBox delivery.
 
-		The callback must therefore wait until wx has finished native event handling
-		before Web dialog Apply/OK reads the panel's enabled Activity IDs.
+		Web dialog Apply/OK must see the delivered edit without draining callbacks.
 		"""
 		from globalPlugins._speech_core.settings import edge_notifications_config as edge_config
 		from globalPlugins._speech_core.settings.web import formatting_config as web_formatting_config
@@ -641,44 +640,44 @@ class WebBrowseEdgeNotificationsIntegrationTests(unittest.TestCase):
 		self.addCleanup(setattr, wx, "CallAfter", original_call_after)
 		event = ChecklistEvent(panel._labels.index("PageLoading"))
 
-		# EVT_CHECKLISTBOX is delivered before native CustomCheckListBox flips.
+		# Native wx MSW Check/Toggle precedes EVT_CHECKLISTBOX delivery.
+		panel.listCtrl.checked[event.index] = True
 		panel.onChecklistToggled(event)
 		self.assertEqual(event.skipCount, 1)
-		self.assertEqual(changes, [])
-		self.assertEqual(panel.getEnabledActivityIds(), initial_enabled_ids)
-		self.assertEqual(len(queued), 1)
-		panel.listCtrl.checked[event.index] = True
-		callback, args, kwargs = queued.pop()
-		callback(*args, **kwargs)
+		self.assertEqual(queued, [])
 		self.assertEqual(changes, [True])
 		self.assertEqual(
 			set(panel.getEnabledActivityIds()),
 			set(initial_enabled_ids) | {"PageLoading"},
 		)
 
-		# A queued pre-flip callback belongs to the checklist generation that
-		# received the event. Repopulating/reloading before it runs must discard it
-		# rather than changing the new state or making the dialog dirty.
+		# Reload intentionally replaces an already captured edit. There must be
+		# no deferred synchronization left to overwrite the reloaded state.
 		stalePanel = make_edge_panel()
 		staleChanges = []
 		stalePanel._onChange = lambda: staleChanges.append(True)
 		staleEvent = ChecklistEvent(stalePanel._labels.index("PageLoading"))
-		stalePanel.onChecklistToggled(staleEvent)
-		self.assertEqual(len(queued), 1)
 		stalePanel.listCtrl.checked[staleEvent.index] = True
+		stalePanel.onChecklistToggled(staleEvent)
+		self.assertEqual(staleChanges, [True])
+		self.assertIn("PageLoading", stalePanel.getEnabledActivityIds())
+		self.assertEqual(queued, [])
+		staleChanges.clear()
 		stalePanel.loadData(initial_enabled_ids, {})
-		callback, args, kwargs = queued.pop()
-		callback(*args, **kwargs)
+		self.assertEqual(queued, [])
 		self.assertEqual(staleChanges, [])
 		self.assertEqual(stalePanel.getEnabledActivityIds(), initial_enabled_ids)
+		self.assertFalse(stalePanel.listCtrl.IsChecked(staleEvent.index))
 
-		# Destruction also invalidates queued work. Running the previously queued
-		# callback must be harmless even though a real wx control is already gone.
-		stalePanel.onChecklistToggled(staleEvent)
-		self.assertEqual(len(queued), 1)
+		# Destruction suppresses late events before any native control access.
 		stalePanel._onChecklistDestroy(None)
-		callback, args, kwargs = queued.pop()
-		callback(*args, **kwargs)
+		def destroyed_is_checked(index):
+			self.fail("destroyed checklist must not be read")
+		stalePanel.listCtrl.IsChecked = destroyed_is_checked
+		staleEvent = ChecklistEvent(staleEvent.index)
+		stalePanel.onChecklistToggled(staleEvent)
+		self.assertEqual(staleEvent.skipCount, 1)
+		self.assertEqual(queued, [])
 		self.assertEqual(staleChanges, [])
 		self.assertEqual(stalePanel.getEnabledActivityIds(), initial_enabled_ids)
 
