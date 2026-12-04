@@ -48,6 +48,10 @@ class AuditionFixture:
                 outer.post.emit()
         self.manager = Manager()
         self.raw = copy.deepcopy(self.manager.profiles[0])
+        self.new_session()
+
+    def new_session(self):
+        from globalPlugins._speech_core.settings.voice_profiles_audition import VoiceProfileAudition, VoiceProfileAuditionOverlay
         self.session = VoiceProfileAudition(
             self.driver, active_synth_getter=lambda: self.active,
             cancel_speech=self.cancel,
@@ -432,7 +436,7 @@ class AuditionTests(AuditionFixture, unittest.TestCase):
 
 class AuditionDialogTests(AuditionFixture, unittest.TestCase):
     """Real dialog methods, working store and audition, fake native controls."""
-    def make_dialog(self):
+    def make_dialog(self, registry=None):
         from unittest.mock import Mock, patch
         from globalPlugins._speech_core.settings import voice_profiles_dialog as module
         from globalPlugins._speech_core.settings.voice_profiles_config import VoiceProfileStore
@@ -445,7 +449,8 @@ class AuditionDialogTests(AuditionFixture, unittest.TestCase):
             stub = patch.object(target, name, value, create=True)
             stub.start()
             self.addCleanup(stub.stop)
-        self.section = {"voiceProfileData": "{}"}
+        import json
+        self.section = {"voiceProfileData": json.dumps(registry or {})}
         store = VoiceProfileStore(self.driver, section=self.section)
         with patch.object(module.VoiceProfilesDialog, "_createAudition", return_value=self.session), \
              patch.object(module, "VoiceProfileStore", return_value=store), \
@@ -464,7 +469,7 @@ class AuditionDialogTests(AuditionFixture, unittest.TestCase):
         dialog._profile_value_changed("focusNavigation", "rate", 65)
         self.assertEqual((self.driver.voice, self.driver.rate), ("voiceB", 65))
         dialog.onProfileChanged(SimpleNamespace(GetIndex=lambda: 1))
-        self.assertEqual((self.driver.voice, self.driver.rate), ("voiceA", 40))
+        self.assertEqual(self.values(), self.original)
         dialog.onProfileChanged(SimpleNamespace(GetIndex=lambda: 0))
         self.assertEqual((self.driver.voice, self.driver.rate), ("voiceB", 65))
         dialog.onCancel(None)
@@ -576,9 +581,193 @@ class AuditionDialogTests(AuditionFixture, unittest.TestCase):
         self.assertFalse(self.pre.handlers or self.post.handlers or self.changed.handlers)
 
 
-    def test_controls_show_actual_defaults_and_historical_baseline_edit_is_explicit(self):
+    def test_missing_profiles_inherit_all_opening_values_on_repeated_switches(self):
         dialog = self.make_dialog()
-        # Opening baseline Rate=43, but native selector application resolves 40.
+        before = copy.deepcopy(dialog.store._working_registry)
+        for index in [0, 1, 2, 3, 4, 0, 4, 2, 1, 3, 0]:
+            with self.subTest(index=index):
+                dialog.onProfileChanged(SimpleNamespace(GetIndex=lambda: index))
+                self.assertEqual(self.values(), self.original)
+                self.assertEqual(dialog.currentControls.snapshot, self.original)
+        self.assertEqual(dialog.store._working_registry, before)
+        # Inherited routing and Preview must not reassign native selectors.
+        self.assertEqual(dialog.store.get_preview_snapshot("mouse"), {})
+        dialog.onCancel(None)
+        self.assertEqual(self.values(), self.original)
+
+    def test_missing_profile_nonselector_edits_keep_other_opening_values(self):
+        dialog = self.make_dialog()
+        dialog._profile_value_changed("focusNavigation", "rate", 65)
+        self.assertEqual(self.values(), {**self.original, "rate": 65})
+        dialog._profile_value_changed("focusNavigation", "rate", 43)
+        self.assertEqual(self.values(), self.original)
+        self.assertEqual(dialog.store.get_preview_snapshot("focusNavigation")["rate"], 43)
+        dialog.onProfileChanged(SimpleNamespace(GetIndex=lambda: 1))
+        self.assertEqual(self.values(), self.original)
+        dialog.onProfileChanged(SimpleNamespace(GetIndex=lambda: 0))
+        self.assertEqual(self.values(), self.original)
+        dialog.onCancel(None)
+
+    def test_missing_profile_selector_edit_uses_native_defaults_and_keeps_explicit_edit(self):
+        dialog = self.make_dialog()
+        dialog._profile_value_changed("focusNavigation", "rate", 65)
+        dialog._profile_value_changed("focusNavigation", "voice", "voiceB")
+        self.assertEqual((self.driver.rate, self.driver.pitch, self.driver.breath), (65, 77, 8))
+        self.assertNotIn("inheritNVDA", dialog.store._working_registry[self.driver.name]["focusNavigation"])
+        dialog._profile_value_changed("focusNavigation", "variant", "variantA")
+        self.assertEqual((self.driver.rate, self.driver.pitch, self.driver.breath), (65, 80, 9))
+        dialog.onProfileChanged(SimpleNamespace(GetIndex=lambda: 1))
+        self.assertEqual(self.values(), self.original)
+        dialog.onProfileChanged(SimpleNamespace(GetIndex=lambda: 0))
+        self.assertEqual((self.driver.rate, self.driver.pitch, self.driver.breath), (65, 80, 9))
+        dialog.onCancel(None)
+
+    def test_missing_profile_variant_edit_without_other_edits_uses_native_defaults(self):
+        dialog = self.make_dialog()
+        dialog._profile_value_changed("focusNavigation", "variant", "variantA")
+        self.assertEqual((self.driver.rate, self.driver.pitch, self.driver.breath), (40, 10, 1))
+        self.assertEqual(dialog.currentControls.snapshot, self.values())
+        dialog.onCancel(None)
+
+    def test_reset_recreated_profiles_inherit_opening_not_current_audition(self):
+        dialog = self.make_dialog()
+        dialog._profile_value_changed("focusNavigation", "voice", "voiceB")
+        dialog._profile_value_changed("focusNavigation", "rate", 91)
+        dialog.store.reset_all_overrides()
+        self.assertNotIn(self.driver.name, dialog.store._working_registry)
+        dialog._auditionProfile("focusNavigation")
+        self.assertEqual(self.values(), self.original)
+        dialog.onProfileChanged(SimpleNamespace(GetIndex=lambda: 1))
+        self.assertEqual(self.values(), self.original)
+        dialog.onCancel(None)
+
+    def test_import_replaces_inherited_provenance_only_for_active_synth_categories(self):
+        dialog = self.make_dialog()
+        record = {"baseline": dict(self.original), "overrides": {"rate": 61}}
+        dialog.store.import_profiles({"otherSynth": {"mouse": record}})
+        dialog.onProfileChanged(SimpleNamespace(GetIndex=lambda: 2))
+        self.assertEqual(self.values(), self.original)
+        dialog.store.import_profiles({self.driver.name: {"mouse": record}})
+        dialog._auditionProfile("mouse")
+        self.assertEqual((self.driver.rate, self.driver.pitch, self.driver.breath), (61, 77, 8))
+        dialog.onProfileChanged(SimpleNamespace(GetIndex=lambda: 1))
+        self.assertEqual(self.values(), self.original)
+        dialog.onCancel(None)
+
+    def test_apply_preserves_inheritance_for_later_edits_without_changing_saved_record_semantics(self):
+        from unittest.mock import patch
+        from globalPlugins._speech_core.settings.voice_profiles_config import VoiceProfileStore
+        import config
+        dialog = self.make_dialog()
+        with patch.object(config, "conf", self.manager):
+            self.assertTrue(dialog.onApply(None))
+        self.drain()
+        self.assertEqual(self.values(), self.original)
+        dialog._profile_value_changed("focusNavigation", "rate", 69)
+        self.assertEqual(self.values(), {**self.original, "rate": 69})
+        dialog.onCancel(None)
+        self.drain()
+        self.assertEqual(self.values(), self.original)
+        import json
+        reopened = json.loads(self.section["voiceProfileData"])
+        self.assertNotIn("focusNavigation", reopened.get(self.driver.name, {}))
+        self.new_session()
+        dialog = self.make_dialog(reopened)
+        self.assertEqual(self.values(), self.original)
+        dialog.onCancel(None)
+
+    def test_rate_only_save_reopens_against_current_nvda_and_package_roundtrips_mode(self):
+        import json
+        import tempfile
+        from unittest.mock import patch
+        from globalPlugins._speech_core.settings.voice_profile_packages import write_voice_profiles, read_voice_profiles
+        import config
+        dialog = self.make_dialog()
+        dialog._profile_value_changed("focusNavigation", "rate", 66)
+        with patch.object(config, "conf", self.manager):
+            self.assertTrue(dialog.onApply(None))
+        saved = json.loads(self.section["voiceProfileData"])
+        self.assertNotIn("mouse", saved[self.driver.name])
+        self.assertIs(saved[self.driver.name]["focusNavigation"]["inheritNVDA"], True)
+        dialog._profile_value_changed("focusNavigation", "pitch", 51)
+        dialog.onCancel(None)
+        self.assertEqual(json.loads(self.section["voiceProfileData"]), saved)
+        self.drain()
+        self.new_session()
+        dialog = self.make_dialog(saved)
+        self.assertEqual(self.values(), {**self.original, "rate": 66})
+        dialog.onProfileChanged(SimpleNamespace(GetIndex=lambda: 2))
+        self.assertEqual(self.values(), self.original)
+        dialog.onCancel(None)
+        self.driver.pitch, self.driver.breath = 32, 6
+        self.original = self.values()
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "test.classicspeech-voices"
+            write_voice_profiles(path, saved)
+            imported = read_voice_profiles(path)
+        self.assertEqual(imported, saved)
+        self.new_session()
+        dialog = self.make_dialog()
+        dialog.store.import_profiles(imported)
+        dialog._auditionProfile("focusNavigation")
+        self.assertEqual(self.values(), {**self.original, "rate": 66})
+        dialog._show_profile(dialog.store.rows[0])
+        self.assertEqual(dialog.currentControls.snapshot, self.values())
+        self.assertEqual(dialog.store.get_preview_snapshot("focusNavigation"), {"rate": 66})
+        from globalPlugins._speech_core.prosody_routing import _resolve_profile_snapshot
+        self.assertEqual(_resolve_profile_snapshot(imported[self.driver.name]["focusNavigation"]), {"rate": 66})
+        from globalPlugins._speech_core.settings.voice_profiles_preview import preview_snapshot
+        observed = []
+        preview_snapshot(self.driver, dialog.store.get_preview_snapshot("focusNavigation"),
+                         lambda: observed.append(self.values()))
+        self.assertEqual(observed, [{**self.original, "rate": 66}])
+        self.assertEqual(self.values(), {**self.original, "rate": 66})
+        dialog.onProfileChanged(SimpleNamespace(GetIndex=lambda: 2))
+        self.assertEqual(self.values(), self.original)
+        dialog.onProfileChanged(SimpleNamespace(GetIndex=lambda: 0))
+        dialog._profile_value_changed("focusNavigation", "variant", "variantA")
+        self.assertNotIn("inheritNVDA", dialog.store._working_registry[self.driver.name]["focusNavigation"])
+        self.assertEqual((self.driver.rate, self.driver.pitch, self.driver.breath), (66, 10, 1))
+        dialog.onCancel(None)
+
+    def test_inherited_runtime_rate_only_routes_without_selector_trigger(self):
+        from unittest.mock import patch
+        from globalPlugins._speech_core import prosody_routing as routing
+        import synthDriverHandler
+        from speech.commands import RateCommand
+        import speech.commands as commands
+        class ConfigProfileTriggerCommand:
+            pass
+        record = {"baseline": {"voice": "voiceB", "variant": "variantA"},
+                  "overrides": {"rate": 66}, "inheritNVDA": True}
+        with patch.object(routing, "_voice_profile_registry", return_value={
+            self.driver.name: {"focusNavigation": record}
+        }), patch.object(synthDriverHandler, "getSynth", return_value=self.driver), \
+             patch.object(routing, "settings_gui_open", return_value=False), \
+             patch.object(routing, "_configured_synth_value", side_effect=lambda driver, key: self.original.get(key)):
+            self.assertEqual(routing._active_profile_snapshot("focusNavigation"), (self.driver, {"rate": 66}))
+            sequence = routing.wrap_profile_sequence(["sample"], "focusNavigation")
+        self.assertEqual([type(item) for item in sequence], [RateCommand, str, RateCommand])
+        self.assertFalse(any(isinstance(item, ConfigProfileTriggerCommand) for item in sequence))
+        self.assertEqual(self.values(), self.original)
+
+    def test_saved_baseline_only_and_legacy_flat_keep_existing_audition_semantics(self):
+        dialog = self.make_dialog({self.driver.name: {
+            "focusNavigation": {"baseline": dict(self.original), "overrides": {}},
+            "reviewObjectNavigation": {**self.original, "rate": 68},
+        }})
+        self.assertEqual((self.driver.rate, self.driver.pitch, self.driver.breath), (40, 77, 8))
+        dialog.onProfileChanged(SimpleNamespace(GetIndex=lambda: 1))
+        self.assertEqual(self.values(), {**self.original, "rate": 68})
+        dialog.onProfileChanged(SimpleNamespace(GetIndex=lambda: 2))
+        self.assertEqual(self.values(), self.original)
+        dialog.onCancel(None)
+
+    def test_controls_show_actual_defaults_and_historical_baseline_edit_is_explicit(self):
+        dialog = self.make_dialog({self.driver.name: {
+            "focusNavigation": {"baseline": dict(self.original), "overrides": {}},
+        }})
+        # Saved baseline-only records retain native selector-default semantics.
         self.assertEqual(dialog.currentControls.snapshot["rate"], self.driver.rate)
         self.assertEqual(self.driver.rate, 40)
         before = copy.deepcopy(dialog.store._working_registry)
