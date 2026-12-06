@@ -8,6 +8,37 @@ Development builds are experimental, not stable releases.
 
 ## What's new
 
+### Voice Profiles and Token Editor fixes — December 4
+
+- Categories without saved Voice Profile settings now start from your current
+  NVDA voice settings, not the synthesizer's factory defaults. Untouched categories
+  remain native after saving and reopening. Editing only Rate, Pitch or another
+  non-selector setting saves just those edits; remaining settings continue to
+  follow NVDA. This inheritance also works in Preview, normal category speech,
+  and exported/imported profiles. Older saved profiles keep their existing behavior.
+- Deliberately selecting Voice or Variant uses that selection's native defaults
+  while retaining your explicit edits. Refreshing its dependent controls no longer
+  accidentally saves slider values as overrides or repeatedly restarts audition;
+  the selected control keeps focus.
+- Token Editor renames such as submenu to "pulldown" now work with mixed-case
+  splitting enabled. Recognized native role/state labels stay intact until token
+  formatting; ordinary text processing and literal Review/caret text are unchanged.
+  Replacement labels are spoken as entered.
+- Positive and negative state labels have independent renames and mutes: changing
+  "checked" does not change "not checked", and "sorted" does not change "not sorted".
+  The native "not sorted" state is available in the editor. Native roles sharing
+  a label, including the two frame roles, use one editor row and the focused
+  object's underlying role identity.
+- Replacement labels preserve literal percent signs and configuration-reference-like
+  text through Apply, reload and settings-file save/load. Deleting a rename leaves
+  that item's mute choice unchanged.
+- Token checkboxes synchronize immediately with the working settings, preventing
+  pending toggles from being lost and avoiding redundant accessibility notifications.
+- Declining a Profile, Tokens or Key Labels reset changes nothing. A confirmed reset
+  takes effect immediately only for its own category and survives Cancel/Close;
+  unrelated pending edits remain pending until Apply/OK, or are discarded by
+  Cancel/Close. Unrelated settings, preset data and Key Labels previews are preserved.
+
 ### Speech and notifications
 
 - Misc settings offer **Include window state when reporting the title**, off by
