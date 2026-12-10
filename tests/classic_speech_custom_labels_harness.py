@@ -459,7 +459,7 @@ class LabelsTests(unittest.TestCase):
                 self.assertEqual(callbacks, [])
         with patch.object(editor, "speak_message") as say:
             editor.request_editor(plugin, self.obj)
-            say.assert_called_once_with("This control has no supported, unambiguous desktop identity.")
+            say.assert_called_once_with("ClassicSpeech can't reliably find this control again. No label was saved.")
         self.assertEqual(callbacks, [])
         self.assertFalse(self.lib.path.exists())
 

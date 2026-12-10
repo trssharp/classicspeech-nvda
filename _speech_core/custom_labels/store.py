@@ -58,22 +58,43 @@ def validate(data):
     return data
 
 
+def _atomic_write(path, raw, publish=None):
+    descriptor, temporary = tempfile.mkstemp(prefix="labels-", suffix=".tmp", dir=str(path.parent))
+    try:
+        with os.fdopen(descriptor, "wb") as stream:
+            stream.write(raw)
+            stream.flush()
+            os.fsync(stream.fileno())
+        (publish or os.replace)(temporary, path)
+    finally:
+        if os.path.exists(temporary):
+            os.unlink(temporary)
+
+
 class Library:
     def __init__(self, root):
         self.path = Path(root) / "library.json"
         self.data = {"schema": 1, "enabled": False, "records": []}
         self.readonly = False
+        self._persisted = None
         try:
-            if self.path.exists():
-                with self.path.open("rb") as stream:
-                    raw = stream.read(MAX_BYTES + 1)
+            raw = self._read_bytes()
+            if raw is not None:
                 if len(raw) > MAX_BYTES:
                     raise ValueError("Library too large")
                 self.data = validate(json.loads(raw.decode("utf-8"), object_pairs_hook=_unique_object))
+                self._persisted = raw
         except Exception:
             # Preserve the exact file, never silently repair/overwrite it.
             self.readonly = True
         self._reindex()
+
+    def _read_bytes(self):
+        try:
+            with self.path.open("rb") as stream:
+                return stream.read(MAX_BYTES + 1)
+        except FileNotFoundError:
+            return None
 
     def _reindex(self):
         self.index = {canonical(r["selector"]): r["label"] for r in self.data["records"]}
@@ -98,17 +119,21 @@ class Library:
                 candidate["records"].append({"selector": copy.deepcopy(selector), "label": label})
         self._write(candidate)
 
-    def commit_batch(self, enabled, edits):
+    def commit_batch(self, enabled, edits, additions=()):
         """Apply Settings' changes to the latest in-process library in one write.
 
         ``enabled`` is None when untouched. Edits map canonical selector keys
         to (expected label, new label), where a new label of None means delete.
-        A conflict aborts the batch before any disk or runtime changes.
+        Additions must still be absent from the latest library. A conflict
+        aborts the batch before changing the saved or runtime library.
         """
         if self.readonly:
             raise ValueError("Custom Labels library is unreadable or unsupported; original preserved")
         for key, (expected, _) in edits.items():
             if key not in self.index or self.index[key] != expected:
+                raise LabelConflict
+        for record in additions:
+            if canonical(record["selector"]) in self.index:
                 raise LabelConflict
         records = []
         for record in self.data["records"]:
@@ -116,10 +141,16 @@ class Library:
             label = edits[key][1] if key in edits else record["label"]
             if label is not None:
                 records.append({"selector": record["selector"], "label": label})
+        records.extend(copy.deepcopy(additions))
         candidate = {"schema": 1, "enabled": self.enabled if enabled is None else enabled, "records": records}
-        self._write(candidate)
+        self._write(candidate, self._publish_import if additions else None)
 
-    def _write(self, candidate):
+    def _publish_import(self, temporary, path):
+        if self._read_bytes() != self._persisted:
+            raise LabelConflict
+        os.replace(temporary, path)
+
+    def _write(self, candidate, publish=None):
         validate(candidate)
         if candidate == self.data:
             return
@@ -127,15 +158,7 @@ class Library:
         if len(raw) > MAX_BYTES:
             raise ValueError("Library too large")
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        descriptor, temporary = tempfile.mkstemp(prefix="labels-", suffix=".tmp", dir=str(self.path.parent))
-        try:
-            with os.fdopen(descriptor, "wb") as stream:
-                stream.write(raw)
-                stream.flush()
-                os.fsync(stream.fileno())
-            os.replace(temporary, self.path)
-        finally:
-            if os.path.exists(temporary):
-                os.unlink(temporary)
+        _atomic_write(self.path, raw, publish)
         self.data = candidate
+        self._persisted = raw
         self._reindex()

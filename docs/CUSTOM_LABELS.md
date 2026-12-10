@@ -34,6 +34,40 @@ while the dialog is open, reopen the editor rather than overwriting it. Failures
 speak through ClassicSpeech message priority and leave the library unchanged.
 Deferred callbacks become inert after plugin unload.
 
+### Transfer labels between installations
+
+**Import labels...** and **Export labels...** follow **Remove** in the Tab order.
+For export, choose **All applications** or a specific application first. Export
+uses only committed labels in that **Applications** selection. It ignores
+**Search labels** and unapplied imports, edits, and removals. Export immediately
+writes a separate JSON file; confirm before replacing an existing file. The
+live library is not an export destination, including through path aliases.
+The file contains the stable selectors and custom names, not the enable
+setting. **Custom names may contain personal information**; check what you
+intend to share before sharing the file.
+
+Import reads every application in the file. The preview counts new labels,
+identical labels, and skipped conflicts. Only new labels are staged: existing
+labels, pending edits, and pending removals are kept. Canceling the preview or
+choosing an invalid file does not alter anything already pending. Use **Apply**
+or **OK** to commit accepted additions together with the checkbox and any other
+label edits. **Cancel** or closing Settings discards unapplied changes. If an
+imported selector is claimed after staging, Apply/OK refuses the whole label
+batch rather than overwriting it. An import also refuses to overwrite a library
+file changed externally since it was loaded or last saved by ClassicSpeech.
+After a quick-editor conflict, reopen General Settings; after an external file
+change, reload ClassicSpeech first. Imported labels use the same exact-selector
+checks as locally created labels and may not match on another installation.
+
+The transfer envelope is UTF-8 JSON with `format` set to
+`ClassicSpeech Custom Labels`, integer `version` set to `1`, and `records`
+containing only validated `selector` and `label` pairs. It is not a dump or
+replacement of `library.json`. The parser accepts up to 1 MiB and 1,000 records;
+unsupported versions, extra fields, invalid or duplicate keys, and duplicate
+selectors reject the entire file before staging. The final combined library
+must still fit its existing limits. Import reads data only; it never executes
+file contents or loosens the identity rules below.
+
 ## Conservative supported scope
 
 * Desktop UIA: native provider type, framework WPF/WinForm/Win32/XAML, stable
@@ -170,5 +204,6 @@ NVDA's dynamic class approach; `obj.name` is never assigned. Other already-exist
 objects that took the no-label-app fast path acquire overlays when reconstructed.
 
 The personal Labels directory is exempted from ordinary reset/uninstall cleanup.
-There is no label deletion added to removal scope. Import/export, migration UI, and additional live app qualification are deferred. No deployment/restart is
-part of the implementation tests.
+There is no label deletion added to removal scope. Migration UI and additional
+live app qualification are deferred. No deployment/restart is part of the
+implementation tests.

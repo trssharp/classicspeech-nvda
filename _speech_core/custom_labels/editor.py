@@ -45,7 +45,7 @@ class EditSession:
             raise Ineligible(_("Custom Labels is unavailable in this context."))
         self.native, self.selector = _read_target(runtime, target)
         if not self.selector:
-            raise Ineligible(_("This control has no supported, unambiguous desktop identity."))
+            raise Ineligible(_("ClassicSpeech can't reliably find this control again. No label was saved."))
         self.label = runtime.library.lookup(self.selector)
 
     @property

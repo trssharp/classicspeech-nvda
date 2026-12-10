@@ -1,5 +1,6 @@
 """Main settings transaction with the real Custom Labels panel and library."""
 import importlib
+import json
 from contextlib import ExitStack
 from pathlib import Path
 import sys
@@ -434,12 +435,133 @@ class CustomLabelsSettingsTests(unittest.TestCase):
         self.assertEqual(self.lib.lookup(self.selector), '')
         self.assertEqual(panel.appList.GetItems(), ('All applications',))
 
+    def transfer_file(self, rows):
+        path = self.lib.path.parent.parent / 'import.json'
+        path.write_text(json.dumps({'format': 'ClassicSpeech Custom Labels', 'version': 1, 'records': [
+            {'selector': selector, 'label': label} for selector, label in rows
+        ]}), encoding='utf-8')
+        return path
+
+    def import_file(self, panel, path, *, accept=True):
+        with patch.object(panel, '_transfer_path', return_value=path), patch.object(
+            panel, '_confirm_transfer', return_value=accept,
+        ) as confirm:
+            panel.importBtn.handlers[self.dialog_module.wx.EVT_BUTTON](None)
+            return confirm
+
+    def test_import_preview_pending_edit_removal_and_atomic_apply(self):
+        removed, identical, new = (dict(self.selector, id=i) for i in ('removed', 'identical', 'new'))
+        for target, label in ((self.selector, 'Before'), (removed, 'Delete me'), (identical, 'Identical')):
+            self.lib.commit(target, label, False)
+        d = self.open_settings()
+        panel = d.customLabelsPanel
+        self.rename(panel, 'My edit')
+        self.select_label(panel, 'Delete me')
+        self.remove(panel)
+        rows = [(self.selector, 'Before'), (removed, 'Delete me'), (identical, 'Identical'), (new, 'Imported')]
+        path = self.transfer_file(rows)
+        before = self.lib.path.read_bytes()
+        pending = panel.pending_change()
+        preview = self.import_file(panel, path, accept=False)
+        for text in ('New labels: 1', 'Identical labels: 1', 'Conflicts skipped: 2'):
+            self.assertIn(text, preview.call_args.args[1])
+        self.assertEqual(panel.pending_change(), pending)
+        invalid = self.transfer_file(rows + [(dict(new, id='invalid'), '')])
+        self.import_file(panel, invalid).assert_not_called()
+        self.assertEqual(panel.pending_change(), pending)
+        self.import_file(panel, self.transfer_file(rows)).assert_called_once()
+        self.assertEqual(self.lib.path.read_bytes(), before)
+        self.select_label(panel, 'Imported')
+        self.rename(panel, 'Imported and edited')
+        panel.enabledBox.SetValue(True)
+        with patch.object(self.store.os, 'replace', wraps=self.store.os.replace) as replace:
+            self.assertTrue(d.onApply(None))
+            self.assertTrue(d.onApply(None))
+            replace.assert_called_once()
+        fresh = self.store.Library(self.lib.path.parent)
+        self.assertTrue(fresh.enabled)
+        for target, label in ((self.selector, 'My edit'), (removed, ''), (identical, 'Identical'),
+                              (new, 'Imported and edited')):
+            self.assertEqual(fresh.lookup(target), label)
+
+    def test_import_cancel_and_late_conflict_at_preview_and_ok(self):
+        new = dict(self.selector, id='new')
+        path = self.transfer_file([(new, 'Imported')])
+        d = self.open_settings()
+        self.import_file(d.customLabelsPanel, path)
+        d.onCancel(None)
+        self.assertFalse(self.lib.path.exists())
+        d = self.open_settings()
+        panel = d.customLabelsPanel
+
+        def insert_while_preview_open(*args):
+            self.lib.commit(new, 'Quick editor', False)
+            return True
+
+        self.import_file(panel, path, accept=False).assert_called_once()
+        with patch.object(panel, '_transfer_path', return_value=path), patch.object(
+            panel, '_confirm_transfer', side_effect=insert_while_preview_open,
+        ):
+            panel._import_labels(None)
+        self.assertIsNone(panel.pending_change())
+        self.assertIn('changed', self.say.call_args.args[0])
+        self.lib.commit(new, None, False)
+        self.import_file(panel, path)
+        panel.enabledBox.SetValue(True)
+        self.lib.commit(new, 'Late change', False)
+        before = self.lib.path.read_bytes()
+        d.onOK(None)
+        d.Destroy.assert_not_called()
+        self.assertEqual(self.lib.path.read_bytes(), before)
+        self.assertIn('changed', self.say.call_args.args[0])
+
+    def test_export_committed_scope_ignores_search_and_pending_updates(self):
+        other = dict(self.selector, app='other|other product')
+        self.lib.commit(self.selector, 'Committed', True)
+        self.lib.commit(other, 'Other', True)
+        d = self.open_settings()
+        panel = d.customLabelsPanel
+        self.rename(panel, 'Pending rename')
+        self.choose(panel.appList, 1)
+        panel.searchBox.SetValue('nothing matches')
+        path = self.lib.path.parent.parent / 'export.json'
+        with patch.object(panel, '_transfer_path', return_value=path) as chooser, patch.object(
+            panel, '_confirm_transfer', return_value=True,
+        ) as confirm:
+            panel.exportBtn.handlers[self.dialog_module.wx.EVT_BUTTON](None)
+            chooser.assert_called_once()
+            self.assertIn('Example Product', chooser.call_args.args[0])
+            self.assertIn('personal', chooser.call_args.args[0])
+            confirm.assert_not_called()
+            self.assertEqual(self.panel_module.transfer.read(path), [{'selector': self.selector, 'label': 'Committed'}])
+            self.choose(panel.appList, 0)
+            confirm.return_value = False
+            panel._export_labels(None)
+            confirm.assert_called_once()
+            self.assertEqual(len(self.panel_module.transfer.read(path)), 1)
+            confirm.return_value = True
+            panel._export_labels(None)
+            self.assertEqual(len(self.panel_module.transfer.read(path)), 2)
+        self.assertEqual(self.lib.lookup(self.selector), 'Committed')
+
+    def test_removed_staged_import_is_not_resurrected_by_another_import(self):
+        d = self.open_settings()
+        panel = d.customLabelsPanel
+        path = self.transfer_file([(self.selector, 'Imported')])
+        self.import_file(panel, path)
+        self.remove(panel)
+        self.assertIsNone(panel.pending_change())
+        preview = self.import_file(panel, path)
+        self.assertIn('Conflicts skipped: 1', preview.call_args.args[1])
+        self.assertTrue(d.onApply(None))
+        self.assertFalse(self.lib.path.exists())
+
     def test_both_list_enter_keys_only_invoke_main_ok(self):
         self.lib.commit(self.selector, 'First', True)
         d = self.open_settings()
         panel = d.customLabelsPanel
         wx = self.dialog_module.wx
-        for button in (panel.editBtn, panel.removeBtn):
+        for button in (panel.editBtn, panel.removeBtn, panel.importBtn, panel.exportBtn):
             self.assertNotIn(wx.EVT_CHAR_HOOK, button.handlers)
         for control in (panel.appList, panel.labelsList):
             with patch.object(wx, 'WXK_RETURN', 13, create=True), patch.object(wx, 'WXK_NUMPAD_ENTER', 370, create=True):
@@ -497,10 +619,39 @@ if NATIVE:
             self_result = self
             window = open_native()
             panel = window.customLabelsPanel
-            fields = [panel.enabledBox, panel.searchBox, panel.appList, panel.labelsList, panel.editBtn, panel.removeBtn]
+            fields = [panel.enabledBox, panel.searchBox, panel.appList, panel.labelsList, panel.editBtn,
+                      panel.removeBtn, panel.importBtn, panel.exportBtn]
             self.assertEqual([child for child in panel.GetChildren() if child in fields], fields)
             self.assertEqual([child.GetName() for child in fields[1:4]], ["Search labels", "Applications", "Saved labels"])
             self.assertEqual(panel.appList.GetItems(), ["All applications", "Another Product", "Example Product"])
+            third = dict(case.selector, id='new')
+            path = case.transfer_file([(third, 'Imported with wx')])
+            export_path = path.with_name('export.json')
+
+            class ChooseFile(wx.FileDialog):
+                def ShowModal(self):
+                    if self.HasFlag(wx.FD_SAVE):
+                        self.SetPath(str(export_path))
+                        self_result.assertIn('All applications', self.GetMessage())
+                    else:
+                        self.SetPath(str(path))
+                    return wx.ID_OK
+
+            class ConfirmImport(wx.MessageDialog):
+                def ShowModal(self):
+                    self_result.assertIn('New labels: 1', self.GetMessage())
+                    return wx.ID_OK
+
+            with patch.object(wx, 'FileDialog', ChooseFile), patch.object(wx, 'MessageDialog', ConfirmImport):
+                emit(panel.importBtn, wx.EVT_BUTTON)
+                self.assertTrue(window.applyBtn.IsEnabled())
+                self.assertEqual(case.lib.lookup(third), '')
+                emit(panel.exportBtn, wx.EVT_BUTTON)
+                self.assertEqual(len(case.panel_module.transfer.read(export_path)), 2)
+            emit(window.applyBtn, wx.EVT_BUTTON)
+            self.assertEqual(case.store.Library(case.lib.path.parent).lookup(third), 'Imported with wx')
+            case.lib.commit(third, None, True)
+            emit(window.applyBtn, wx.EVT_BUTTON)
             panel.appList.SetSelection(2)
             emit(panel.appList, wx.EVT_LISTBOX)
             panel.searchBox.SetValue("OTHER APP")

@@ -261,7 +261,7 @@ class BridgeContracts(unittest.TestCase):
                         if row["parent_id"] == 300 and row["role"] == 43:
                             editor.request_editor(plugin, obj)
                             self.assertFalse(pending)
-                            speak.assert_called_with("This control has no supported, unambiguous desktop identity.")
+                            speak.assert_called_with("ClassicSpeech can't reliably find this control again. No label was saved.")
                 self.assertEqual(lib.path.read_bytes(), before)
                 snapshots.append(current)
                 for obj, row in zip(objects, rows):

@@ -3,7 +3,8 @@ from collections import Counter
 
 import wx
 
-from ..custom_labels.store import LabelConflict, canonical, validate_label
+from ..custom_labels import transfer
+from ..custom_labels.store import MAX_RECORDS, LabelConflict, canonical, validate_label
 from ..localization import _
 from ..message_priority import speak_message
 from .accessibility import _set_panel_description
@@ -51,7 +52,9 @@ class CustomLabelsPanel(wx.Panel):
         self._row_items = []
         self._search = ""
         help_text = _("To add a label, assign a gesture to Label focused control or Label navigator object "
-                      "in Input Gestures. Edit and Remove here take effect after Apply or OK.")
+                      "in Input Gestures. Edit, Remove and Import take effect after Apply or OK. "
+                      "Export uses saved labels in the Applications selection, not Search labels. "
+                      "Labels may contain personal information.")
         _set_panel_description(self, _("Custom Labels"), help_text)
         layout = wx.BoxSizer(wx.VERTICAL)
         self.enabledBox = wx.CheckBox(self, label=_("&Enable custom labels"))
@@ -69,6 +72,12 @@ class CustomLabelsPanel(wx.Panel):
         for button in (self.editBtn, self.removeBtn):
             buttons.Add(button, 0, wx.RIGHT, 8)
         layout.Add(buttons, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
+        transfer_buttons = wx.BoxSizer(wx.HORIZONTAL)
+        self.importBtn = wx.Button(self, label=_("Import labels..."))
+        self.exportBtn = wx.Button(self, label=_("Export labels..."))
+        for button in (self.importBtn, self.exportBtn):
+            transfer_buttons.Add(button, 0, wx.RIGHT, 8)
+        layout.Add(transfer_buttons, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
         self._writeStatus = wx.StaticText(self)
         layout.Add(self._writeStatus, 0, wx.LEFT | wx.RIGHT, 8)
         help_label = wx.StaticText(self, label=help_text)
@@ -83,6 +92,8 @@ class CustomLabelsPanel(wx.Panel):
         self.labelsList.Bind(wx.EVT_LISTBOX, lambda event: self._update_actions())
         self.editBtn.Bind(wx.EVT_BUTTON, self._edit_selected)
         self.removeBtn.Bind(wx.EVT_BUTTON, self._remove_selected)
+        self.importBtn.Bind(wx.EVT_BUTTON, self._import_labels)
+        self.exportBtn.Bind(wx.EVT_BUTTON, self._export_labels)
         for control in (self.appList, self.labelsList):
             control.Bind(wx.EVT_CHAR_HOOK, on_list_enter)
 
@@ -121,13 +132,17 @@ class CustomLabelsPanel(wx.Panel):
         return keys[index] if 0 <= index < len(keys) else None
 
     def _rebase(self):
-        app = self._selected(self.appList, self._app_keys)
         library = self._runtime.library if self._context_available() else None
         self._original = bool(library and library.enabled)
         self.enabledBox.SetValue(self._original)
         self._records = {canonical(r["selector"]): r for r in library.data["records"]} if library else {}
         self._edits = {}
-        self._app_display = _app_names({r["selector"]["app"] for r in self._records.values()})
+        self._imports = {}
+        self._rebuild_apps()
+
+    def _rebuild_apps(self):
+        app = self._selected(self.appList, self._app_keys)
+        self._app_display = _app_names({r["selector"]["app"] for r in (self._records | self._imports).values()})
         self._app_keys = [None, *sorted(self._app_display, key=lambda key: (self._app_display[key].casefold(), key))]
         app_items = [_("All applications"), *(self._app_display[key] for key in self._app_keys[1:])]
         if app_items != self._app_items:
@@ -145,8 +160,9 @@ class CustomLabelsPanel(wx.Panel):
         old_index = self.labelsList.GetSelection()
         app = self._selected(self.appList, self._app_keys)
         rows = []
+        records = self._records | self._imports
         if self._context_available():
-            for key, record in self._records.items():
+            for key, record in records.items():
                 label = self._edits.get(key, record["label"])
                 selector = record["selector"]
                 if label is None or (app is not None and selector["app"] != app) or self._search not in label.casefold():
@@ -158,7 +174,7 @@ class CustomLabelsPanel(wx.Panel):
         rows.sort(key=lambda row: (row[0], row[1].casefold(), row[2]))
         duplicates = Counter(title.casefold() for _folded, title, _key in rows)
         detailed = [(
-            _("{entry} — {detail}").format(entry=title, detail=_control_details(self._records[key]["selector"]))
+            _("{entry} — {detail}").format(entry=title, detail=_control_details(records[key]["selector"]))
             if duplicates[title.casefold()] > 1 else title, key
         ) for _folded, title, key in rows]
         counts = Counter(title.casefold() for title, _key in detailed)
@@ -199,6 +215,109 @@ class CustomLabelsPanel(wx.Panel):
         self.enabledBox.Enable(not reason)
         self.editBtn.Enable(can_edit)
         self.removeBtn.Enable(can_edit)
+        self.importBtn.Enable(not reason)
+        self.exportBtn.Enable(not reason)
+
+    def _transfer_path(self, title, *, exporting=False):
+        # Button events run on the GUI loop. Overwrite confirmation is separate
+        # so it can be tied to the actual destination checked by transfer code.
+        style = wx.FD_SAVE if exporting else wx.FD_OPEN | wx.FD_FILE_MUST_EXIST
+        with wx.FileDialog(self, title, defaultFile="custom-labels.json" if exporting else "",
+                           wildcard=_("JSON files (*.json)|*.json"), style=style) as dialog:
+            return dialog.GetPath() if dialog.ShowModal() == wx.ID_OK else None
+
+    def _confirm_transfer(self, title, message):
+        with wx.MessageDialog(self, message, title, wx.OK | wx.CANCEL | wx.CANCEL_DEFAULT) as dialog:
+            return dialog.ShowModal() == wx.ID_OK
+
+    def _export_labels(self, event):
+        if self._write_block_reason():
+            return
+        app = self._selected(self.appList, self._app_keys)
+        scope = self._app_display[app] if app is not None else _("All applications")
+        title = _("Export saved labels: {scope}. Labels may contain personal information.").format(scope=scope)
+        path = self._transfer_path(title, exporting=True)
+        if path is None or not self or self._write_block_reason():
+            return
+        library = self._runtime.library
+        try:
+            target = transfer.Destination(path, library.path)
+            if target.exists and not self._confirm_transfer(
+                _("Replace existing file?"),
+                _("Replace the existing file with saved labels for {scope}? Labels may contain personal information.")
+                .format(scope=scope),
+            ):
+                return
+            if not self or self._write_block_reason() or self._runtime.library is not library:
+                return
+            target.write(transfer.export_data(library, app), overwrite=target.exists)
+        except ValueError:
+            speak_message(_("Could not export labels. The destination is unsafe or changed; choose a different file."))
+            return
+        except OSError:
+            speak_message(_("Could not write the label export. Check the destination and try again."))
+            return
+        speak_message(_("Saved labels exported: {scope}.").format(scope=scope))
+
+    def _import_plan(self, records):
+        latest = self._runtime.library.index
+        additions = {}
+        identical = conflicts = 0
+        for record in records:
+            key = canonical(record["selector"])
+            label = record["label"]
+            if key in self._imports:
+                current = self._edits.get(key, self._imports[key]["label"])
+                same = current == label and key not in latest
+            elif key in self._edits:
+                same = (self._edits[key] == label and key in latest
+                        and latest[key] == self._records[key]["label"])
+            elif key in latest or key in self._records:
+                # Keep even a late removal: do not re-create a label that was
+                # visible when Settings opened and was since removed elsewhere.
+                same = latest.get(key) == label
+            else:
+                additions[key] = record
+                continue
+            identical += same
+            conflicts += not same
+        return additions, identical, conflicts
+
+    def _import_labels(self, event):
+        if self._write_block_reason():
+            return
+        path = self._transfer_path(_("Import custom labels"))
+        if path is None or not self or self._write_block_reason():
+            return
+        try:
+            records = transfer.read(path)
+        except (OSError, ValueError):
+            speak_message(_("Could not import labels. The JSON file is unreadable, invalid, too large, "
+                            "or uses an unsupported format. No changes were staged."))
+            return
+        library = self._runtime.library
+        plan = self._import_plan(records)
+        additions, identical, conflicts = plan
+        message = _("New labels: {new}\nIdentical labels: {identical}\nConflicts skipped: {conflicts}\n\n"
+                    "Only new labels are staged. Existing labels and pending changes are kept. "
+                    "Choose Apply or OK in General Settings to save them.").format(
+            new=len(additions), identical=identical, conflicts=conflicts,
+        )
+        if not self._confirm_transfer(_("Custom Labels import preview"), message):
+            return
+        if not self or self._write_block_reason() or self._runtime.library is not library:
+            return
+        if self._import_plan(records) != plan:
+            speak_message(_("Custom Labels changed during the preview. Nothing was staged. Import the file again."))
+            return
+        if len(self._imports) + len(additions) > MAX_RECORDS:
+            speak_message(_("Too many pending imported labels. Nothing from this file was staged."))
+            return
+        if additions:
+            self._imports.update(additions)
+            self._rebuild_apps()
+            self._mark_dirty()
+            speak_message(_("New labels staged. Choose Apply or OK to save them."))
 
     def _prompt_name(self, row, name):
         class LabelPrompt(wx.TextEntryDialog):
@@ -217,7 +336,7 @@ class CustomLabelsPanel(wx.Panel):
         key = self._selected(self.labelsList, self._row_keys)
         if key is None or self._write_block_reason():
             return
-        label = self._edits.get(key, self._records[key]["label"])
+        label = self._edits.get(key, self._record(key)["label"])
         row = self._row_items[self.labelsList.GetSelection()]
         name = self._prompt_name(row, label)
         if name is not None and self and key in self._row_keys and not self._write_block_reason():
@@ -233,6 +352,9 @@ class CustomLabelsPanel(wx.Panel):
             if refocus and not self.labelsList.HasFocus():
                 self.labelsList.SetFocus()
 
+    def _record(self, key):
+        return self._imports[key] if key in self._imports else self._records[key]
+
     def _stage(self, key, name):
         if name is not None:
             try:
@@ -240,7 +362,7 @@ class CustomLabelsPanel(wx.Panel):
             except ValueError:
                 speak_message(_("Enter a custom name of up to 256 characters without control characters."))
                 return
-        original = self._records[key]["label"]
+        original = self._record(key)["label"]
         if name == self._edits.get(key, original):
             return
         if name == original:
@@ -254,10 +376,14 @@ class CustomLabelsPanel(wx.Panel):
         enabled = self.enabledBox.GetValue()
         if enabled == self._original:
             enabled = None
-        if enabled is None and not self._edits:
+        edits = {key: (self._records[key]["label"], name) for key, name in self._edits.items()
+                 if key not in self._imports}
+        additions = [dict(record, label=self._edits.get(key, record["label"]))
+                     for key, record in self._imports.items() if self._edits.get(key, record["label"]) is not None]
+        if enabled is None and not edits and not additions:
             return None
         self._require_writable()
-        return enabled, {key: (self._records[key]["label"], name) for key, name in self._edits.items()}
+        return enabled, edits, additions
 
     def save(self, requested):
         if requested is not None:
@@ -266,7 +392,7 @@ class CustomLabelsPanel(wx.Panel):
                 self._runtime.library.commit_batch(*requested)
             except LabelConflict:
                 speak_message(_("A saved custom label changed outside Settings. No label changes were saved. "
-                                "Close and reopen General Settings to use the current library."))
+                                "Reopen General Settings, or reload ClassicSpeech if the library file changed."))
                 raise
             except Exception:
                 speak_message(_("Custom Labels could not be saved. The previous library is unchanged."))
