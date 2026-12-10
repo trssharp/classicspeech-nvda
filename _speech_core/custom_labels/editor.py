@@ -2,6 +2,7 @@
 from __future__ import annotations
 from .model import protected
 from .runtime import NameOverlay
+from .suggestions import TARGET_ROLES, suggest as suggest_name
 from ..localization import _
 from ..message_priority import speak_message
 
@@ -77,6 +78,30 @@ class EditSession:
             return False
         return True
 
+    @property
+    def can_suggest(self):
+        return not self.prefill and self.selector["role"] in TARGET_ROLES
+
+    def suggest(self, dialog):
+        def eligible():
+            if dialog is None or self.runtime.dialog is not dialog or not self.valid() or not self.can_suggest:
+                return False
+            _check_writable(self.runtime)
+            if self.runtime.library.lookup(self.selector) or self._check_target():
+                return False
+            _check_writable(self.runtime)
+            return (self.runtime.dialog is dialog and self.valid()
+                    and not self.runtime.library.lookup(self.selector))
+
+        try:
+            if eligible():
+                result = suggest_name(self.target, self.selector)
+                if eligible():
+                    return result
+        except Exception:
+            pass
+        return None
+
     def commit(self, label, *, remove=False):
         if not self.valid():
             return False
@@ -145,6 +170,11 @@ def show_editor(session):
             info = _("Application: {app}\nNative role: {role}").format(app=selector["app"], role=selector["role"])
             helper.addItem(wx.StaticText(self, label=info))
             self.custom = helper.addLabeledControl(_("&Custom name:"), wx.TextCtrl, value=session.prefill)
+            # Translators: Button in the Custom Labels quick editor; fills an empty name field.
+            suggest = helper.addItem(wx.Button(self, label=_("Su&ggest name")))
+            suggest.Enable(session.can_suggest)
+            suggest.Bind(wx.EVT_BUTTON, self.on_suggest)
+            self._suggesting = False
             buttons = wx.StdDialogButtonSizer()
             save = wx.Button(self, wx.ID_SAVE, label=_("&Save"))
             cancel = wx.Button(self, wx.ID_CANCEL, label=_("Cancel"))
@@ -162,6 +192,35 @@ def show_editor(session):
             save.Bind(wx.EVT_BUTTON, lambda event: self.persist())
             self.custom.SetFocus()
             self.custom.SelectAll()
+
+        def _active(self):
+            return (session.runtime.dialog is self and not self.IsBeingDeleted()
+                    and self.IsModal() and session.valid())
+
+        def on_suggest(self, event):
+            # Native wx event, synchronous on the GUI/main thread; no worker or queued result.
+            if not wx.IsMainThread() or self._suggesting or not self._active():
+                return
+            if self.custom.GetValue():
+                speak_message(_("Clear Custom name before requesting a suggestion."))
+                return
+            self._suggesting = True
+            try:
+                result = session.suggest(self)
+                if not self._active() or self.custom.GetValue():
+                    return
+                if not result:
+                    speak_message(_("No reliable name suggestion was found."))
+                    return
+                self.custom.ChangeValue(result)
+                self.custom.SetFocus()
+                if not self._active() or self.custom.GetValue() != result:
+                    return
+                self.custom.SelectAll()
+                # Translators: The suggested name has been inserted for review, not saved.
+                speak_message(_("Suggested name: {name}").format(name=result))
+            finally:
+                self._suggesting = False
 
         def persist(self, *, remove=False):
             if session.commit(self.custom.GetValue(), remove=remove):

@@ -34,6 +34,32 @@ while the dialog is open, reopen the editor rather than overwriting it. Failures
 speak through ClassicSpeech message priority and leave the library unchanged.
 Deferred callbacks become inert after plugin unload.
 
+### Suggest a name in the quick editor
+
+For some unnamed desktop buttons, check boxes, and radio buttons,
+**Suggest name** can help. Open the usual **Label focused control** or **Label
+navigator object** editor and activate **Suggest name** while **Custom name** is
+empty. The button is unavailable when the control already has a native name or
+saved custom name. It never replaces anything you have typed. If ClassicSpeech
+finds a reliable candidate, it speaks it and returns focus to **Custom name**
+with the suggestion selected, ready to edit. Otherwise it leaves the field
+unchanged. Choose **Save** to keep the result or **Cancel** to discard it.
+
+ClassicSpeech tries an explicit provider `LabeledBy`/labeled-by relationship
+first, but only accepts safe static text in the control's immediate container
+and process. A link to a different container is not used. Without an explicit
+link, it looks only at eligible, closely aligned accessible static text in
+that same container and process. The caption and
+control must prefer each other over their nearest alternatives (even already
+named controls count). An intervening item, ambiguity, observed provider changes,
+or broken access leads to no suggestion, not a second guess. There is no OCR,
+screen capture, background scan, or network use. It does not read values or
+document fields or log candidates. A caption becomes a custom name only if you
+save it; no text, rectangles, or transient provider IDs become matching criteria.
+
+See [implementation and evidence](CUSTOM_LABELS_RESEARCH.md#suggestion-implementation-and-evidence)
+for provider bounds and qualification limits.
+
 ### Transfer labels between installations
 
 **Import labels...** and **Export labels...** follow **Remove** in the Tab order.

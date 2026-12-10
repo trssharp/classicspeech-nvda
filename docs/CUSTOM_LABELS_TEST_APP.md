@@ -54,6 +54,11 @@ The window title and instructions are named. Tab through these controls; unnamed
 9. **Close fixture**, ID 403: closes the app. Alt+F4 also works.
 10. Optional unsupported cases after Close: container 300 has two buttons with duplicate ID 999 and one with missing ID 0. These are intentional rejection cases, not candidates for first-match persistence.
 
+The ordinary captions for cases 1–3 are also the expected **Suggest name**
+results. Cases 4–5 should leave **Custom name** empty. Cancel discards the
+suggestion; choose Save only after reviewing or editing it. The fixture itself
+still does not infer labels.
+
 Containers A and B are native GroupBox/Panel controls with ordinary static-text siblings. They have stable native IDs and provider context; they are not artificially turned into dialogs to fit a particular production selector.
 
 ## What the smoke proves
@@ -98,3 +103,17 @@ The restart test requests labels through the real `request_editor` and saves thr
 Pure injected contracts additionally cover missing intermediate IDs, duplicate container IDs, wrong process, event origin, membership, cycles, sibling/depth limits, errors, observed context mutation, schema validation and no native-query work in the name getter. These are synthetic contracts and are not described as external-provider evidence.
 
 The initial RED was real production rejection `[None, None, None]` against actual group/panel controls, preserved in scratch `native-connection-red.log` and `native-connection-teekxy0b/provider-evidence.json`. The fixture was not changed to fake a DIALOG parent. Production now uses selector v2's generic bounded native path (see `CUSTOM_LABELS.md`), while UIA's reviewed raw adapter remains unchanged. Twin top-level windows with identical class/path remain indistinguishable, and provider churn cannot be made atomic. Unreleased v1 MSAA labels need recreation; records are preserved, not silently migrated.
+
+## Smart Labels native checks
+
+With the same environment as above, run:
+
+```bash
+env -u PYTHONPATH "$PY" tests/classic_speech_custom_label_suggestions_harness.py
+env -u PYTHONPATH "$PY" tests/classic_speech_custom_labels_native_harness.py --native
+env -u PYTHONPATH "$PY" tests/classic_speech_custom_labels_wx_editor_harness.py --native
+```
+
+- **MSAA:** In both hidden launches, A/106 is a provider-role probe, not a keyboard stop or a native split-button widget. Its external `OBJID_CLIENT` role is 62 (`ROLE_SYSTEM_SPLITBUTTON`). Before the reader allowlist fix it offered no result; afterward it suggests **More tasks**, with just the HWND visibility check bypassed in the geometry replay. The hidden target still abstains without that bypass. The separate fixture manifest keeps its existing six cases. The WinForms provider returns `E_INVALIDARG` for the fixed MSAA labeled-by direction; no positive MSAA relation is qualified.
+- **UIA:** `UiaFixture.cs` runs in a separate, non-activated WPF window parked outside the screen; the check asserts the foreground window is unchanged. The custom WPF peer returns an empty target `Name` and exposes a real `LabeledBy` to the same-parent text **Explicit task label**. The live UIA client verifies the actual COM relation, roles, process, and provider visibility. Production capture and the suggestion request return the label without a geometry match or suggestion sibling scan, and do not write the library. The test supplies NVDA object descriptors and the handler/cache wiring in memory; the elements, tree walker and property calls are real Windows UIA. This qualifies one WPF case, not arbitrary providers or a deployed NVDA UIA session.
+- **wx:** The real quick editor and reference NVDA `guiHelper` run with real wx controls on a private desktop that is never activated. The test checks child order and selected inserted text, dispatches wx button events to **Suggest name**, the registered **Save** default, and stock **Cancel**, and verifies modal return codes and a reopened isolated library. Provider/speech and the main-frame popup hooks are mocked. No physical Tab/Enter/Escape, real-user focus, braille, or audible NVDA output is established.

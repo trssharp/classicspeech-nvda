@@ -111,7 +111,7 @@ class ApplyMnemonicTests(unittest.TestCase):
             ('_speech_core/settings/custom_labels_panel.py', 'LabelPrompt'),
         })
 
-    def test_custom_labels_standalone_editor_has_save_remove_cancel_not_apply(self):
+    def test_custom_labels_standalone_editor_has_suggest_save_remove_cancel_not_apply(self):
         tree = ast.parse((ROOT / '_speech_core/custom_labels/editor.py').read_text(encoding='utf-8'))
         editors = [node for node in ast.walk(tree) if isinstance(node, ast.ClassDef)
                    and node.name == 'Editor' and any(ast.unparse(base) == 'wx.Dialog' for base in node.bases)]
@@ -128,7 +128,8 @@ class ApplyMnemonicTests(unittest.TestCase):
             buttons.append((ast.unparse(node.args[1]) if len(node.args) > 1 else None,
                             ast.literal_eval(label.args[0])))
         # This is the per-control editor, not the settings page.
-        self.assertEqual(buttons, [('wx.ID_SAVE', '&Save'), ('wx.ID_CANCEL', 'Cancel'), (None, '&Remove')])
+        self.assertEqual(buttons, [('wx.ID_SAVE', '&Save'), ('wx.ID_CANCEL', 'Cancel'),
+                                   (None, '&Remove'), (None, 'Su&ggest name')])
 
     def test_active_fixed_panels_do_not_compete_for_alt_a(self):
         # Includes shared formatting/scheme panel and both ways of opening presets.

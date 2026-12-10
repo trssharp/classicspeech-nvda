@@ -406,10 +406,13 @@ class LabelsTests(unittest.TestCase):
         seen = []
         helper = Mock()
         helper.addItem.side_effect = lambda item: item
+        buttons = {}
+        def button(*args, **kwargs):
+            return buttons.setdefault(kwargs["label"], Mock())
         wx = NS(Dialog=Dialog, VERTICAL=1, ALL=2, EXPAND=4, LEFT=8, RIGHT=16,
                 ID_SAVE=1, ID_CANCEL=2, EVT_BUTTON=3, BoxSizer=Mock(),
                 CheckBox=Mock(), StaticText=Mock(), TextCtrl=Mock(),
-                StdDialogButtonSizer=Mock(), Button=Mock(side_effect=lambda *a, **kw: Mock()))
+                StdDialogButtonSizer=Mock(), Button=Mock(side_effect=button))
         gui_helper = NS(BoxSizerHelper=Mock(return_value=helper))
         gui = NS(mainFrame=Mock(), guiHelper=gui_helper)
         with patch.dict(sys.modules, {"wx": wx, "gui": gui, "gui.guiHelper": gui_helper}):
@@ -418,7 +421,12 @@ class LabelsTests(unittest.TestCase):
             helper.addLabeledControl.return_value.SetFocus.assert_called_once_with()
             helper.addLabeledControl.return_value.SelectAll.assert_called_once_with()
             wx.CheckBox.assert_not_called()
-            self.assertEqual([call.kwargs["label"] for call in wx.Button.call_args_list], ["&Save", "Cancel", "&Remove"])
+            self.assertEqual([call.kwargs["label"] for call in wx.Button.call_args_list],
+                             ["Su&ggest name", "&Save", "Cancel", "&Remove"])
+            # The suggest action neither changes the default nor offers to replace a saved name.
+            buttons["Su&ggest name"].Enable.assert_called_once_with(False)
+            buttons["Su&ggest name"].SetDefault.assert_not_called()
+            buttons["&Save"].SetDefault.assert_called_once_with()
             self.assertEqual(helper.addLabeledControl.call_count, 1)
         self.assertEqual(len(seen), 1)
         self.assertIsNone(runtime.dialog)

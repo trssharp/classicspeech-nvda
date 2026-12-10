@@ -31,6 +31,13 @@ static class Native {
     public static string Quote(string value) {
         return "\"" + (value ?? "").Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("\r", "\\r").Replace("\n", "\\n") + "\"";
     }
+    static string LabeledBy(IAccessible acc) {
+        try {
+            object label = acc.accNavigate(0x1003, 0);
+            return label == null || (label is int && (int)label == 0) ? "absent" : "present";
+        } catch (COMException e) { return e.ErrorCode.ToString("X8"); }
+        catch (ArgumentException e) { return Marshal.GetHRForException(e).ToString("X8"); }
+    }
     public static int Probe(IntPtr root) {
         List<string> rows = new List<string>();
         EnumChildWindows(root, delegate(IntPtr h, IntPtr unused) {
@@ -40,7 +47,9 @@ static class Native {
                 int hr = AccessibleObjectFromWindow(h, 0xFFFFFFFC, ref iid, out result);
                 if (hr != 0 || result == null) throw new Exception("AccessibleObjectFromWindow HRESULT " + hr);
                 IAccessible acc = (IAccessible)result;
-                rows.Add("{\"hwnd\":" + h.ToInt64() + ",\"id\":" + GetDlgCtrlID(h) + ",\"parent_id\":" + GetDlgCtrlID(GetParent(h)) + ",\"class\":" + Quote(ClassName(h)) + ",\"parent_hwnd\":" + GetParent(h).ToInt64() + ",\"parent_class\":" + Quote(ClassName(GetParent(h))) + ",\"name\":" + Quote(acc.get_accName(0)) + ",\"role\":" + Convert.ToInt32(acc.get_accRole(0)) + ",\"state\":" + Convert.ToInt32(acc.get_accState(0)) + ",\"action\":" + Quote(acc.get_accDefaultAction(0)) + "}");
+                int x, y, w, hgt;
+                acc.accLocation(out x, out y, out w, out hgt, 0);
+                rows.Add("{\"hwnd\":" + h.ToInt64() + ",\"id\":" + GetDlgCtrlID(h) + ",\"parent_id\":" + GetDlgCtrlID(GetParent(h)) + ",\"class\":" + Quote(ClassName(h)) + ",\"parent_hwnd\":" + GetParent(h).ToInt64() + ",\"parent_class\":" + Quote(ClassName(GetParent(h))) + ",\"name\":" + Quote(acc.get_accName(0)) + ",\"role\":" + Convert.ToInt32(acc.get_accRole(0)) + ",\"state\":" + Convert.ToInt32(acc.get_accState(0)) + ",\"action\":" + Quote(acc.get_accDefaultAction(0)) + ",\"bounds\":[" + x + "," + y + "," + w + "," + hgt + "],\"labeled_by\":" + Quote(LabeledBy(acc)) + "}");
             } catch (Exception e) { rows.Add("{\"error\":" + Quote(e.Message) + "}"); }
             finally { if (result != null && Marshal.IsComObject(result)) Marshal.ReleaseComObject(result); }
             return true;
@@ -51,13 +60,14 @@ static class Native {
 }
 class UnnamedButton : Button {
     public bool NativeNamed;
+    public bool ProviderSplitRole;
     protected override AccessibleObject CreateAccessibilityInstance() { return new UnnamedAO(this, base.CreateAccessibilityInstance()); }
     class UnnamedAO : Control.ControlAccessibleObject {
         UnnamedButton owner;
         AccessibleObject original;
         public UnnamedAO(UnnamedButton b, AccessibleObject native) : base(b) { owner = b; original = native; }
         public override string Name { get { return owner.NativeNamed ? "Native Start task" : ""; } set {} }
-        public override AccessibleRole Role { get { return original.Role; } }
+        public override AccessibleRole Role { get { return owner.ProviderSplitRole ? (AccessibleRole)62 : original.Role; } }
         public override AccessibleStates State { get { return original.State; } }
         public override string DefaultAction { get { return original.DefaultAction; } }
         public override void DoDefaultAction() { original.DoDefaultAction(); }
@@ -97,12 +107,15 @@ class FixtureForm : Form {
         Add(this, a, 100, "Container A - task", alternate ? 425 : 15, 65, 395, 290);
         PaintPanel b = new PaintPanel(); b.AccessibleName = "Container B - alternate tasks";
         Add(this, b, 200, "", alternate ? 15 : 425, 65, 395, 350);
-        Add(a, new Label(), 110, "Start task (clue above)", 25, 25, 290, 24);
+        Add(a, new Label(), 110, "Start task", 34, 25, 72, 24);
         primary = new UnnamedButton(); Add(a, primary, 101, "", 25, 55, 90, 30);
         check = new UnnamedCheck(); Add(a, check, 102, "", 25, 110, 25, 30);
-        Add(a, new Label(), 111, "Enable alerts (clue beside)", 65, 113, 290, 25);
+        Add(a, new Label(), 111, "Enable alerts", 65, 113, 90, 25);
+        UnnamedButton split = new UnnamedButton(); split.ProviderSplitRole = true;
+        Add(a, new Label(), 112, "More tasks", 34, 168, 72, 24);
+        Add(a, split, 106, "", 25, 198, 90, 30); split.TabStop = false; // provider-role probe only
         Add(b, new UnnamedButton(), 101, "", 25, 10, 90, 30);
-        Add(b, new Label(), 210, "Stop task (clue below)", 25, 45, 290, 24);
+        Add(b, new Label(), 210, "Stop task", 34, 45, 72, 24);
         Add(b, new Label(), 211, "Left", 65, 110, 50, 30);
         Add(b, new UnnamedButton(), 103, "", 135, 110, 70, 30);
         Add(b, new Label(), 212, "Right", 225, 110, 50, 30);

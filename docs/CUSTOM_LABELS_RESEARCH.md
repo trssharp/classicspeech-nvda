@@ -76,6 +76,62 @@ Try explicit native label relationships before spatial guessing: current NVDA ex
 
 Keep geometry in the suggestion algorithm, never in durable control identity; moved windows must not retarget a saved name. Keep the manual label, inferred candidate and candidate provenance distinct. Preserve native names and manual labels; initially require confirmation before persisting a suggestion. Abstain on ambiguous candidates, and revalidate asynchronous results against the original control/request before presenting or saving them. OCR reads text, not an icon's semantic action. Qualify locale/RTL, scaling, occlusion, wrong groups and competing labels; establish protected-context, Screen Curtain and capture-privacy policy before adding screenshot/OCR behavior.
 
+### Suggestion implementation and evidence
+
+[IBM's 1995 Screen Reader/2 accessibility guidance, §1.3.1](https://www.os2site.com/sw/mmedia/misc/ibmscreenreader_2.txt)
+recommended placing static prompts immediately above or to the left of the
+control to avoid speaking unrelated text. That is precedent for conservative
+proximity, not for IBM's off-screen display model here. [JAWS Custom Labels](https://www2.freedomscientific.com/Training/Surfs-up/Custom_Labels.htm)
+is separate precedent for user-owned labels, not for applying web matching or
+inferring names in ClassicSpeech.
+
+The quick editor reads only on explicit activation and only for an unnamed,
+reliably identifiable button/check-box/radio-button target with no stored label.
+The same captured target, selector, library state, and active dialog are checked
+before and after lookup. The provider adapters use the raw UIA `LabeledBy`
+property or native MSAA `accNavigate(0x1003, CHILDID_SELF)` first. These are the
+same provider relations behind NVDA's `labeledBy` getters at `161905d38`, read
+without converting unexpected COM failures to an absent relation. Plain native
+client HWNDs are the MSAA scope; IA2 relation arrays and virtual children are
+not qualified. WinForms' `E_INVALIDARG` for the fixed extension direction means
+unsupported, not a successful relationship. This first pass requires exact
+immediate-parent and process membership even for an explicit link. A provider
+link and a shared process do not establish shared dialog ownership across nested
+containers; no ancestor/provenance walk is qualified here. A returned but unsafe
+relationship vetoes geometric fallback before the linked name is read.
+
+Fallback uses current UIA base-walker links or Win32 direct HWND siblings and
+current MSAA client role/state/location. It requires exact same immediate parent
+and process membership, visible non-protected static text without heading or
+input semantics, and short aligned non-overlapping bounds inside the container.
+It checks for overlapping or intervening items and requires a clear score lead
+in both directions, without trying the runner-up. The conservative pixel bounds
+can miss valid prompts at some scales. A provider could expose an unrelated
+caption as static text: this is why a suggestion is editable, not authoritative.
+No coordinates or captions are written to the selector or emitted as diagnostic
+logs. NVDA speech output follows its normal user settings.
+
+Only one container is enumerated, at most 24 direct siblings per pass. A
+candidate needs a second identical observation. An observed tree or property
+change, provider error, cycle, or soft scan-budget overrun causes abstention.
+The native wx callback runs on NVDA's main GUI thread. The 350 ms scan budget
+limits further work after slow calls; it cannot interrupt one blocked COM call
+or bound the existing editor identity recaptures. There is no worker, timer,
+polling, screen/pixel access, or default-gesture change. HWND/COM state cannot
+make a cross-process provider transaction atomic or detect all ABA reuse.
+
+The focused harness exercises ranking, raw UIA property/walker doubles, and wx
+handler doubles for selection, Save, Cancel, typed text, and disposal. The
+hidden WinForms bridge uses actual external MSAA/Win32 calls for hidden-target
+refusal and positive/negative geometry with only the HWND visibility predicate
+bypassed. Its additional provider-role case qualifies MSAA `ROLE_SYSTEM_SPLITBUTTON`
+for suggestions, not a native split-button widget or its click behavior.
+The opt-in WPF fixture separately verifies a real UIA `LabeledBy` link with an
+empty target Name and no geometry or visibility bypass. The real wx modal
+verifies the registered default action and Cancel via toolkit commands. See
+[test procedure and limits](CUSTOM_LABELS_TEST_APP.md#smart-labels-native-checks).
+These checks neither exercise live NVDA nor qualify a positive MSAA relation.
+
 ## 8. Add sharing on the proven library
 
 Use data-only versioned transfer with bounded input validation and exact app+canonical-selector conflict detection, including records whose IDs differ. Preview changes and keep existing labels by default; replacement is explicit. Imported identifiers must never become local paths or executable behavior.

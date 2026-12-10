@@ -43,7 +43,7 @@ class ProviderNode(baseline.baseObject.AutoPropertyObject):
 def provider_node(row, app, pid):
     obj = ProviderNode()
     obj.native = row["name"]
-    obj.role = {43: "BUTTON", 44: "CHECKBOX"}.get(row["role"], "GROUPING")
+    obj.role = {43: "BUTTON", 44: "CHECKBOX", 62: "SPLITBUTTON"}.get(row["role"], "GROUPING")
     obj.states = {"CHECKED"} if row["state"] & 16 else set()
     obj.windowHandle = row["hwnd"]
     # Probe requested OBJID_CLIENT / CHILDID_SELF on this exact native HWND.
@@ -164,11 +164,148 @@ class NativeContracts(unittest.TestCase):
 
 
 class BridgeContracts(unittest.TestCase):
+    @unittest.skipUnless(NATIVE and sys.platform == "win32", "Use --native on Windows for the external WPF provider")
+    def test_external_uia_explicit_relation(self):
+        import ctypes
+        from ctypes import wintypes as w
+
+        fixture = runner()
+        user = ctypes.WinDLL("user32", use_last_error=True)
+        user.GetForegroundWindow.restype = w.HWND
+        user.GetWindowRect.argtypes = (w.HWND, ctypes.POINTER(w.RECT))
+        foreground = user.GetForegroundWindow()
+        with tempfile.TemporaryDirectory(prefix="smart-labels-uia-", dir=fixture.SCRATCH) as temp:
+            work = Path(temp)
+            ready, exe = work / "ready", work / "UiaFixture.exe"
+            wpf = fixture.CSC.parent / "WPF"
+            refs = [f"/reference:{wpf / (name + '.dll')}" for name in
+                    ("WindowsBase", "PresentationCore", "PresentationFramework", "UIAutomationTypes", "UIAutomationProvider")]
+            subprocess.run([str(fixture.CSC), "/nologo", "/target:winexe", "/reference:System.Xaml.dll", *refs, f"/out:{exe}",
+                            str(fixture.HERE / "UiaFixture.cs")], check=True, timeout=30)
+            proc = subprocess.Popen([str(exe), str(ready)], creationflags=subprocess.CREATE_NO_WINDOW)
+            try:
+                fixture.await_condition(lambda: ready.exists() and ready.stat().st_size > 0)
+                hwnd = int(ready.read_text())
+                rect = w.RECT()
+                self.assertTrue(user.GetWindowRect(hwnd, ctypes.byref(rect)))
+                self.assertLessEqual(rect.right, user.GetSystemMetrics(76))  # SM_XVIRTUALSCREEN
+                self.assertEqual(user.GetForegroundWindow(), foreground)
+                self._exercise_uia_relation(proc.pid, hwnd, work, exe)
+            finally:
+                if proc.poll() is None:
+                    proc.terminate()
+                proc.wait(timeout=5)
+                self.assertEqual(user.GetForegroundWindow(), foreground)
+
+    def _exercise_uia_relation(self, pid, hwnd, work, exe):
+        from unittest.mock import patch
+        import comtypes.client as com
+        from _speech_core.custom_labels import editor, suggestions
+        from _speech_core.custom_labels.suggestion_providers import UIAReader
+
+        with patch.object(com, "gen_dir", None):
+            u = com.GetModule("UIAutomationCore.dll")
+            client = com.CreateObject(u.CUIAutomation, interface=u.IUIAutomation)
+            walker = client.RawViewWalker
+            cache = client.CreateCacheRequest()
+            cache.AddProperty(u.UIA_NativeWindowHandlePropertyId)
+            handler = NS(clientObject=client, baseTreeWalker=walker, baseCacheRequest=cache,
+                         reservedNotSupportedValue=client.ReservedNotSupportedValue)
+            root = client.ElementFromHandle(hwnd)
+
+            def find(identifier):
+                condition = client.CreatePropertyCondition(u.UIA_AutomationIdPropertyId, identifier)
+                element = root.FindFirst(u.TreeScope_Descendants, condition)
+                self.assertTrue(element, identifier)
+                return element
+
+            button, label = find("relation-target"), find("relation-label")
+            parent = walker.GetParentElementBuildCache(button, cache)
+            self.assertTrue(client.CompareElements(parent, root))
+            self.assertEqual(button.CurrentControlType, u.UIA_ButtonControlTypeId)
+            self.assertEqual(button.CurrentName, "")
+            self.assertEqual(button.CurrentProcessId, pid)
+            self.assertEqual(button.CurrentFrameworkId, "WPF")
+            self.assertEqual(label.CurrentControlType, u.UIA_TextControlTypeId)
+            self.assertEqual(label.CurrentName, "Explicit task label")
+            self.assertEqual(label.CurrentProcessId, pid)
+            self.assertFalse(button.CurrentIsOffscreen)
+            self.assertFalse(label.CurrentIsOffscreen)
+            app = NS(appName=exe.stem, appPath=str(exe), productName="UIA relation fixture")
+            obj = NS(UIAElement=button, backend="UIA", processID=pid, windowHandle=hwnd,
+                     UIAFrameworkId=button.CurrentFrameworkId, windowClassName=root.CurrentClassName,
+                     role="BUTTON", states=set(), appModule=app, _get_name=lambda: button.CurrentName,
+                     parent=NS(UIAElement=parent, backend="UIA", role="DIALOG", appModule=app,
+                               windowClassName=parent.CurrentClassName))
+            # Real COM, in-memory stand-in for NVDA's running UIAHandler.
+            with patch.object(u, "handler", handler, create=True), patch.dict(sys.modules, {"UIAHandler": u}):
+                lib = Library(work / "labels")
+                runtime = Runtime(lib, capture=lambda o: capture(o, backend=lambda x: x.backend, safe=lambda: True), safe=lambda: True)
+                session = editor.EditSession(runtime, obj)
+                runtime.dialog = dialog = object()
+                reader = UIAReader(obj)
+                self.assertTrue(client.CompareElements(reader.relation(button), label))
+                self.assertIsNone(suggestions._pair(reader.rect(button), reader.rect(label)))
+                with patch.object(UIAReader, "first", side_effect=AssertionError("Do not scan geometric clues")) as first:
+                    self.assertEqual(session.suggest(dialog), "Explicit task label")
+                    first.assert_not_called()
+                self.assertFalse(lib.path.exists())
+            print("UIA WPF: Name empty, real same-parent LabeledBy -> 'Explicit task label'; no geometry bypass, sibling scan or save", flush=True)
+
     def test_grouped_native_provider_capture(self):
         # Deliberately actual external rows: this is RED before native expansion.
         if not NATIVE or sys.platform != "win32":
             self.skipTest("Use --native on Windows for actual HWND/provider capture")
         self.native_connection()
+
+    def qualify_suggestions(self, rows, find, capture_actual, work):
+        from unittest.mock import patch
+        from _speech_core.custom_labels import editor, suggestions
+        from _speech_core.custom_labels.suggestion_providers import MSAAReader
+        import comtypes.client
+
+        # Load NVDA's real oleacc helpers and the system typelib. This reference
+        # checkout lacks the generated IA2 typelib, which this fixture never uses.
+        reference = str(baseline.master / "source")
+        ia2 = NS(IAccessible2=type("NotUsedByWinForms", (), {}))
+        with patch.object(sys, "path", [reference, *sys.path]), patch.object(comtypes.client, "gen_dir", None):
+            comtypes.client.GetModule("oleacc.dll")
+            with patch.dict(sys.modules, {"comInterfaces.IAccessible2Lib": ia2}):
+                import oleacc
+                lib = Library(work / "suggestion-labels")
+                runtime = Runtime(lib, capture=capture_actual, safe=lambda: True)
+                actual = []
+                for parent, identifier, expected in ((100, 101, "Start task"), (100, 102, "Enable alerts"),
+                                                     (100, 106, "More tasks"),
+                                                     (200, 101, "Stop task"), (200, 103, None), (200, 104, None)):
+                    with self.subTest(suggestion=(parent, identifier)):
+                        obj = find(parent, identifier)
+                        obj.IAccessibleObject = oleacc.AccessibleObjectFromWindow(obj.windowHandle, -4)
+                        session = editor.EditSession(runtime, obj)
+                        runtime.dialog = dialog = object()
+                        self.assertIsNone(session.suggest(dialog), "A truly hidden control must abstain")
+
+                        def hidden_geometry_replay(target, backend):
+                            self.assertEqual(backend, "IAccessible")
+                            reader = MSAAReader(target)
+                            # Bypass *only* HWND visibility in this pass. COM
+                            # role/state/name/rect/relation and the HWND tree are live.
+                            self.assertFalse(reader.visible(target.windowHandle))
+                            reader.visible = lambda hwnd: True
+                            return reader.snapshot
+
+                        external = next(row for row in rows if row["hwnd"] == obj.windowHandle)
+                        if identifier == 106:
+                            self.assertEqual(external["role"], oleacc.ROLE_SYSTEM_SPLITBUTTON)
+                            self.assertTrue(session.can_suggest)
+                        self.assertEqual(external["labeled_by"], "80070057")
+                        with patch.object(suggestions, "_reader", side_effect=hidden_geometry_replay):
+                            result = session.suggest(dialog)
+                        self.assertEqual(result, expected)
+                        actual.append((parent, identifier, result))
+                        self.assertFalse(lib.path.exists())
+                        runtime.dialog = None
+                print(f"MSAA suggestion qualification (hidden, visibility bypass for geometry only): {actual}", flush=True)
 
     def native_connection(self):
         module = runner()
@@ -216,6 +353,7 @@ class BridgeContracts(unittest.TestCase):
                 def find(parent, identifier):
                     return next(o for o, r in zip(objects, rows) if r["parent_id"] == parent and r["id"] == identifier)
                 capture_actual = lambda o: capture(o, backend=lambda x: x.backend, safe=lambda: True)
+                self.qualify_suggestions(rows, find, capture_actual, work)
                 targets = [find(100, 101), find(200, 101), find(100, 102)]
                 current = [capture_actual(o) for o in targets]
                 self.assertTrue(all(current), "Production capture rejected actual grouped MSAA controls: " + repr(current))
