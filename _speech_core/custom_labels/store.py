@@ -1,0 +1,141 @@
+"""Versioned personal library, separate from resettable ClassicSpeech settings.
+
+The scoped enabled preference is committed with the labels so a failed write
+cannot leave the runtime using an unpersisted library/preference combination.
+"""
+from __future__ import annotations
+import copy
+import json
+import os
+from pathlib import Path
+import tempfile
+from .model import validate_selector
+
+MAX_BYTES = 1024 * 1024
+MAX_RECORDS = 1000
+
+
+def canonical(selector):
+    normalized = copy.deepcopy(validate_selector(selector))
+    return json.dumps(normalized, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
+
+
+def _unique_object(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("Duplicate JSON key")
+        result[key] = value
+    return result
+
+
+def validate_label(label):
+    if not isinstance(label, str) or not label.strip() or len(label) > 256 or any(ord(c) < 32 for c in label):
+        raise ValueError("Invalid custom name")
+
+
+class LabelConflict(ValueError):
+    """A staged row no longer has the value Settings originally displayed."""
+
+
+def validate(data):
+    if not isinstance(data, dict) or set(data) != {"schema", "enabled", "records"}:
+        raise ValueError("Invalid library")
+    if type(data["schema"]) is not int or data["schema"] != 1 or type(data["enabled"]) is not bool:
+        raise ValueError("Unsupported library schema")
+    records = data["records"]
+    if not isinstance(records, list) or len(records) > MAX_RECORDS:
+        raise ValueError("Invalid record count")
+    seen = set()
+    for record in records:
+        if not isinstance(record, dict) or set(record) != {"selector", "label"}:
+            raise ValueError("Invalid label record")
+        key = canonical(record["selector"])
+        if key in seen:
+            raise ValueError("Conflicting or duplicate selectors")
+        seen.add(key)
+        validate_label(record["label"])
+    return data
+
+
+class Library:
+    def __init__(self, root):
+        self.path = Path(root) / "library.json"
+        self.data = {"schema": 1, "enabled": False, "records": []}
+        self.readonly = False
+        try:
+            if self.path.exists():
+                with self.path.open("rb") as stream:
+                    raw = stream.read(MAX_BYTES + 1)
+                if len(raw) > MAX_BYTES:
+                    raise ValueError("Library too large")
+                self.data = validate(json.loads(raw.decode("utf-8"), object_pairs_hook=_unique_object))
+        except Exception:
+            # Preserve the exact file, never silently repair/overwrite it.
+            self.readonly = True
+        self._reindex()
+
+    def _reindex(self):
+        self.index = {canonical(r["selector"]): r["label"] for r in self.data["records"]}
+        self.apps = {r["selector"]["app"] for r in self.data["records"]}
+
+    @property
+    def enabled(self):
+        return self.data["enabled"] and not self.readonly
+
+    def lookup(self, selector):
+        return self.index.get(canonical(selector), "") if selector else ""
+
+    def commit(self, selector, label, enabled):
+        if self.readonly:
+            raise ValueError("Custom Labels library is unreadable or unsupported; original preserved")
+        candidate = copy.deepcopy(self.data)
+        candidate["enabled"] = enabled
+        if selector is not None:
+            key = canonical(selector)
+            candidate["records"] = [r for r in candidate["records"] if canonical(r["selector"]) != key]
+            if label is not None:
+                candidate["records"].append({"selector": copy.deepcopy(selector), "label": label})
+        self._write(candidate)
+
+    def commit_batch(self, enabled, edits):
+        """Apply Settings' changes to the latest in-process library in one write.
+
+        ``enabled`` is None when untouched. Edits map canonical selector keys
+        to (expected label, new label), where a new label of None means delete.
+        A conflict aborts the batch before any disk or runtime changes.
+        """
+        if self.readonly:
+            raise ValueError("Custom Labels library is unreadable or unsupported; original preserved")
+        for key, (expected, _) in edits.items():
+            if key not in self.index or self.index[key] != expected:
+                raise LabelConflict
+        records = []
+        for record in self.data["records"]:
+            key = canonical(record["selector"])
+            label = edits[key][1] if key in edits else record["label"]
+            if label is not None:
+                records.append({"selector": record["selector"], "label": label})
+        candidate = {"schema": 1, "enabled": self.enabled if enabled is None else enabled, "records": records}
+        self._write(candidate)
+
+    def _write(self, candidate):
+        validate(candidate)
+        if candidate == self.data:
+            return
+        raw = json.dumps(candidate, ensure_ascii=False, indent=2).encode("utf-8")
+        if len(raw) > MAX_BYTES:
+            raise ValueError("Library too large")
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        descriptor, temporary = tempfile.mkstemp(prefix="labels-", suffix=".tmp", dir=str(self.path.parent))
+        try:
+            with os.fdopen(descriptor, "wb") as stream:
+                stream.write(raw)
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.replace(temporary, self.path)
+        finally:
+            if os.path.exists(temporary):
+                os.unlink(temporary)
+        self.data = candidate
+        self._reindex()

@@ -224,6 +224,7 @@ class ClassicSpeechNVDAConfigStartupTests(unittest.TestCase):
 		self.assertIn(("onClassicSpeechPresentationPresetsMenu", "Presentation Presets..."), bindings)
 		self.assertIn(("onClassicSpeechVoiceProfilesMenu", "Voice Profiles..."), bindings)
 		self.assertIn(("onClassicSpeechSchemesMenu", "Speech and Sound Schemes..."), bindings)
+		self.assertFalse(hasattr(plugin, "onClassicSpeechCustomLabelsMenu"))
 		self.assertIn(("onClassicSpeechUpdateMenu", "Check for Updates..."), bindings)
 		self.assertIn(("onClassicSpeechResetMenu", "Reset All ClassicSpeech Settings..."), bindings)
 		self.assertEqual(plugin._classicSpeechMenuItem.label, "ClassicSpeech")
@@ -274,8 +275,11 @@ class ClassicSpeechNVDAConfigStartupTests(unittest.TestCase):
 			"openClassicSpeechSettings",
 			"openClassicSpeechWebBrowseSettings",
 			"openClassicSpeechVoiceProfiles",
+			"labelFocusedControl",
+			"labelNavigatorObject",
 		):
 			with self.subTest(script_name=script_name):
+				self.assertTrue(callable(getattr(module.GlobalPlugin, "script_" + script_name)))
 				self.assertNotIn(script_name, gestures.values())
 
 		queued = []

@@ -6,6 +6,7 @@ changed and deletes every ClassicSpeech setting: the ClassicSpeech folder in
 NVDA's user configuration folder (settings.ini, the speech and sound schemes
 and the backup of NVDA's settings) and any ``[classicSpeech]`` section an
 earlier version left in nvda.ini. Then NVDA's configuration is saved.
+The personal ClassicSpeech/Labels library is preserved, as it is on reset.
 
 NVDA also runs ``onUninstall`` for the old copy when a new ClassicSpeech
 replaces it, and for a copy that is discarded before it was ever installed.

@@ -42,6 +42,7 @@ from .config import (
 from .constants import PAUSE_MODE_GLOBAL, PAUSE_PLACEMENT_BEFORE
 from .dialog_transactions import SettingsDialogTransactionMixin
 from .advanced_panel import AdvancedPanel
+from .custom_labels_panel import CustomLabelsPanel
 from .document_formatting_config import (
 	_capture_document_formatting_state,
 	_restore_document_formatting_state,
@@ -82,10 +83,11 @@ class ClassicSpeechDialog(SettingsDialogTransactionMixin, wx.Dialog):
 		_("Key Labels"),
 		_("Hotkeys"),
 		_("Misc"),
+		_("Custom Labels"),
 		_("Advanced"),
 	]
 
-	def __init__(self, parent):
+	def __init__(self, parent, *, custom_label_runtime=None):
 		super().__init__(
 			parent,
 			title=_("ClassicSpeech Settings"),
@@ -140,6 +142,9 @@ class ClassicSpeechDialog(SettingsDialogTransactionMixin, wx.Dialog):
 		self.keyLabelsPanel = KeyLabelsPanel(self.panelHost)
 		self.hotkeysPanel = HotkeysPanel(self.panelHost)
 		self.miscPanel = MiscPanel(self.panelHost)
+		self.customLabelsPanel = CustomLabelsPanel(
+			self.panelHost, custom_label_runtime, self._markDirty, self.onCategoryCharHook,
+		)
 		self.advancedPanel = AdvancedPanel(self.panelHost)
 
 		self.dynamicPanels = [
@@ -153,6 +158,7 @@ class ClassicSpeechDialog(SettingsDialogTransactionMixin, wx.Dialog):
 			self.keyLabelsPanel,
 			self.hotkeysPanel,
 			self.miscPanel,
+			self.customLabelsPanel,
 			self.advancedPanel,
 		]
 
@@ -366,6 +372,14 @@ class ClassicSpeechDialog(SettingsDialogTransactionMixin, wx.Dialog):
 			log.exception("ClassicSpeech: postPopup failed during dialog close")
 
 	def _saveTransaction(self):
+		labels = self.customLabelsPanel
+		requested = labels.pending_change()
+		self._saveOtherSettings()
+		# The library commit is independent of NVDA's config, and must not
+		# run if any of the other settings failed to apply.
+		labels.save(requested)
+
+	def _saveOtherSettings(self):
 		profile_name = self.verbosityPanel.get_working_profile_name()
 
 		profile_config = self.verbosityPanel.get_working_profile_config()

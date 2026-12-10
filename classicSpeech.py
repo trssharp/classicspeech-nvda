@@ -633,6 +633,12 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
         self._presentationPresetsDialog = None
         self._voiceProfilesDialog = None
         self._schemesDialog = None
+        self._customLabelRuntime = None
+        try:
+            from ._speech_core.custom_labels.runtime import create_runtime
+            self._customLabelRuntime = create_runtime()
+        except Exception:
+            log.debug("ClassicSpeech: Custom Labels unavailable", exc_info=True)
         self._classicSpeechMenu = None
         self._classicSpeechMenuItem = None
         self._classicSpeechPreferencesMenu = None
@@ -698,6 +704,14 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
                 log.exception("ClassicSpeech: failed to close Voice Profiles during unload")
             finally:
                 self._voiceProfilesDialog = None
+        customLabels = getattr(self, "_customLabelRuntime", None)
+        if customLabels is not None:
+            try:
+                customLabels.close()
+            except Exception:
+                log.exception("ClassicSpeech: failed to close Custom Labels during unload")
+            finally:
+                self._customLabelRuntime = None
         presets = getattr(self, "_presentationPresetsDialog", None)
         if presets is not None:
             try:
@@ -1689,6 +1703,25 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
     def onClassicSpeechSchemesMenu(self, evt):
         queueHandler.queueFunction(queueHandler.eventQueue, self._openSpeechSchemes)
 
+    def chooseNVDAObjectOverlayClasses(self, obj, clsList):
+        runtime = getattr(self, "_customLabelRuntime", None)
+        if runtime is not None:
+            runtime.choose(obj, clsList)
+
+    @scriptHandler.script(
+        description=_("Label focused control"), category=_("ClassicSpeech"),
+    )
+    def script_labelFocusedControl(self, gesture):
+        from ._speech_core.custom_labels.editor import request_editor
+        request_editor(self, api.getFocusObject())
+
+    @scriptHandler.script(
+        description=_("Label navigator object"), category=_("ClassicSpeech"),
+    )
+    def script_labelNavigatorObject(self, gesture):
+        from ._speech_core.custom_labels.editor import request_editor
+        request_editor(self, api.getNavigatorObject())
+
     def _outside_nvda_core(self, function):
         """Run ``function`` from wx's event loop, never inside NVDA's core queue.
 
@@ -2222,7 +2255,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
                     self._settingsDialog = None
 
             gui.mainFrame.prePopup()
-            dlg = ClassicSpeechDialog(gui.mainFrame)
+            dlg = ClassicSpeechDialog(gui.mainFrame, custom_label_runtime=self._customLabelRuntime)
             dlg._popupActive = True
             dlg.Bind(wx.EVT_CLOSE, self._onDialogClosed)
             self._settingsDialog = dlg

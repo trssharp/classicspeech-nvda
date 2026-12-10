@@ -1,0 +1,182 @@
+"""Captured-target editing transaction and accessible native wx dialog."""
+from __future__ import annotations
+from .model import protected
+from .runtime import NameOverlay
+from ..localization import _
+from ..message_priority import speak_message
+
+
+def native_name(obj):
+    # Do not use the overlay's name or cached native descriptor when editing.
+    if isinstance(obj, NameOverlay):
+        return super(NameOverlay, obj)._get_name()
+    return obj._get_name()
+
+
+class Ineligible(Exception):
+    """A localized refusal that never includes provider text."""
+
+
+def _read_target(runtime, target):
+    if target is None:
+        raise Ineligible(_("There is no control to label."))
+    if protected(target):
+        raise Ineligible(_("This protected control cannot be labeled."))
+    name = native_name(target)
+    if name is not None and not isinstance(name, str):
+        raise Ineligible(_("This control cannot be labeled safely."))
+    # A native name is potential prefill, not a restriction or identity field.
+    return name or "", runtime.capture(target)
+
+
+def _check_writable(runtime):
+    if not runtime.can_write():
+        raise Ineligible(_("Custom Labels cannot be saved while NVDA disk writes are disabled."))
+    if runtime.library.readonly:
+        raise Ineligible(_("The Custom Labels library is read-only."))
+
+
+class EditSession:
+    def __init__(self, runtime, target):
+        self.runtime = runtime
+        self.generation = runtime.generation
+        self.target = target
+        if not self.valid():
+            raise Ineligible(_("Custom Labels is unavailable in this context."))
+        self.native, self.selector = _read_target(runtime, target)
+        if not self.selector:
+            raise Ineligible(_("This control has no supported, unambiguous desktop identity."))
+        self.label = runtime.library.lookup(self.selector)
+
+    @property
+    def prefill(self):
+        return self.label or self.native
+
+    def valid(self):
+        return self.runtime.alive and self.runtime.generation == self.generation and self.runtime.safe()
+
+    def _check_target(self):
+        native, current = _read_target(self.runtime, self.target)
+        if current != self.selector:
+            raise Ineligible(_("The captured control can no longer be identified safely."))
+        return native
+
+    def prepare(self):
+        """Recheck after deferral; the editor starts with the current record."""
+        if not self.valid() or self.runtime.dialog is not None:
+            return False
+        try:
+            self.native = self._check_target()
+            self.label = self.runtime.library.lookup(self.selector)
+            _check_writable(self.runtime)
+        except Ineligible as error:
+            speak_message(str(error))
+            return False
+        except Exception:
+            speak_message(_("This control cannot be labeled safely."))
+            return False
+        return True
+
+    def commit(self, label, *, remove=False):
+        if not self.valid():
+            return False
+        try:
+            self._check_target()
+            _check_writable(self.runtime)
+            library = self.runtime.library
+            if library.lookup(self.selector) != self.label:
+                raise Ineligible(_("The saved custom name changed. Reopen the editor to try again."))
+            remove = remove or label is None or (isinstance(label, str) and not label.strip())
+            if remove and not self.label:
+                speak_message(_("No custom label to remove."))
+                return True
+            # Preserve the current enable state, not its state at dialog open.
+            library.commit(self.selector, None if remove else label, library.enabled)
+        except Ineligible as error:
+            speak_message(str(error))
+            return False
+        except Exception:
+            speak_message(_("Custom Labels could not be saved. The previous library is unchanged."))
+            return False
+        self.label = library.lookup(self.selector)
+        # Attachment failure after saving is not a failed disk transaction.
+        try:
+            self.runtime.attach_existing(self.target, self.selector)
+        except Exception:
+            speak_message(_("Custom Labels saved. Recreate the control to use the saved label."))
+            return True
+        speak_message(_("Custom label removed.") if remove else _("Custom Labels saved."))
+        return True
+
+
+def request_editor(plugin, target):
+    runtime = getattr(plugin, "_customLabelRuntime", None)
+    if runtime is None or not runtime.alive or not runtime.safe():
+        speak_message(_("Custom Labels is unavailable in this context."))
+        return
+    try:
+        session = EditSession(runtime, target)
+        _check_writable(runtime)
+    except Ineligible as error:
+        speak_message(str(error))
+        return
+    except Exception:
+        speak_message(_("This control cannot be labeled safely."))
+        return
+    plugin._outside_nvda_core(lambda: show_editor(session))
+
+
+def show_editor(session):
+    # Called only via GlobalPlugin._outside_nvda_core (wx.CallAfter).
+    if not session.prepare():
+        return
+    import wx
+    import gui
+    import gui.guiHelper
+
+    class Editor(wx.Dialog):
+        shouldSuspendConfigProfileTriggers = True
+
+        def __init__(self):
+            super().__init__(gui.mainFrame, title=_("ClassicSpeech Custom Labels"))
+            outer = wx.BoxSizer(wx.VERTICAL)
+            helper = gui.guiHelper.BoxSizerHelper(self, orientation=wx.VERTICAL)
+            selector = session.selector
+            info = _("Application: {app}\nNative role: {role}").format(app=selector["app"], role=selector["role"])
+            helper.addItem(wx.StaticText(self, label=info))
+            self.custom = helper.addLabeledControl(_("&Custom name:"), wx.TextCtrl, value=session.prefill)
+            buttons = wx.StdDialogButtonSizer()
+            save = wx.Button(self, wx.ID_SAVE, label=_("&Save"))
+            cancel = wx.Button(self, wx.ID_CANCEL, label=_("Cancel"))
+            buttons.AddButton(save)
+            remove = wx.Button(self, label=_("&Remove"))
+            remove.Enable(bool(session.label))
+            buttons.Add(remove, 0, wx.LEFT | wx.RIGHT, 5)
+            remove.Bind(wx.EVT_BUTTON, lambda event: self.persist(remove=True))
+            buttons.AddButton(cancel)
+            buttons.Realize()
+            helper.addItem(buttons)
+            outer.Add(helper.sizer, 1, wx.ALL | wx.EXPAND, 12)
+            self.SetSizerAndFit(outer)
+            save.SetDefault()
+            save.Bind(wx.EVT_BUTTON, lambda event: self.persist())
+            self.custom.SetFocus()
+            self.custom.SelectAll()
+
+        def persist(self, *, remove=False):
+            if session.commit(self.custom.GetValue(), remove=remove):
+                self.EndModal(wx.ID_OK)
+
+    gui.mainFrame.prePopup()
+    dialog = None
+    try:
+        if not session.valid():
+            return
+        dialog = Editor()
+        session.runtime.dialog = dialog
+        dialog.ShowModal()
+    finally:
+        session.runtime.dialog = None
+        if dialog is not None:
+            dialog.Destroy()
+        gui.mainFrame.postPopup()

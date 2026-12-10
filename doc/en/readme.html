@@ -40,6 +40,7 @@ li { margin: .25em 0; }
 <li><a href="#key-labels">Key Labels</a></li>
 <li><a href="#hotkeys">Hotkeys</a></li>
 <li><a href="#misc">Misc</a></li>
+<li><a href="#custom-labels">Custom Labels</a></li>
 <li><a href="#advanced">Advanced</a></li>
 </ol>
 </li>
@@ -88,7 +89,7 @@ li { margin: .25em 0; }
 <p>ClassicSpeech starts working when NVDA restarts after installation. It supports NVDA 2025.1 through 2026.2.</p>
 <p>Its settings are in the NVDA menu: press <kbd>NVDA+N</kbd>, then choose Preferences, then ClassicSpeech. The ClassicSpeech submenu has seven items:</p>
 <ul>
-<li><strong>General Settings...</strong>: how much ClassicSpeech says about objects, token order and timing, text and number processing, menus, key names, shortcut keys, and other speech options. See <a href="#general-settings">General Settings</a>.</li>
+<li><strong>General Settings...</strong>: how much ClassicSpeech says about objects, token order and timing, text and number processing, menus, key names, shortcut keys, custom labels, and other speech options. See <a href="#general-settings">General Settings</a>.</li>
 <li><strong>Presentation Presets...</strong>: save, load and manage named presentation settings across General and Web / Browse Mode. See <a href="#presentation-presets">Presentation Presets</a>.</li>
 <li><strong>Web / Browse Mode Settings...</strong>: browse mode, web element reporting, Page Summary and Microsoft Edge notifications. See <a href="#web-browse-mode-settings">Web / Browse Mode Settings</a>.</li>
 <li><strong>Voice Profiles...</strong>: different voice settings for different kinds of speech. See <a href="#voice-profiles">Voice Profiles</a>.</li>
@@ -298,6 +299,20 @@ li { margin: .25em 0; }
 </li>
 <li><strong>Speech interrupt for typed characters</strong> and <strong>Speech interrupt for Enter key</strong>: NVDA's own keyboard settings, shown here for convenience. Default: both checked.</li>
 </ul>
+
+<h3 id="custom-labels">Custom Labels</h3>
+<p>Custom Labels lets you name an unnamed desktop control or replace an unhelpful native name. Native roles, states, values, navigation and actions remain unchanged. With no matching enabled custom name, NVDA uses the application's current name.</p>
+<p>To turn custom labels on or off, open NVDA menu, Preferences, ClassicSpeech, <strong>General Settings...</strong>. Select <strong>Custom Labels</strong> in the Categories list, then press <kbd>Tab</kbd> to reach <strong>Enable custom labels</strong>. The change takes effect when you choose <strong>Apply</strong> or <strong>OK</strong>; <strong>Cancel</strong> or closing the window discards an unapplied change. The feature is off by default. You can save individual names while it is off.</p>
+<p>To manage saved names, tab past <strong>Enable custom labels</strong> to <strong>Search labels</strong>. Search matches names without regard to case. Next is <strong>Applications</strong>: use the arrow keys to choose <strong>All applications</strong> (first) or a specific application. Search only filters the <strong>Saved labels</strong> list within that application selection. Each row identifies its application and control role; duplicate names can include the control’s location and identifier. If there are no matches, the list says so.</p>
+<p>In <strong>Saved labels</strong>, select a row, then tab to <strong>Edit</strong> or <strong>Remove</strong> and activate that button. To remove a name from the edit box, leave it empty or enter only whitespace. These edits do not need the application to be open. <strong>Apply</strong> or <strong>OK</strong> saves the staged changes; <strong>Cancel</strong> or closing the window discards only unapplied changes. Pressing <kbd>Enter</kbd> on either list acts like the main <strong>OK</strong>, not Edit or Remove. If a saved name you changed was also changed outside Settings, none of the staged label changes are saved; reopen General Settings to use the current library.</p>
+<p>The following commands have <strong>no default gestures</strong>. Assign keys in NVDA’s Input Gestures dialog under ClassicSpeech:</p>
+<ul>
+<li><strong>Label focused control</strong>: edit the control with keyboard focus.</li>
+<li><strong>Label navigator object</strong>: edit the object navigator target.</li>
+</ul>
+<p>Both commands check the original target before opening the editor. If it cannot be labeled safely, ClassicSpeech tells you why. In the editor, focus starts in <strong>Custom name</strong>, with the saved name (or the current native name if nothing is saved) selected. Choose <strong>Save</strong> to save a name. To restore the native name, save the field empty or with only whitespace, or choose <strong>Remove</strong>. <strong>Cancel</strong> makes no changes. Save and Remove recheck the target and never change the global enable setting.</p>
+<p>Custom Labels supports desktop UIA controls with stable IDs in a stable dialog, and native Win32/IAccessible controls with a stable native container path. Ambiguous or missing required IDs, provider failures, shared-host applications, password/protected controls, secure/locked contexts and web/Chromium providers are rejected. This is not a Browse Mode content rewrite.</p>
+<p>Names and the enabled preference are stored in <code>ClassicSpeech/Labels/library.json</code> under NVDA’s configuration folder. This personal library survives Reset All ClassicSpeech Settings and ordinary uninstall. Corrupt or newer unsupported libraries are preserved read-only, not overwritten. Import and export are not included.</p>
 
 <h3 id="advanced">Advanced</h3>
 <ul>

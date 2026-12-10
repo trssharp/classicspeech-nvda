@@ -581,6 +581,39 @@ class AuditionDialogTests(AuditionFixture, unittest.TestCase):
         self.assertFalse(self.pre.handlers or self.post.handlers or self.changed.handlers)
 
 
+    def test_custom_label_close_error_does_not_prevent_remaining_plugin_teardown(self):
+        from unittest.mock import Mock
+        import ast
+        dialog = self.make_dialog()
+        dialog._profile_value_changed("focusNavigation", "rate", 75)
+        tree = ast.parse((ROOT / "classicSpeech.py").read_text(encoding="utf-8"))
+        cls = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == "GlobalPlugin")
+        terminate = next(n for n in cls.body if isinstance(n, ast.FunctionDef) and n.name == "terminate")
+        plugin = Mock()
+        plugin._voiceProfilesDialog = dialog
+        at_close = []
+        def fail_close():
+            # Check outside the production exception guard, not inside it.
+            at_close.append((plugin._voiceProfilesDialog, self.values()))
+            raise RuntimeError("custom label dialog close failed")
+        close = Mock(side_effect=fail_close)
+        plugin._customLabelRuntime = SimpleNamespace(close=close)
+        log = Mock()
+        namespace = {"self": plugin, "log": log, "message_priority": Mock(),
+                     "restore_page_orientation": Mock(), "restore_mode_indication": Mock(),
+                     "reset_default_button_cache": Mock()}
+        # Exercise the entire real teardown body, not an expanded prefix slice.
+        exec(compile(ast.Module(body=terminate.body, type_ignores=[]), "classicSpeech.terminate", "exec"), namespace)
+        close.assert_called_once_with()
+        self.assertEqual(at_close, [(None, self.original)])
+        self.assertIsNone(plugin._customLabelRuntime)
+        log.exception.assert_called_once_with("ClassicSpeech: failed to close Custom Labels during unload")
+        plugin._unregister_speech_hook.assert_called_once_with()
+        plugin._removeClassicSpeechMenu.assert_called_once_with()
+        namespace["reset_default_button_cache"].assert_called_once_with()
+        self.drain()
+        self.assertEqual(self.values(), self.original)
+
     def test_missing_profiles_inherit_all_opening_values_on_repeated_switches(self):
         dialog = self.make_dialog()
         before = copy.deepcopy(dialog.store._working_registry)

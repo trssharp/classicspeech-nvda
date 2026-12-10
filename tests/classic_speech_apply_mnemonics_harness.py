@@ -85,20 +85,50 @@ class ApplyMnemonicTests(unittest.TestCase):
                     'PresentationPresetsDialog', 'SpeechSoundSchemesDialog'}
         actual = set()
         all_dialogs = set()
+        apply_dialogs = set()
         for path in (ROOT / '_speech_core').rglob('*.py'):
             tree = ast.parse(path.read_text(encoding='utf-8'))
             for cls in [n for n in ast.walk(tree) if isinstance(n, ast.ClassDef)
                         and any('Dialog' in ast.unparse(b) for b in n.bases)]:
-                all_dialogs.add(cls.name)
+                identity = (path.relative_to(ROOT).as_posix(), cls.name)
+                all_dialogs.add(identity)
                 for node in ast.walk(cls):
                     if not isinstance(node, ast.Call) or ast.unparse(node.func) != 'wx.Button':
                         continue
                     for kw in node.keywords:
                         if kw.arg == 'label' and ast.unparse(kw.value) in ("_('Apply')", "_('&Apply')"):
                             actual.add(cls.name)
+                            apply_dialogs.add(identity)
                             self.assertEqual(ast.literal_eval(kw.value.args[0]), '&Apply', cls.name)
         self.assertEqual(actual, expected)
-        self.assertEqual(all_dialogs - actual, {'SpeechHistoryDialog', 'UpdateOfferDialog'})
+        # Standalone dialogs have deliberately different transaction buttons.
+        # Qualify by exact source path AND class so a generic Editor elsewhere
+        # cannot silently join the non-Apply inventory.
+        self.assertEqual(all_dialogs - apply_dialogs, {
+            ('_speech_core/history_viewer.py', 'SpeechHistoryDialog'),
+            ('_speech_core/update_dialog.py', 'UpdateOfferDialog'),
+            ('_speech_core/custom_labels/editor.py', 'Editor'),
+            ('_speech_core/settings/custom_labels_panel.py', 'LabelPrompt'),
+        })
+
+    def test_custom_labels_standalone_editor_has_save_remove_cancel_not_apply(self):
+        tree = ast.parse((ROOT / '_speech_core/custom_labels/editor.py').read_text(encoding='utf-8'))
+        editors = [node for node in ast.walk(tree) if isinstance(node, ast.ClassDef)
+                   and node.name == 'Editor' and any(ast.unparse(base) == 'wx.Dialog' for base in node.bases)]
+        self.assertEqual(len(editors), 1)
+        buttons = []
+        for node in ast.walk(editors[0]):
+            if not isinstance(node, ast.Call) or ast.unparse(node.func) != 'wx.Button':
+                continue
+            labels = [kw.value for kw in node.keywords if kw.arg == 'label']
+            self.assertEqual(len(labels), 1)
+            label = labels[0]
+            self.assertIsInstance(label, ast.Call)
+            self.assertEqual(ast.unparse(label.func), '_')
+            buttons.append((ast.unparse(node.args[1]) if len(node.args) > 1 else None,
+                            ast.literal_eval(label.args[0])))
+        # This is the per-control editor, not the settings page.
+        self.assertEqual(buttons, [('wx.ID_SAVE', '&Save'), ('wx.ID_CANCEL', 'Cancel'), (None, '&Remove')])
 
     def test_active_fixed_panels_do_not_compete_for_alt_a(self):
         # Includes shared formatting/scheme panel and both ways of opening presets.

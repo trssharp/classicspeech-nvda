@@ -126,6 +126,11 @@ class PackageVersioningTests(unittest.TestCase):
         self.assertNotIn("tests/classic_speech_presentation_presets_transfer_harness.py", members)
         self.assertNotIn("globalPlugins/_speech_core/settings/text_processing_config.py", members)
         self.assertNotIn("globalPlugins/_speech_core/settings/text_processing_panel.py", members)
+        for module in ("__init__", "model", "store", "runtime", "editor"):
+            self.assertIn(f"globalPlugins/_speech_core/custom_labels/{module}.py", members)
+        self.assertIn("globalPlugins/_speech_core/settings/custom_labels_panel.py", members)
+        self.assertNotIn("tests/classic_speech_custom_labels_settings_harness.py", members)
+        self.assertFalse(any("/Labels/" in member or member.endswith("/library.json") for member in members))
         self.assertIn("locale/es/LC_MESSAGES/nvda.mo", members)
         self.assertNotIn("locale/es/LC_MESSAGES/nvda.po", members)
 
