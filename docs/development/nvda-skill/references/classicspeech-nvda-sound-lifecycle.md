@@ -1,0 +1,9 @@
+# ClassicSpeech NVDA sound lifecycle regressions
+
+When changing `schemes/nvda_sounds.py`, test lifecycle ownership as well as direct wrapper restoration.
+
+- Guard a replacement closure by exact current-wrapper identity (`replacer._wrapper is playWaveFile`), not merely an installed Boolean. Another add-on may retain the old closure after uninstall; reinstalling the same replacer must not reactivate it. Preserve that later add-on's wrapper and forward original positional/keyword arguments unchanged. Test unload under a forwarding wrapper, repeated cleanup, reinstall, and direct calls through the retained old closure. Count replacement lookups to prove only the current installation handles the event.
+- Preserve the deliberate shutdown freeze: the frozen wrapper remains current while NVDA finishes exiting. Keep its existing regression alongside unload tests.
+- For ClassicSpeech-owned startup/shutdown/sign-out playback, attempt the configured replacement followed by the native file at most once, using the exact-play route that bypasses substitution. Catch playback exceptions so a corrupt native fallback cannot break shutdown or loop. Test startup's asynchronous=True and shutdown/sign-out's False; test both files failing and native-only failure. Keep minimal-start, disabled-option, reset/removal, and no-duplicate-start tests.
+- Run the full harness suite with `configobj==5.0.9` in an isolated environment, as CI does. Check skip counts: a successful process exit can hide skipped settings-file and manifest tests when ConfigObj is absent. Set TMPDIR, TEMP, and TMP explicitly to the approved scratch directory when launching local harness subprocesses on Windows.
+- Fake-player exception tests prove routing and bounded fallback, not audible output or real audio-device behavior. State that boundary; do not restart the user's NVDA to validate shutdown sounds without approval.

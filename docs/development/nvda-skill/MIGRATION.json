@@ -1,0 +1,3497 @@
+{
+  "scope": "Active default-profile skills only; no other profile or runtime changes",
+  "branch": "feat/custom-control-labels",
+  "archive_policy": "Public historical copy: workstation-specific paths replaced; original bytes retained locally outside Git.",
+  "counts": {
+    "original_skill_files": 141,
+    "archived_files": 141,
+    "supporting_files_moved_out_of_skill": 130,
+    "supporting_files_retained": 10,
+    "generic_main_replaced": 1,
+    "classification": {
+      "mixed-main-replaced-with-reusable-guide": 1,
+      "mixed-archived-generic-version-retained": 6,
+      "generic-retained-unchanged": 4,
+      "project-specific-moved": 123,
+      "mixed-or-project-contract-moved-generic-principles-in-main": 7
+    }
+  },
+  "files": [
+    {
+      "source": "nvda-addon-development/SKILL.md",
+      "destination": "docs/development/nvda-skill/ORIGINAL_SKILL.md",
+      "source_sha256": "f9210c0442087eee62831695792861a01167c63244e20ea78ad7e0d5598b562a",
+      "destination_sha256": "f9210c0442087eee62831695792861a01167c63244e20ea78ad7e0d5598b562a",
+      "classification": "mixed-main-replaced-with-reusable-guide",
+      "retained_in_skill": true,
+      "current_skill_sha256": "1fd9f2095629b8a500b58ae5d454c38062360862ba9ac3aa767e188b58687691",
+      "headings": [
+        "NVDA Add-on Development Roadmap",
+        "Preserve integration and provider contracts",
+        "Make accessibility defects reproducible",
+        "Preserve the requested feature boundary",
+        "Scope source updates precisely",
+        "Reference files",
+        "Local source of truth",
+        "NVDA master docs to consult first",
+        "Core principles",
+        "Presentation presets and cross-category settings",
+        "Localization scope and acceptance",
+        "General NVDA add-on workflow",
+        "ClassicSpeech / verbosity add-on context",
+        "Repository guidance boundary",
+        "Repository agent-guide lifecycle",
+        "Active Git workspace",
+        "ClassicSpeech / verbosity workflow",
+        "ClassicSpeech development-channel policy",
+        "Packaging / manifest reminders",
+        "Live NVDA testing reminders",
+        "Settings Reset Wording and Default Button Cleanup"
+      ],
+      "published_sha256": "ead509b216c5b5fe2c48eaca9de72543ad5a78f03c9211c0f3448be73509ab90"
+    },
+    {
+      "source": "nvda-addon-development/references/addon-store-community-review.md",
+      "destination": "docs/development/nvda-skill/references/addon-store-community-review.md",
+      "source_sha256": "3bda16d9472af6c5bd8f74781bea4823ce473b0eaa271e11028a0ebea685db49",
+      "destination_sha256": "3bda16d9472af6c5bd8f74781bea4823ce473b0eaa271e11028a0ebea685db49",
+      "classification": "mixed-archived-generic-version-retained",
+      "retained_in_skill": true,
+      "current_skill_sha256": "7efd70809c7b87ee4730be5b80f2d86a95ee13d40f2851a466e39e17c566ea1d",
+      "headings": [
+        "Add-on Store discussions and independent catalogs"
+      ],
+      "published_sha256": "222ee5107c41e1d9fd02326e293dcc7e180c7c1231cd242753e18dd27a49cfef"
+    },
+    {
+      "source": "nvda-addon-development/references/checklist-native-event-contract.md",
+      "destination": "docs/development/nvda-skill/references/checklist-native-event-contract.md",
+      "source_sha256": "56d59e30648a7c4bdd663aec0b02b349c56c5733158076d88ab0d69328cf9bfc",
+      "destination_sha256": "56d59e30648a7c4bdd663aec0b02b349c56c5733158076d88ab0d69328cf9bfc",
+      "classification": "generic-retained-unchanged",
+      "retained_in_skill": true,
+      "current_skill_sha256": "56d59e30648a7c4bdd663aec0b02b349c56c5733158076d88ab0d69328cf9bfc",
+      "headings": [
+        "Native checklist event contract and follow-up tests"
+      ],
+      "published_sha256": "36195fa988c6eb462837a16fa6cf7d84a759f5c0f7a7d40d79a9cd89df4d4d82"
+    },
+    {
+      "source": "nvda-addon-development/references/ci-package-versioning.md",
+      "destination": "docs/development/nvda-skill/references/ci-package-versioning.md",
+      "source_sha256": "71d1ece5f4b1ff225495761cc9d358d50d6e3775dc0c891897a4d1f428b5f6bb",
+      "destination_sha256": "71d1ece5f4b1ff225495761cc9d358d50d6e3775dc0c891897a4d1f428b5f6bb",
+      "classification": "mixed-archived-generic-version-retained",
+      "retained_in_skill": true,
+      "current_skill_sha256": "7f1c3cee5f35e9a60449cf03be7b38a1ecb5406dfdd46b22c61bdc48105dc63c",
+      "headings": [
+        "CI package-versioning pattern",
+        "When ordinary builds must not have static versions",
+        "NVDA compatibility"
+      ],
+      "published_sha256": "69ef35f0c86175bae83c19b159277c2debc0fc3f653573e13337250bf16c20dd"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-advanced-hook-message.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-advanced-hook-message.md",
+      "source_sha256": "d7e2d65b6cfb6c86ddfee895a17a1d3976a18510cd3fa52f4e510c882b20006e",
+      "destination_sha256": "d7e2d65b6cfb6c86ddfee895a17a1d3976a18510cd3fa52f4e510c882b20006e",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech Advanced hook-loaded message",
+        "User-facing pattern",
+        "Config shape",
+        "Runtime behavior",
+        "Harness coverage to add"
+      ],
+      "published_sha256": "f4646590eced7984a6e8baf716962ab4d3c3fe8761d91446ac92856cf3d32e50"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-automatic-page-summary-readiness.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-automatic-page-summary-readiness.md",
+      "source_sha256": "7d04291f9f0f2b316978cd40be12690776e01f66a79ca189513203fd943627f9",
+      "destination_sha256": "7d04291f9f0f2b316978cd40be12690776e01f66a79ca189513203fd943627f9",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech Automatic Page Summary Readiness",
+        "Core rule",
+        "Source-backed NVDA behavior",
+        "Safe integration pattern",
+        "Browser semantics",
+        "Optional document title",
+        "Required tests"
+      ],
+      "published_sha256": "242a13a417d9a2570a00cf39a699a5fb0028ed4d35a40dd43bd4643e21005830"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-automatic-page-summary-runtime-harness.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-automatic-page-summary-runtime-harness.md",
+      "source_sha256": "353534bc52f6bae3ab8db1899bdfbad8c896c3704455833a4a59169d5a9c5d82",
+      "destination_sha256": "353534bc52f6bae3ab8db1899bdfbad8c896c3704455833a4a59169d5a9c5d82",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech Automatic Page Summary Runtime Harness",
+        "Implementation contract",
+        "Focused outside-NVDA harness pattern",
+        "Required verification"
+      ],
+      "published_sha256": "165d140363a9feafa8ca3f57a6216b7dcee27023930d8deaa64605b7490101f5"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-automatic-page-summary.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-automatic-page-summary.md",
+      "source_sha256": "b450e120ef819921f33a6bb2870ee377338f8309bf05787f1fcfde0997c5492e",
+      "destination_sha256": "b450e120ef819921f33a6bb2870ee377338f8309bf05787f1fcfde0997c5492e",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech Automatic Page Summary",
+        "Product boundary",
+        "Persistence contract for the opt-in setting",
+        "Settings-dialog integration (configuration only)",
+        "Ready-state design",
+        "Native page-load speech is a later, separate decision",
+        "Optional Title metadata",
+        "Practical element policy",
+        "Validation"
+      ],
+      "published_sha256": "25613e27125a7c493ad497f330a90c0955412112c710aa1d31b3b675560c873d"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-base-processor-refactor.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-base-processor-refactor.md",
+      "source_sha256": "e978f949fa4e0792c24d047d8fd242e002e00cc145dbff7d6fcdbb4b5d7143bf",
+      "destination_sha256": "e978f949fa4e0792c24d047d8fd242e002e00cc145dbff7d6fcdbb4b5d7143bf",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech base processor refactor plan",
+        "Problem",
+        "Preferred architecture",
+        "Extraction order",
+        "Target base_processor shape",
+        "Verification after each small extraction",
+        "Testing opportunities while extracting"
+      ],
+      "published_sha256": "f2f8037cc8d1477c33b8c79b3d4b8d196a3c39e780b0deceb4c13f71bb932a69"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-branch-pr-roundup.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-branch-pr-roundup.md",
+      "source_sha256": "619c577d2d00f68a4bd4792e5b626ee5e8f88d3c96193b44d075ea24e1931e1a",
+      "destination_sha256": "619c577d2d00f68a4bd4792e5b626ee5e8f88d3c96193b44d075ea24e1931e1a",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech branch-to-PR roundup and recovery",
+        "Publication contract",
+        "GitHub visibility explanation",
+        "Safe recovery after premature local integration",
+        "Serial merges under up-to-date branch protection",
+        "Cleanup gate"
+      ],
+      "published_sha256": "c94ee4041ed760914380347762b3cc532f650a114d49b6cbcab50fc73bad404d"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-ci-release-gate.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-ci-release-gate.md",
+      "source_sha256": "d6ba45210c680916d87d7be5d6a0cc6438adff8cd22478fbf2a16cccb247301a",
+      "destination_sha256": "d6ba45210c680916d87d7be5d6a0cc6438adff8cd22478fbf2a16cccb247301a",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech CI-to-release gate",
+        "Why this gate exists",
+        "Required sequence",
+        "Updater-only stable backports",
+        "Translation-only stable releases from an isolated worktree",
+        "Non-live boundary"
+      ],
+      "published_sha256": "d0630a547e87e3aea07d459a11a4f030b0068582a43ecb15e7c64891dcdc471f"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-cleanup-and-archive-boundaries.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-cleanup-and-archive-boundaries.md",
+      "source_sha256": "9ec18c0b158e8f29518ef768f5d931820064e45efb8fa3a21928a826921aa693",
+      "destination_sha256": "9ec18c0b158e8f29518ef768f5d931820064e45efb8fa3a21928a826921aa693",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech cleanup and archival boundaries",
+        "Verify before removal",
+        "Retiring unproven NVDA experiments",
+        "Tooltip scope",
+        "Documentation consolidation",
+        "Validation gate"
+      ],
+      "published_sha256": "dca64e95ba044ea86ee632d1e142894db75c155b95def844defd424c87cf93bb"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-compact-toast-increment.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-compact-toast-increment.md",
+      "source_sha256": "f200a6098a29d31c6db775f8c36d376778407ef860db5a87470d103834103fcb",
+      "destination_sha256": "f200a6098a29d31c6db775f8c36d376778407ef860db5a87470d103834103fcb",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "Incoming toast conservative formatting"
+      ],
+      "published_sha256": "eb79b1263c0dd0b486dfe6ac86aef39776b2ffda8e5fdf5f3c0478085858810a"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-composed-scratchpad-deployment.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-composed-scratchpad-deployment.md",
+      "source_sha256": "0c8460150740232a5e67b9a5cdce69eec4b4b4ac9aeabb54997600842c4c6f96",
+      "destination_sha256": "0c8460150740232a5e67b9a5cdce69eec4b4b4ac9aeabb54997600842c4c6f96",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech composed Scratchpad deployment",
+        "Use when",
+        "Proven procedure",
+        "Provenance and interpreter pitfalls",
+        "Startup-smoke isolation ordering",
+        "Voice Profile callback deployment example"
+      ],
+      "published_sha256": "09c3bc3e45d24227eda2dfbc1d0115834af80231d086331c3882b2c01e07c013"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-contextual-enter-policy.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-contextual-enter-policy.md",
+      "source_sha256": "8a7c7ddaee6aeac1ceed150a712e76ba3531a5e3ddc52bc9ba3727465271d89e",
+      "destination_sha256": "8a7c7ddaee6aeac1ceed150a712e76ba3531a5e3ddc52bc9ba3727465271d89e",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "Contextual default-button reporting and list Enter",
+        "User-approved behavior",
+        "Native event-routing evidence",
+        "ClassicSpeech list acceptance contract"
+      ],
+      "published_sha256": "0d9c58348520a6e1125a7f39f9ecb7e4090b7a5ccba41a46a0a933dc2c7fb029"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-dynamic-page-summary-settling.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-dynamic-page-summary-settling.md",
+      "source_sha256": "c95d34449cc1b363ea0a387757b6aa5f8c29fcce4f270f197746e3b021272745",
+      "destination_sha256": "c95d34449cc1b363ea0a387757b6aa5f8c29fcce4f270f197746e3b021272745",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech dynamic page-summary settling",
+        "Confirmed live-log pattern",
+        "Implication",
+        "Safe next design",
+        "Test and live-validation gate"
+      ],
+      "published_sha256": "daffe296397ef34e96847109609dc328e8257be1eeccc95bb8ed78328e0f31df"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-edge-native-notification-panel.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-edge-native-notification-panel.md",
+      "source_sha256": "15d911660bcd5b9204810d28ab8b4e78166274de74c04fc5a184ee956861be74",
+      "destination_sha256": "15d911660bcd5b9204810d28ab8b4e78166274de74c04fc5a184ee956861be74",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "Permanent ClassicSpeech Edge-notification panel",
+        "Evidence baseline",
+        "Architecture",
+        "Implementation rules",
+        "Test and rollout sequence",
+        "Completion boundary"
+      ],
+      "published_sha256": "1e9a9a543d48c3a3651212e6e228d1c238782140fac275042f333218e0119868"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-edge-notification-config-task1.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-edge-notification-config-task1.md",
+      "source_sha256": "2dabb9a6608078290b9b970c4ce8eae866a4af7d6581584b7faa9d4ddd5db6fc",
+      "destination_sha256": "2dabb9a6608078290b9b970c4ce8eae866a4af7d6581584b7faa9d4ddd5db6fc",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech Edge notification configuration: Task 1 pattern",
+        "Scope",
+        "TDD boundary",
+        "Implementation shape",
+        "Task-only commit gate"
+      ],
+      "published_sha256": "ff9c577a7dedc91953ed4c0f4c4237e7a1a778f2a685b4f56cb8d8a75fa909f5"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-edge-page-lifecycle-diagnostics.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-edge-page-lifecycle-diagnostics.md",
+      "source_sha256": "230701599fa7d2cf4e5ea787b1f45c74f128c06bed59908bd09d0a8cf5300085",
+      "destination_sha256": "230701599fa7d2cf4e5ea787b1f45c74f128c06bed59908bd09d0a8cf5300085",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech Edge page-lifecycle diagnostics",
+        "Product boundary",
+        "Evidence-first workflow while controls are off",
+        "Required regression coverage for the diagnostic"
+      ],
+      "published_sha256": "cb0f9c4fb107cba7d1134008f6caf405f88632eaadaaf411023f75b5a8f8d99e"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-edge-page-lifecycle-live-evidence.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-edge-page-lifecycle-live-evidence.md",
+      "source_sha256": "eeabf4b474959235702af22eccabeb7f099739e5149591746b7aedbd5acac620",
+      "destination_sha256": "eeabf4b474959235702af22eccabeb7f099739e5149591746b7aedbd5acac620",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech Edge page-lifecycle live evidence",
+        "Evidence-first workflow",
+        "Confirmed July 24, 2026 reproduction",
+        "Implemented product boundary",
+        "Diagnostic boundary",
+        "Communication pitfall"
+      ],
+      "published_sha256": "b5f776a7909f1b5aa77fbb5629eadba517482ac3c8d0e333648a4564e16a5a66"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-edge-replacement-compatibility.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-edge-replacement-compatibility.md",
+      "source_sha256": "05084ba8d261dc16686058eca8d92cc0bcddff11de4dd8a9706b875fc9f65ea8",
+      "destination_sha256": "05084ba8d261dc16686058eca8d92cc0bcddff11de4dd8a9706b875fc9f65ea8",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech Edge replacement compatibility",
+        "Split the source by mechanism before porting",
+        "Notification-list interaction contract",
+        "Fixed Activity-ID registry and effective defaults",
+        "Persistence and transaction safety",
+        "Runtime and packaging gates",
+        "Evidence gate for unproven legacy workarounds"
+      ],
+      "published_sha256": "fe2ef961a5d59eac5389be09dce41df6b86ab194ee2cb18149b19d3c020fd3ce"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-edge-uia-notification-addons.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-edge-uia-notification-addons.md",
+      "source_sha256": "4132d63b64984e6065c696833310f5fcca343d44a5cabbab4023b5ab3b85cdc4",
+      "destination_sha256": "4132d63b64984e6065c696833310f5fcca343d44a5cabbab4023b5ab3b85cdc4",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "Edge UIA notification add-ons versus Browse Mode lifecycle",
+        "Use this reference when",
+        "Evidence pattern: MSEdgeDiscardAnnouncements",
+        "Design boundary",
+        "Safe investigation sequence"
+      ],
+      "published_sha256": "e9229a30eea619e19fff6c851325a1ef091c91564ea14dcd477ce4d78a7ed131"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-edge-uia-notification-character-mode.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-edge-uia-notification-character-mode.md",
+      "source_sha256": "3b0982a3549ea8273ec30601a767c54810129b1dd44293cb70ca966de344e91a",
+      "destination_sha256": "3b0982a3549ea8273ec30601a767c54810129b1dd44293cb70ca966de344e91a",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "Diagnose unexpected spelling in application notifications",
+        "Evidence-first procedure",
+        "Scope safeguards"
+      ],
+      "published_sha256": "e82b7004df1b46451610b7a01cd5ea283223b1055677eae4f52f22d7bb76794f"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-edge-uia-runtime-packaging.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-edge-uia-runtime-packaging.md",
+      "source_sha256": "ea74ad964af063adc8e4bab03cf74e2e1794564329770d060c777f9ae8bda244",
+      "destination_sha256": "ea74ad964af063adc8e4bab03cf74e2e1794564329770d060c777f9ae8bda244",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech Edge UIA runtime and package gate",
+        "Scope and source contract",
+        "Deliberate exclusions",
+        "Harness-first regression gate",
+        "Package gate"
+      ],
+      "published_sha256": "50744bac8189dd54608cfde6b2e55531608fdecc4e033731770ec6b496f9ef3e"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-experimental-branch-refresh.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-experimental-branch-refresh.md",
+      "source_sha256": "6d37ce78c9b789e561e5ca57d9869f4cce8dfc640bd62fd2690c287dad0902ea",
+      "destination_sha256": "6d37ce78c9b789e561e5ca57d9869f4cce8dfc640bd62fd2690c287dad0902ea",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "Refreshing a parked ClassicSpeech experiment safely",
+        "Branch boundary",
+        "Rebase-conflict rule",
+        "Diagnostic-only deployment"
+      ],
+      "published_sha256": "2f548324da672ebb5226e60314a1c47d58d63015d108ea9898d455b2bb55cbed"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-firefox-gecko-root-lifecycle.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-firefox-gecko-root-lifecycle.md",
+      "source_sha256": "0eb6aed12dbbf3d8ea8a14d5b78372c159e27431fb3960d94f5bba5dcb895c33",
+      "destination_sha256": "0eb6aed12dbbf3d8ea8a14d5b78372c159e27431fb3960d94f5bba5dcb895c33",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "Firefox Gecko root recreation and limited Busy presentation",
+        "Diagnose before changing speech",
+        "Strict gate for any Gecko report dedupe",
+        "Limited opt-in Busy-token presentation option"
+      ],
+      "published_sha256": "b7c99a39c0600fd2a0666b8b32f465b4bbdecb0ba42ddc303bbca8b0e7391240"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-firefox-page-load-chatter.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-firefox-page-load-chatter.md",
+      "source_sha256": "7b992e7e84a0630d2e263b7e9c3576c4dc1b85e5c83fa89a039da957937bff6c",
+      "destination_sha256": "7b992e7e84a0630d2e263b7e9c3576c4dc1b85e5c83fa89a039da957937bff6c",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech Firefox page-load chatter boundary",
+        "Provenance",
+        "Hard safety boundary",
+        "Correct next step: diagnostics first",
+        "Implemented-probe lessons",
+        "Live result: do not implement the Busy-only suppression yet",
+        "Gecko root disconnection and duplicate-report result",
+        "Limited initial-focus Busy presentation experiment"
+      ],
+      "published_sha256": "9d94f15e58be738a9d8e06976652ed2094e15a58917ce0da05a997f363bbd66b"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-gecko-busy-runtime-patch.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-gecko-busy-runtime-patch.md",
+      "source_sha256": "51bf451c5997730e52591275bcf67633c29e7b1c31f0724a1e6fd284270a6ebb",
+      "destination_sha256": "51bf451c5997730e52591275bcf67633c29e7b1c31f0724a1e6fd284270a6ebb",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech Gecko initial Busy runtime patch",
+        "Narrow design",
+        "Isolated harness requirements"
+      ],
+      "published_sha256": "a2780d3751c6ec2a6d5c023fbf3d1c91041dfc5533cea83dc3c687f19f67920f"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-heading-continuity-live-diagnostics.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-heading-continuity-live-diagnostics.md",
+      "source_sha256": "8fca7c2ba1126b6de85c6a602aaabb3689300f6b03f5e68367cc9e9647c2d8e7",
+      "destination_sha256": "8fca7c2ba1126b6de85c6a602aaabb3689300f6b03f5e68367cc9e9647c2d8e7",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech heading-continuity live diagnostics",
+        "Evidence order",
+        "Private focus guard pitfall",
+        "Scope boundary"
+      ],
+      "published_sha256": "0594c1ec7567fcd0f587d1530f03c71928b82a6527c277f83755fc0d910a07fd"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-heading-continuity-presentation.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-heading-continuity-presentation.md",
+      "source_sha256": "977ec0f0140214bcef703f89e7e4ec51c1951209984fa773380589117c759410",
+      "destination_sha256": "977ec0f0140214bcef703f89e7e4ec51c1951209984fa773380589117c759410",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech Browse Mode heading-continuity presentation",
+        "Product boundary",
+        "Source-backed diagnosis",
+        "Critical Python binding trap",
+        "Safe ClassicSpeech runtime-patch design",
+        "Required regression and live gates"
+      ],
+      "published_sha256": "2602ccf4af1e35c934bc319c305f022e9ec0abbaf78d9edc5496e67208b02a09"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-hook-settings-reliability.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-hook-settings-reliability.md",
+      "source_sha256": "ff75ee9ed7b6d90a6cf807a5a814a7913ce8d73b8137d49d3be847e30992a7bf",
+      "destination_sha256": "ff75ee9ed7b6d90a6cf807a5a814a7913ce8d73b8137d49d3be847e30992a7bf",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech hook and settings reliability audit",
+        "Scope and delivery boundary",
+        "Hook-off contract",
+        "Persistence checks",
+        "Base-only ownership audit",
+        "Required regression matrix",
+        "Focused source gates"
+      ],
+      "published_sha256": "cf01d23a8a30a0665f8a84532df59c974087e989461f2c7cf41f403e6262cbaa"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-jaws-text-processing-research.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-jaws-text-processing-research.md",
+      "source_sha256": "3c37628737f17a4379f5d26ea76b6bf7b1f1eede98b9985597c674b763bb00f9",
+      "destination_sha256": "3c37628737f17a4379f5d26ea76b6bf7b1f1eede98b9985597c674b763bb00f9",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech JAWS text-processing research notes",
+        "Local JAWS help source",
+        "Relevant JAWS settings found",
+        "Customize Punctuation",
+        "Smart Word Reading",
+        "ClassicSpeech interpretation"
+      ],
+      "published_sha256": "1fb6c855787908735957911defe18d36a8f02d3f4fe10903c8194f213483689d"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-keyboard-interrupt-and-spelling-settings.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-keyboard-interrupt-and-spelling-settings.md",
+      "source_sha256": "74957bf19c5e16f42d4726b8c1dcb4b36abade01460d68c0db51d481b89a6ba4",
+      "destination_sha256": "74957bf19c5e16f42d4726b8c1dcb4b36abade01460d68c0db51d481b89a6ba4",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech: native Keyboard interruption wrappers",
+        "Product decision",
+        "Why this is the correct layer",
+        "Automatic interruption is independent",
+        "Migration checklist",
+        "Verification",
+        "Separate spelling option"
+      ],
+      "published_sha256": "8cdc6d4472fd2f920632e9d06315cb81c0e8516f9355f49ce40d848770861953"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-late-config-boolean-normalization.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-late-config-boolean-normalization.md",
+      "source_sha256": "9637d1ef3ad08e2595417c8da160d94e57d76aac68333accdbf33134401a1143",
+      "destination_sha256": "9637d1ef3ad08e2595417c8da160d94e57d76aac68333accdbf33134401a1143",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "Late-registered ClassicSpeech Boolean persistence",
+        "Trigger",
+        "Root cause",
+        "Required fix",
+        "Regression gates",
+        "Related requirement"
+      ],
+      "published_sha256": "c067514e917815857d017891f4576d3969c283a8cea86958ecd57d16f8cc6e69"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-list-item-state-order.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-list-item-state-order.md",
+      "source_sha256": "365b1e47989de5073f653af1c855a3e63f113dbe43923e87dfc74ee85fe57de8",
+      "destination_sha256": "365b1e47989de5073f653af1c855a3e63f113dbe43923e87dfc74ee85fe57de8",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech list-item state ordering notes",
+        "Durable lesson",
+        "NVDA master source check",
+        "State-only selection changes",
+        "Harness pattern",
+        "Pitfalls",
+        "Simplification guidance"
+      ],
+      "published_sha256": "94238e303d95f2b1c42d370f50965baa1383b9a8c4b97fbe6d29b71473be543c"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-live-config-recovery.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-live-config-recovery.md",
+      "source_sha256": "667cb0144a1cc10399fd44724d55564738b1d6c344f7e6269fb04462bee925e1",
+      "destination_sha256": "667cb0144a1cc10399fd44724d55564738b1d6c344f7e6269fb04462bee925e1",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "Live NVDA Configuration Recovery",
+        "Prevention",
+        "Recovery when the on-disk file may be damaged but NVDA is still running",
+        "Post-restart verification"
+      ],
+      "published_sha256": "4499a74fa6c9fff5d1fbe6007de24929f05265ec3141848d512d788fde484929"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-live-restart-and-startup-harness.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-live-restart-and-startup-harness.md",
+      "source_sha256": "0501a7078c36fd2ba1366a3cedbe743cb5ccf53da54e1c12f319656c429b6e10",
+      "destination_sha256": "0501a7078c36fd2ba1366a3cedbe743cb5ccf53da54e1c12f319656c429b6e10",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech live NVDA restart and startup-harness lessons",
+        "Why this exists",
+        "Startup crash pattern to guard against",
+        "Clean scratchpad deployment before live restart",
+        "Composed runtime delta deployment",
+        "Installed NVDA restart notes",
+        "Accessibility/safety reminder"
+      ],
+      "published_sha256": "ef601dd23b71713123b68485a02a8995de5de1255cbc327316294e198e3d01eb"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-live-web-summary-validation.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-live-web-summary-validation.md",
+      "source_sha256": "2a699fecd243bec4126a0f36b20212447735f052f415ccc561660a2fc99909c7",
+      "destination_sha256": "2a699fecd243bec4126a0f36b20212447735f052f415ccc561660a2fc99909c7",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech Web Summary: live NVDA validation",
+        "Deploy and preserve rollback",
+        "Screen-reader UI wording",
+        "Evidence protocol for dynamic pages",
+        "Cross-browser interpretation",
+        "Completion rule"
+      ],
+      "published_sha256": "e2d704a7e9e6fcb94c2586854d7019484fdffef17be4750a1ec1770f820c6017"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-native-token-identity.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-native-token-identity.md",
+      "source_sha256": "288f566e2add855f434c25cae29cda007c7b9614bd7c97cd83cffb0d05f7e593",
+      "destination_sha256": "288f566e2add855f434c25cae29cda007c7b9614bd7c97cd83cffb0d05f7e593",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "Native token identity checks"
+      ],
+      "published_sha256": "276959496141df6bec0953a3fb998508f20a4170767b96d13e4d129a12a8ad7b"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-notification-delivery-evidence.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-notification-delivery-evidence.md",
+      "source_sha256": "c718ffd9f8588d61ec70e6180048b56fdbc4a6ebb9c10f82ffc0cb94bfd46fd7",
+      "destination_sha256": "c718ffd9f8588d61ec70e6180048b56fdbc4a6ebb9c10f82ffc0cb94bfd46fd7",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech notification-delivery evidence ladder",
+        "Causal order",
+        "Required investigation order",
+        "Automated live toast checks",
+        "Reproducible submission recipe",
+        "Computer Use cleanup caution"
+      ],
+      "published_sha256": "3d1d677c5fba4d3fbd921b1553c4eacad3f4cfb445f360d313da69cd9cf3d7f9"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-notification-formatting-design.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-notification-formatting-design.md",
+      "source_sha256": "10f273230229203604317b69c601e24b8af1d386c3a71e546deb0b213948a38e",
+      "destination_sha256": "10f273230229203604317b69c601e24b8af1d386c3a71e546deb0b213948a38e",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "Notification formatting: staged design and evidence gates",
+        "Sources",
+        "Evidence boundary",
+        "NVDA boundaries",
+        "Small first increment"
+      ],
+      "published_sha256": "ee39d43a599564f54db75cc9b88be51d2913acf4c4d9f7378017cb98b90c7ac5"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-number-group-boundaries.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-number-group-boundaries.md",
+      "source_sha256": "26dc32daec7c7394be6700feccef62a8aa53b1bef50967ed3db8369666644575",
+      "destination_sha256": "26dc32daec7c7394be6700feccef62a8aa53b1bef50967ed3db8369666644575",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech number-group boundaries",
+        "Trigger",
+        "Evidence-first workflow",
+        "Safe standalone whole-number rule",
+        "Implementation pattern",
+        "Verification"
+      ],
+      "published_sha256": "756e294233bf673fc06c14fd3466c83cff7433f1bc49fd26f171e7572f45fdfd"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-number-processing-nvda-research.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-number-processing-nvda-research.md",
+      "source_sha256": "789f1af0dd9a82898fa9435b7980de5fd5b4695c1933549a57c083a80cf1098b",
+      "destination_sha256": "789f1af0dd9a82898fa9435b7980de5fd5b4695c1933549a57c083a80cf1098b",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech number/date/currency NVDA research",
+        "Trigger",
+        "NVDA master check pattern",
+        "Source files to inspect",
+        "Pipeline facts",
+        "NVDA dictionary facts",
+        "break up words that use a capital letter to denote another word",
+        "Break away a word starting with a capital from a fully uppercase word",
+        "Break words that have numbers at the end",
+        "NVDA config facts",
+        "NVDA symbol behavior for numeric/currency strings",
+        "JAWS/JFW distinction from ClassicSpeech `text.txt`",
+        "ClassicSpeech recommendation",
+        "Position-token presentation boundary",
+        "Pitfalls"
+      ],
+      "published_sha256": "c9a1b897584e27db17b203f07a1acce4c93363bb08039e7b5ccd6c3fc0326693"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-nvda-master-layout-drift.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-nvda-master-layout-drift.md",
+      "source_sha256": "5b7981fa00372b500805ef0c6ddfe08a2fa2b9a7bdc54a45ab62fedf44a5bb92",
+      "destination_sha256": "5b7981fa00372b500805ef0c6ddfe08a2fa2b9a7bdc54a45ab62fedf44a5bb92",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech NVDA-master layout drift",
+        "Trigger",
+        "Refresh and baseline verification",
+        "Durable boundary",
+        "Test pattern",
+        "Same-synth handler formatting and refactors",
+        "CI diagnosis"
+      ],
+      "published_sha256": "1cc485a61b845275ba884d4cc4042833a50ade1ab9b1d0929d6956ceb6b545ce"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-nvda-sound-lifecycle.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-nvda-sound-lifecycle.md",
+      "source_sha256": "626c92fcacdd8eedc27319795b7f0f6c2ade78542208dd56a71293105dc4022b",
+      "destination_sha256": "626c92fcacdd8eedc27319795b7f0f6c2ade78542208dd56a71293105dc4022b",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech NVDA sound lifecycle regressions"
+      ],
+      "published_sha256": "bcac94796133852173415f9821f6b740dc691fd40c717633bc61927120c6d26d"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-nvda-speech-pipeline-text-processing.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-nvda-speech-pipeline-text-processing.md",
+      "source_sha256": "46b82364d4074adf2070bdcb966f4d60431d4ed7a0b53ad068aa31f6a5e37333",
+      "destination_sha256": "46b82364d4074adf2070bdcb966f4d60431d4ed7a0b53ad068aa31f6a5e37333",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech text processing and NVDA speech pipeline notes",
+        "Key NVDA master ordering",
+        "Original versus filtered sequence observation",
+        "Status-bar command diagnosis",
+        "Blank / whitespace lines",
+        "Diagnostic log pattern",
+        "NVDA symbol level trap",
+        "Stable workflow for this class of bug"
+      ],
+      "published_sha256": "cc44fd8387c1e2a89a2854fb4ef0b4a04b85718068f42777c8d82fa2fa093676"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-page-orientation-live-deployment.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-page-orientation-live-deployment.md",
+      "source_sha256": "d27d29c4c58c6a8347e2723883d86cbe7ef82485f35f24b23f738805e1dc9a3b",
+      "destination_sha256": "d27d29c4c58c6a8347e2723883d86cbe7ef82485f35f24b23f738805e1dc9a3b",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech Page Orientation: live deployment and title follow-up",
+        "Scope",
+        "Page-load policy",
+        "Live Firefox title observation",
+        "Scratchpad deployment transaction"
+      ],
+      "published_sha256": "4f6b7f927f1f1cce062eca1023186fcc31e0e8e0bae4ec3e338aed3394f7f541"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-page-orientation-presentation.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-page-orientation-presentation.md",
+      "source_sha256": "1e052b9c55d25a219fb1aac66da8b79e69a2a4b39da23c8e328c8c928d0958ac",
+      "destination_sha256": "1e052b9c55d25a219fb1aac66da8b79e69a2a4b39da23c8e328c8c928d0958ac",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "Browse Mode Page Orientation Presentation Boundary",
+        "Tim's delivery constraint",
+        "Verified NVDA source map",
+        "Shared handler boundary",
+        "Established product contract",
+        "Page-load policy UI and migration",
+        "Runtime-wrapper safety contract",
+        "Required tests and live evidence"
+      ],
+      "published_sha256": "fe4988d6f1d55887bfe30bea6923aea976d59f885493f3b69ddd53b0b0252859"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-page-ready-notifications.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-page-ready-notifications.md",
+      "source_sha256": "ffa1dae86e33bbf920ebf762db2d9964eaecd43a56b38a6bd58fca0adba8d7a4",
+      "destination_sha256": "ffa1dae86e33bbf920ebf762db2d9964eaecd43a56b38a6bd58fca0adba8d7a4",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech Page-Ready Notifications",
+        "Product boundary",
+        "Why Loading is deferred",
+        "Safe ready lifecycle",
+        "Required harness coverage"
+      ],
+      "published_sha256": "6caa633da1fbd0b5ca8d592aac367a550f03cb6ae6c6fec7a40ee728e5bb000b"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-page-ready-settings-transaction.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-page-ready-settings-transaction.md",
+      "source_sha256": "78479c8ccff9eeaeafde850a7d45dbb4b8e3760ff3d938598f5027e453e45f25",
+      "destination_sha256": "78479c8ccff9eeaeafde850a7d45dbb4b8e3760ff3d938598f5027e453e45f25",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech Page Ready settings transaction"
+      ],
+      "published_sha256": "8618adc36479fcd838cd69603db6c18568f7d9ca3ff5091fb284f13fd57bb43a"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-page-summary-feature-removal.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-page-summary-feature-removal.md",
+      "source_sha256": "ded5f3d93e73b6097d54394316176a86f21e2b7be2115b3d39c75d0fbbfa209d",
+      "destination_sha256": "ded5f3d93e73b6097d54394316176a86f21e2b7be2115b3d39c75d0fbbfa209d",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech Page Summary feature removal",
+        "Required retained behavior",
+        "Remove all title surfaces together",
+        "Harness-first regression coverage",
+        "Gates"
+      ],
+      "published_sha256": "f89ea33ffa8e20d7d4948037b39bf0dec834aa9eaf05805957727497a9d8381c"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-page-summary-settle-delay.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-page-summary-settle-delay.md",
+      "source_sha256": "4210da90f67c072fe7822e1a0c29638ee66fd019b67752e5d85d123814717e7e",
+      "destination_sha256": "4210da90f67c072fe7822e1a0c29638ee66fd019b67752e5d85d123814717e7e",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech configurable page-entry summary settling delay",
+        "Purpose",
+        "Contract",
+        "Runtime pattern",
+        "Replacement/Page Orientation mode",
+        "Regression gate"
+      ],
+      "published_sha256": "ea0e7bcb4deeb33ae51ccf74146621f0734f2400382c524b49102063fa747a75"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-page-summary-title-checklist.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-page-summary-title-checklist.md",
+      "source_sha256": "78cb8df95973d8d16730d18eeadc6ca81772171c26140cc0ee3389db332b47a6",
+      "destination_sha256": "78cb8df95973d8d16730d18eeadc6ca81772171c26140cc0ee3389db332b47a6",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech Page Summary Title checklist placement",
+        "User-facing contract",
+        "Persistence and model boundary",
+        "Dialog transaction rules",
+        "Validation"
+      ],
+      "published_sha256": "810c63452348361cc115ce07de2ccb61cc5b8ae5a47ac6c10a5355ad0147bf4f"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-page-summary-title-hardening.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-page-summary-title-hardening.md",
+      "source_sha256": "54dda7d5dc23a66afb24cafaf7152e467868172dfdb8bf977e21ad2c4604db2a",
+      "destination_sha256": "54dda7d5dc23a66afb24cafaf7152e467868172dfdb8bf977e21ad2c4604db2a",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech Page Summary title-option hardening",
+        "TDD sequence",
+        "Durable behavior contract",
+        "Regression cases"
+      ],
+      "published_sha256": "d2c3a4bfc9f92ad4e95a859868131fa94bb0b76bd21db29261d9159add3215fc"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-page-summary-title-restoration.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-page-summary-title-restoration.md",
+      "source_sha256": "9c07a7e3113f65fc903e139b53b8ea26b6c8b54ce1655a6051b584b03de96017",
+      "destination_sha256": "9c07a7e3113f65fc903e139b53b8ea26b6c8b54ce1655a6051b584b03de96017",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "Restoring ClassicSpeech Page Summary title inclusion",
+        "Source recovery",
+        "Presentation contract",
+        "Firefox coexistence",
+        "Verification"
+      ],
+      "published_sha256": "21139630619b9ae9096785711d479159dea9b93dcfe70ade075eb3adc385ad21"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-presentation-presets-contract.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-presentation-presets-contract.md",
+      "source_sha256": "9d526210632232dd3f7ef9ff13cb6e477dbb94187a961c7dc7dc3f372212ab97",
+      "destination_sha256": "9d526210632232dd3f7ef9ff13cb6e477dbb94187a961c7dc7dc3f372212ab97",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "Presentation Presets: design and verification contract",
+        "Product boundary",
+        "Interaction and persistence",
+        "Data compatibility",
+        "Extending preset domains",
+        "Regression gates",
+        "Portable single-preset transfer",
+        "Narrow startup-announcement domain",
+        "Composed runtime deployment"
+      ],
+      "published_sha256": "917a2cc2ffd3c8709e56fbfa82898690e26894c77982b7d4f1a930af00ca36cb"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-presentation-presets.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-presentation-presets.md",
+      "source_sha256": "146d9586f6e50f83cc285e7a7508e08a5836b4ff77496a891b0896e190fc5f71",
+      "destination_sha256": "146d9586f6e50f83cc285e7a7508e08a5836b4ff77496a891b0896e190fc5f71",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "Presentation presets: product scope and regression lessons"
+      ],
+      "published_sha256": "65150c2dd175f5109df77c53d19e8d4ec870243b2e97657967a7fab60ed21fe8"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-raw-speech-history.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-raw-speech-history.md",
+      "source_sha256": "32edf76806166a2f2a52fb75dff903794ac8c331223f99837fe65cf8cf86c8ab",
+      "destination_sha256": "32edf76806166a2f2a52fb75dff903794ac8c331223f99837fe65cf8cf86c8ab",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech raw speech-history capture",
+        "Contract",
+        "Pipeline lesson",
+        "Keep separate regressions separate",
+        "Minimum regression matrix",
+        "Verified diagnosis pattern"
+      ],
+      "published_sha256": "7fa9def7e60be945734da4345455a876831b42ac8e10d04cade1334a980cab45"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-ready-page-summary-live-validation.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-ready-page-summary-live-validation.md",
+      "source_sha256": "0aa92814c8998273993a0800e6310ca64943a295d418e7991a4ec274a1f69b85",
+      "destination_sha256": "0aa92814c8998273993a0800e6310ca64943a295d418e7991a4ec274a1f69b85",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech: readiness-gated Page Summary and live browser validation",
+        "Safe runtime contract",
+        "UI and transaction rules",
+        "Required harness coverage",
+        "Live log interpretation",
+        "Scratchpad validation"
+      ],
+      "published_sha256": "e6f357e18d746cb44c3232922dff3ee931a5c716af5248830eb6cbb8f31257f5"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-runtime-core-monkeypatch-boundary.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-runtime-core-monkeypatch-boundary.md",
+      "source_sha256": "79c40d187c24474f4235e22cc6265113ca252b67b69bd129118fb1d3181735a0",
+      "destination_sha256": "79c40d187c24474f4235e22cc6265113ca252b67b69bd129118fb1d3181735a0",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech versus NVDA-core native speech changes",
+        "Decision gate",
+        "Native title command formatting",
+        "Boundaries",
+        "If Tim explicitly chooses a ClassicSpeech runtime patch"
+      ],
+      "published_sha256": "3e4e19074c9a4f85e1075a7218261fd7eeb2c70e2fef73cb1373fc42b813119d"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-scratchpad-provenance-before-cleanup.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-scratchpad-provenance-before-cleanup.md",
+      "source_sha256": "4f304155b713c455be57f1ed9bd2cb1feea79e5cf581cbf1b860b7424ecbf268",
+      "destination_sha256": "4f304155b713c455be57f1ed9bd2cb1feea79e5cf581cbf1b860b7424ecbf268",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "Scratchpad provenance before ClassicSpeech cleanup",
+        "Trigger",
+        "Rule",
+        "Required sequence",
+        "Branch coverage and targeted deployment",
+        "Heading-continuity example"
+      ],
+      "published_sha256": "aae1c109e6cac158cb1b0c2a21bad6c4e86be32ad63acacd0cd1a623edeef182"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-settings-and-harness-lessons.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-settings-and-harness-lessons.md",
+      "source_sha256": "49600463df41c46a5cfab34c98fd94f4a3fdc9649a119f4eb95e2ed6af12cf03",
+      "destination_sha256": "49600463df41c46a5cfab34c98fd94f4a3fdc9649a119f4eb95e2ed6af12cf03",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech v2 Settings and Harness Lessons",
+        "User workflow correction",
+        "Settings/config rule",
+        "Text Processing list-item state controls",
+        "Native Apply mnemonic audits",
+        "Category-list Enter routing investigation and test gate",
+        "Narrow native-command presentation changes",
+        "Advanced category pattern",
+        "Harness coverage for runtime toggles",
+        "Behavior harness pattern",
+        "Source-versus-Scratchpad comparison",
+        "Token-editor forensic regressions",
+        "Live settings acceptance and log confirmation",
+        "Synth-harness comparison"
+      ],
+      "published_sha256": "f17376f6c391aa6964dc11bec57c2a1603e903d82eabfb5458a7630eae07888e"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-settings-audit-voice-web.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-settings-audit-voice-web.md",
+      "source_sha256": "01b0b9ee1d566c02961d6e8740ad94041a8456d66f96430d6c2efee9363d721a",
+      "destination_sha256": "01b0b9ee1d566c02961d6e8740ad94041a8456d66f96430d6c2efee9363d721a",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech Voice Profiles and Web/Browse settings audit lessons",
+        "Scope inventory",
+        "Voice Profile Reset All contract",
+        "Web / Browse transaction audit contract",
+        "Required test matrix"
+      ],
+      "published_sha256": "055e099c67d0e28f9b4f707a80eeaf08f4f7989abd02eb67c737f7fcb0f8072d"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-settings-dialog-input-gestures.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-settings-dialog-input-gestures.md",
+      "source_sha256": "3c94b8d5628360b4f2d992864944731e44606925f1b3930b11282e378a8c31c2",
+      "destination_sha256": "3c94b8d5628360b4f2d992864944731e44606925f1b3930b11282e378a8c31c2",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech settings-dialog Input Gestures",
+        "Trigger",
+        "Established implementation",
+        "Regression coverage",
+        "Accessibility"
+      ],
+      "published_sha256": "d8c88eeca0ab703754f0a5516aefa2aa9f00ebe8116892c738762b1bc9981059"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-settings-domain-relocation.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-settings-domain-relocation.md",
+      "source_sha256": "2149208c55c29176a25feb71320487cc4654a72ef50f975a7a7166c967cad988",
+      "destination_sha256": "2149208c55c29176a25feb71320487cc4654a72ef50f975a7a7166c967cad988",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech Settings-Domain Relocation",
+        "Boundary",
+        "Safe target shape",
+        "Regression sequence",
+        "ClassicSpeech Text Processing gate"
+      ],
+      "published_sha256": "a5e8a646c60607f04ffb65f7cd75b36ad4fa2ef018b2c784d2657fc7912ba3c2"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-settings-refactor.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-settings-refactor.md",
+      "source_sha256": "1b801fad6b4713d55e74e9cb38847b2e1f73e479769619c0def05470d928d3ca",
+      "destination_sha256": "1b801fad6b4713d55e74e9cb38847b2e1f73e479769619c0def05470d928d3ca",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech settings refactor and NVDA settings-dialog lessons",
+        "Settings package structure",
+        "NVDA master dialog lessons",
+        "Position-info finding",
+        "Refactor pitfalls discovered",
+        "Named presentation libraries and coordinated working panels",
+        "Verification recipe for future settings refactors"
+      ],
+      "published_sha256": "c0646f3187dee096e6f70076c20bd00b84f978b7e6de0df6397e41b998a1d109"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-shared-settings-transaction-lifecycle.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-shared-settings-transaction-lifecycle.md",
+      "source_sha256": "86e570c9b1cee75a7fa96e30ba5429a27cb6eacd4120478992b7ea458e95d08c",
+      "destination_sha256": "86e570c9b1cee75a7fa96e30ba5429a27cb6eacd4120478992b7ea458e95d08c",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech shared settings-dialog transaction lifecycle",
+        "Boundary",
+        "Required lifecycle",
+        "General/Web migration pattern",
+        "Category-list Enter routing",
+        "Voice Profiles main-list Enter",
+        "Presentation Presets main-list acceptance and feedback",
+        "Cross-category presentation presets",
+        "Apply mnemonic audit",
+        "Persistent audition and configuration-save isolation",
+        "Live acceptance procedure",
+        "Immediate scoped resets",
+        "Regression gate"
+      ],
+      "published_sha256": "86236a12dee82340d54a6494b974bb7d93a6341c8cb61b3a20fab77631553e5f"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-single-engine-optimization-boundary.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-single-engine-optimization-boundary.md",
+      "source_sha256": "55a21b5246fa35cb0d3eedf273bfaa2156d618740f9218e871a2748ec5bc3e95",
+      "destination_sha256": "55a21b5246fa35cb0d3eedf273bfaa2156d618740f9218e871a2748ec5bc3e95",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech single-engine optimization boundary",
+        "User-approved decision rule",
+        "Stop and rollback signal"
+      ],
+      "published_sha256": "068699296c974f063614a519b1c63d57bedaf30efe9cd2774d9e84792c24d3c9"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-testing-harness.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-testing-harness.md",
+      "source_sha256": "62c342ae27baf8372e3a938250ec147f008e3a6a10c3507bd8da5e39e5754330",
+      "destination_sha256": "62c342ae27baf8372e3a938250ec147f008e3a6a10c3507bd8da5e39e5754330",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech testing workflow",
+        "1. Discover the active test contract",
+        "2. Write the smallest failing behavioral regression",
+        "3. Choose and name the evidence layer",
+        "4. Run cross-cutting tests before the full gate",
+        "5. Preserve precise text and speech evidence",
+        "Returned speech",
+        "Native role/state identity",
+        "ConfigObj literals",
+        "6. Run and aggregate the final gate"
+      ],
+      "published_sha256": "5c563d7a0f09f5d7383e85c4e784ec1823ed90f16809375f98f6b99aa52ba5f3"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-text-processing.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-text-processing.md",
+      "source_sha256": "7f0d357dbd92b7740043af62b22a1b1eea70ed42f09b2356d1c6e0485537fc17",
+      "destination_sha256": "7f0d357dbd92b7740043af62b22a1b1eea70ed42f09b2356d1c6e0485537fc17",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech v2 text processor notes",
+        "Scope",
+        "Testing rule for mixed case",
+        "Plugin-level literal bypass pitfall",
+        "NVDA speech-pipeline interaction",
+        "Settings UI pattern",
+        "NVDA document-formatting indentation finding",
+        "Current v2 option status"
+      ],
+      "published_sha256": "85f4cd5d57e662e77c48d28fcaac63faa0291e57e40eaf45705e252f284ce84f"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-translator-pr-path-gate.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-translator-pr-path-gate.md",
+      "source_sha256": "f50e406bb859cc9241ea93772ad99c2430ed0e93c5bde23df0dba7e3e345f0e3",
+      "destination_sha256": "f50e406bb859cc9241ea93772ad99c2430ed0e93c5bde23df0dba7e3e345f0e3",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech translator PRs and catalog path gate",
+        "Runtime load path",
+        "Translator access",
+        "Path gate before merge",
+        "Catalog review checklist",
+        "Gettext wrapping pitfalls (foundation)",
+        "Maintainer edits and attribution",
+        "First-time fork CI",
+        "`gh pr create` on Windows git-bash"
+      ],
+      "published_sha256": "ba5fc119fa3048ff3ced40d5aa04f6e24dbe7004f5e5846000d31c17157598dd"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-update-channels.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-update-channels.md",
+      "source_sha256": "8cd644654b71a682ff3b6737b32425d141476703097b0247beaa001c77946159",
+      "destination_sha256": "8cd644654b71a682ff3b6737b32425d141476703097b0247beaa001c77946159",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech update-channel delivery"
+      ],
+      "published_sha256": "56cdf7be40fdc07173a8e6ffa8d0e12833c81c15a51aa2183ca6c162351b1e8c"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-v2-processor-settings-taxonomy.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-v2-processor-settings-taxonomy.md",
+      "source_sha256": "e9eacf9fc796d3807f6da4bd2f327d6ae5c782c6a4fd3223347aee80aff00677",
+      "destination_sha256": "e9eacf9fc796d3807f6da4bd2f327d6ae5c782c6a4fd3223347aee80aff00677",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech v2 processor/settings taxonomy",
+        "Core lesson",
+        "V2 scope decision",
+        "Recommended v2 grouping",
+        "Wrap NVDA settings when possible",
+        "Mapping examples from `text.txt`",
+        "Pitfall"
+      ],
+      "published_sha256": "86631c636f2327e5c1cbffa06311333a35986af398abd70bcaa4eb7ca88901e0"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-v2-text-processor.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-v2-text-processor.md",
+      "source_sha256": "e42fa2261a15d0f2b2b10867106417ddd416e3e5080ac3beae5023cb0090f29e",
+      "destination_sha256": "e42fa2261a15d0f2b2b10867106417ddd416e3e5080ac3beae5023cb0090f29e",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech v2 text processor notes",
+        "Scope decisions from v2 planning",
+        "Option map artifact",
+        "First text processor pattern",
+        "Plugin-level literal bypass pitfall",
+        "ClassicSpeech list-item state placement pitfall",
+        "Verification commands"
+      ],
+      "published_sha256": "c0804f8f6bd29a39cdc65ce7f1ca41f457939706c3512a4a40398c3efcaab272"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-v2-v01-baseline-harness.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-v2-v01-baseline-harness.md",
+      "source_sha256": "ee4398830829a0b0037363c92141da09ae84900713112df671c8da7acd1b81fb",
+      "destination_sha256": "ee4398830829a0b0037363c92141da09ae84900713112df671c8da7acd1b81fb",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech v2/v01 baseline harness and cleanup notes",
+        "Baseline status",
+        "Comment cleanup performed",
+        "Starter harness added",
+        "Harness layering guidance",
+        "`sequence_merger.py` comparison"
+      ],
+      "published_sha256": "cada0d2dde67eeac523f980fd8ce8bf5705c8e978b794ea6e9c5d8ceda5ed673"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-v2-v01-roadmap.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-v2-v01-roadmap.md",
+      "source_sha256": "c6fef120c6af0e6ad7340e963ff5269c0fd488ec0355f1b3697e36146e7e195c",
+      "destination_sha256": "c6fef120c6af0e6ad7340e963ff5269c0fd488ec0355f1b3697e36146e7e195c",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech v2/v01 baseline and roadmap",
+        "Durable facts",
+        "Architecture summary",
+        "v31 baseline features",
+        "Cleanup items before feature work",
+        "Refactor notes",
+        "Roadmap interpretation"
+      ],
+      "published_sha256": "1743ea33c29eccffdd00d027fcac4cc012d2d059e7315f6fd3bfb0a9cd061b0f"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-v2-v04-feedback-next-pass.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-v2-v04-feedback-next-pass.md",
+      "source_sha256": "293ec87d7297da30869a9c19db71076e402eb953b04211d53f2d8d870c0111db",
+      "destination_sha256": "293ec87d7297da30869a9c19db71076e402eb953b04211d53f2d8d870c0111db",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech v2/v04 feedback next-pass verification",
+        "Source document",
+        "Verified high-priority issues",
+        "Verified medium/cleanup issues",
+        "Implemented execution notes",
+        "Items 1 and 2 completed in v2/v04",
+        "Items 3 and 4 completed in v2/v04",
+        "Item 5 completed in v2/v04",
+        "Item 6 completed in v2/v04",
+        "Item 7 completed in v2/v04",
+        "Recommended execution order",
+        "Verification commands"
+      ],
+      "published_sha256": "c0e427c1404ae81d10b30a4b81a1516530297f8251f71e50dacbc9939beea029"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-v2-v04-release-hardening.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-v2-v04-release-hardening.md",
+      "source_sha256": "5b66cb41855f05394ff0e837f19993dd454c649501d48ad34c5e039a2eea6da3",
+      "destination_sha256": "5b66cb41855f05394ff0e837f19993dd454c649501d48ad34c5e039a2eea6da3",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech v2/v04 release-hardening notes",
+        "Current release stance",
+        "Status docs in the tree",
+        "Informal manifest decision",
+        "Packaging workflow and pitfalls",
+        "Next release-hardening tasks",
+        "Manual/user-guide drafting rule"
+      ],
+      "published_sha256": "62304867267f5d4c9746503e734374c53d41c98fef7d04f970feb9b2c8139d99"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-v2-v05-parking-and-package.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-v2-v05-parking-and-package.md",
+      "source_sha256": "1f0588d3481b1bbbbdeacdfdbb21d0bea348a2e8b6a5d937859ff1f4b91a0553",
+      "destination_sha256": "1f0588d3481b1bbbbdeacdfdbb21d0bea348a2e8b6a5d937859ff1f4b91a0553",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech v2/v05 parking and package notes",
+        "v2/v05 release stance",
+        "Spec version breakdown",
+        "v05 feature delta to include in docs/changelog",
+        "v05 package workflow",
+        "v05 verification gate",
+        "Parking step"
+      ],
+      "published_sha256": "900e612793d39e7b40dca946e8a663922e56bbe135d296c18505f4af9e9b3e88"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-v3-native-settings-regrouping.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-v3-native-settings-regrouping.md",
+      "source_sha256": "47263cec0254aa8158c0948b81cec311c7d01d6f2b1cc30cd0f788f9a87b685d",
+      "destination_sha256": "47263cec0254aa8158c0948b81cec311c7d01d6f2b1cc30cd0f788f9a87b685d",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech v3: regrouping scattered NVDA Advanced settings",
+        "Wrapper decisions",
+        "Document Reading / Proofing",
+        "Web / Browse Mode > Web Element Reporting",
+        "Web / Browse Mode > Browse Mode",
+        "Leave in NVDA Advanced",
+        "Expired-focus cancellation overlap",
+        "Web / Browse Mode dialog implementation lessons",
+        "`CustomCheckListBox` dirty-state and accessibility",
+        "Native `FeatureFlagCombo` wrappers",
+        "Full dialog harness shape",
+        "Verified v3/v02 grouping outcome",
+        "Workflow rules"
+      ],
+      "published_sha256": "d955c4f1880e675768d2e3646c62a4da1ecfc45aff9d2c2bf52f78cea819073a"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-v4-category-routing-and-dialog-contract.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-v4-category-routing-and-dialog-contract.md",
+      "source_sha256": "aba72e1063509ccd20cdf03ced6b06a586a0e2cefb813af73e8d095b8c69cb97",
+      "destination_sha256": "aba72e1063509ccd20cdf03ced6b06a586a0e2cefb813af73e8d095b8c69cb97",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech v4 Category Routing and Voice Profiles Dialog Contract",
+        "Version and deployment discipline",
+        "Category boundaries established in v4",
+        "System notification implementation method",
+        "Voice Profiles dialog transaction contract",
+        "Pitfalls"
+      ],
+      "published_sha256": "f77285672a86f9ccf80b7c05a62f18d2602bac18ff4dc51d08b4f75a99d82844"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-v4-full-active-synth-runtime.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-v4-full-active-synth-runtime.md",
+      "source_sha256": "6493857e80d3d25c59a414bce64ee2c10e53a0ce1241468f7a2cc2c59ff5b0e9",
+      "destination_sha256": "6493857e80d3d25c59a414bce64ee2c10e53a0ce1241468f7a2cc2c59ff5b0e9",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech v4 full active-synth Voice Profile runtime",
+        "User intent",
+        "Correct ownership split",
+        "Source-backed path",
+        "Overlay composition rule",
+        "Required v04 proof before feature work",
+        "v04 implementation status (2026-07-16)",
+        "v05 persistence pitfall (2026-07-16)",
+        "Exclusions and live acceptance"
+      ],
+      "published_sha256": "4a07d99525fb704ce2a6d6d4b43689dffe4fe33623506a438ae4f525e39060f1"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-v4-full-profile-variant-routing.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-v4-full-profile-variant-routing.md",
+      "source_sha256": "8bfa84cfffbf238d13674bd7ba9252e1e1e21dd3363b79688014b7b2b6b76eee",
+      "destination_sha256": "8bfa84cfffbf238d13674bd7ba9252e1e1e21dd3363b79688014b7b2b6b76eee",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech v4 Full-Profile Variant Routing",
+        "Trigger",
+        "Source-first live investigation",
+        "Architecture that worked",
+        "Category ownership",
+        "Required regressions",
+        "Delivery"
+      ],
+      "published_sha256": "ca51c6f4351cfc08fbffddaaa2d01a26839b2bc5f949f862a1206c46d46404ac"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-v4-input-pointer-system-routing.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-v4-input-pointer-system-routing.md",
+      "source_sha256": "94a4be3ed0430a781b664ad4181a897015294bea07c4fbba657866bd43f532d8",
+      "destination_sha256": "94a4be3ed0430a781b664ad4181a897015294bea07c4fbba657866bd43f532d8",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech v4 Input, Pointer, and System Voice Routing Boundaries",
+        "User-approved category boundaries",
+        "Proven NVDA source boundaries",
+        "Typed entry",
+        "Mouse",
+        "UI message layers",
+        "System Voice first-slice discipline",
+        "Verification / deployment"
+      ],
+      "published_sha256": "ea125ee66412bfe4ef779be89168a7a3920227c9d0d1a71dab9a617899b0b132"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-v4-legacy-voice-and-command-ordering.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-v4-legacy-voice-and-command-ordering.md",
+      "source_sha256": "83a1042c1b3d2035db17a1c5f1319e225cae606dc2bc254e37c3d634b8edc033",
+      "destination_sha256": "83a1042c1b3d2035db17a1c5f1319e225cae606dc2bc254e37c3d634b8edc033",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech v4/v01: Legacy Voice Migration and Speech-Command Ordering",
+        "Legacy flat Voice Profile records",
+        "Required regression shape",
+        "Speech command position contract",
+        "Required regression"
+      ],
+      "published_sha256": "5308c9cc30c9e03ca7a929db3e37f0418f29012ea9944d8811fd90808c4b83e6"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-v4-overlay-runtime-tracing.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-v4-overlay-runtime-tracing.md",
+      "source_sha256": "535934af663befdfd3a0c41f9ba12ffe565a43725a061a9c185e1e1790637396",
+      "destination_sha256": "535934af663befdfd3a0c41f9ba12ffe565a43725a061a9c185e1e1790637396",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech v4 full-profile overlay runtime tracing",
+        "When to use",
+        "Grounded NVDA queue contract",
+        "Safe diagnostic pattern",
+        "Persistence/UI prerequisite",
+        "Evidence from v4/v08",
+        "Final driver-reload proof (v4/v09)"
+      ],
+      "published_sha256": "646a93abee1e6bb506008261d2846670a77936bbf1a14e41be1ac608a6f7f7fe"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-v4-position-profile-defaults.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-v4-position-profile-defaults.md",
+      "source_sha256": "4b1c336454db1fb88f3da6f6ee7218dea3f3705dcb3f9bde22845db4c26d7d22",
+      "destination_sha256": "4b1c336454db1fb88f3da6f6ee7218dea3f3705dcb3f9bde22845db4c26d7d22",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech v4 Position Announcements: Per-Profile Defaults",
+        "User-facing location",
+        "Important architecture distinction",
+        "Default contract",
+        "Verification"
+      ],
+      "published_sha256": "34a2716aa8069a43595e04651c582bcfd36873f57bd14cb213182874f14acdae"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-v4-preview-compatible-queue-transactions.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-v4-preview-compatible-queue-transactions.md",
+      "source_sha256": "790b22896d872408d5302aba1d0b46da0f40d220ed4c349f29f3a42f6cc5d3b2",
+      "destination_sha256": "790b22896d872408d5302aba1d0b46da0f40d220ed4c349f29f3a42f6cc5d3b2",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech v4: Preview-Compatible Queue Transactions",
+        "Trigger",
+        "Evidence ladder",
+        "Preview vs automatic routing",
+        "Safe next design",
+        "System position/hotkey pitfall"
+      ],
+      "published_sha256": "ae17e5cd525545341b4d8c2d80fc566d4bd5340ba07aae37e4da04e7b05ad5a4"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-v4-preview-equivalent-queue-overlay.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-v4-preview-equivalent-queue-overlay.md",
+      "source_sha256": "743f62689d859d087dab208ff4685cae53040ee75a5e4d111300356600afa573",
+      "destination_sha256": "743f62689d859d087dab208ff4685cae53040ee75a5e4d111300356600afa573",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech Voice Profiles: Preview-Equivalent Automatic Routing",
+        "NVDA constraint discovered from source",
+        "Correct queue transaction",
+        "Storage/editor model",
+        "Regression requirements",
+        "Live evidence"
+      ],
+      "published_sha256": "f311f52ac29c9bb5ff9ab5576e0d35a2d318bdc3c855d749885e1be29ef9a313"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-v4-preview-semantics-and-review-fragments.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-v4-preview-semantics-and-review-fragments.md",
+      "source_sha256": "dcbbb8752597bed87ded4b7b0b70d6a549befa1bf10ff68267b526984b600678",
+      "destination_sha256": "dcbbb8752597bed87ded4b7b0b70d6a549befa1bf10ff68267b526984b600678",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech v4: Preview-semantic automatic profiles and Review fragments",
+        "Use when",
+        "Proven storage distinction",
+        "IBMTTS/Eloquence evidence pattern",
+        "Native NVDA relationship",
+        "Review Cursor fragment guard",
+        "Required regressions"
+      ],
+      "published_sha256": "31350b4842bd17f1b0038c449d0ac863d631deb7d37b81e26d55b042386df412"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-v4-preview-style-queue-transactions.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-v4-preview-style-queue-transactions.md",
+      "source_sha256": "16ff574ca59e41c990b0c6bba9d84f4f0110f2576e7ea6e6771c15d6118eb27a",
+      "destination_sha256": "16ff574ca59e41c990b0c6bba9d84f4f0110f2576e7ea6e6771c15d6118eb27a",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "Preview-style queue transactions for ClassicSpeech Voice Profiles",
+        "When to use this note",
+        "Key distinction",
+        "Safe automatic design",
+        "System position/hotkey pitfall",
+        "Live diagnostics"
+      ],
+      "published_sha256": "f53a5b6aa1feaa51866163f95e6a64443b608f8e86baccc7426b08dad55fde77"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-v4-profile-runtime-routing.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-v4-profile-runtime-routing.md",
+      "source_sha256": "196221dcf12271b3e579c647eea3dca28d032581bbc2c5ace04ce1df43c96cef",
+      "destination_sha256": "196221dcf12271b3e579c647eea3dca28d032581bbc2c5ace04ce1df43c96cef",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech v4 Voice Profile Runtime Routing",
+        "Stored-record contract",
+        "Safe automatic-routing boundary",
+        "Regression pattern",
+        "Live scratchpad verification"
+      ],
+      "published_sha256": "ba4bcb7619295c9234f63af022da0dd3daedc456e66bdab235fd290bcc04f42f"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-v4-prosody-command-base-and-preview-isolation.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-v4-prosody-command-base-and-preview-isolation.md",
+      "source_sha256": "f9609c6f2dd95c9103ae46bd75dc415f79c91fdf580feef217e41859857ef405",
+      "destination_sha256": "f9609c6f2dd95c9103ae46bd75dc415f79c91fdf580feef217e41859857ef405",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech v4 Prosody Command Base and Preview Isolation",
+        "Trigger",
+        "Non-negotiable command contract",
+        "Storage and routing",
+        "Preview isolation",
+        "How to interpret Apply behavior",
+        "Regression coverage",
+        "Live investigation discipline",
+        "Deployment"
+      ],
+      "published_sha256": "4c62b0602479dfbec799f43db6fed865e5173c325b83222ab8b9a94809ec0cf2"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-v4-queue-voice-profile-validation.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-v4-queue-voice-profile-validation.md",
+      "source_sha256": "34475dc196220b8896c850803f9901ce8bab1698b2f5ca8be012a5c6b9f3330f",
+      "destination_sha256": "34475dc196220b8896c850803f9901ce8bab1698b2f5ca8be012a5c6b9f3330f",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech v4 queue-profile routing: validation and compatibility",
+        "Design constraints",
+        "Review movement boundaries",
+        "Token-owned System voice",
+        "NVDA Remote compatibility",
+        "Verification order"
+      ],
+      "published_sha256": "281a00baa44d551ac8d08d57b2d25aa4e37931ef23ff8bd2ab0d651b69958a8c"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-v4-rate-carry-and-system-script-routing.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-v4-rate-carry-and-system-script-routing.md",
+      "source_sha256": "69104bc2035971ebc37f3bf3e81d3c325b67931a48af055b0828639ac82d0044",
+      "destination_sha256": "69104bc2035971ebc37f3bf3e81d3c325b67931a48af055b0828639ac82d0044",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech v4: Rate Carry, Selector Transactions, and System Scripts",
+        "When this applies",
+        "Proven ordering model",
+        "Meaning",
+        "Regression coverage",
+        "System-script routing",
+        "Live verification",
+        "Settled scope boundaries",
+        "Additional safeguards and RC checkpoint"
+      ],
+      "published_sha256": "b3ed6d098c834cedc6b2206723899750db69fafe6c2a60ffc23dec27b6e35381"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-v4-remote-live-callback-timing.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-v4-remote-live-callback-timing.md",
+      "source_sha256": "12e9fd5c1d62494ffc25b748bbea20da0a3b5beb96ea4dfe349195aaede0aebc",
+      "destination_sha256": "12e9fd5c1d62494ffc25b748bbea20da0a3b5beb96ea4dfe349195aaede0aebc",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech v4 Remote: Live Callback Timing",
+        "Trigger",
+        "Core finding",
+        "Safe repair shape",
+        "Verification",
+        "Related toast diagnostic lesson"
+      ],
+      "published_sha256": "d9a5935e05c664239c8f07ae147cb674a629b9127ab1e2d4574aac6608407a53"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-v4-remote-speech-compatibility.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-v4-remote-speech-compatibility.md",
+      "source_sha256": "89b725c173f568121b26f208abd9e5b159b17a6aefe1978fa3b2b296bf200b41",
+      "destination_sha256": "89b725c173f568121b26f208abd9e5b159b17a6aefe1978fa3b2b296bf200b41",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech local Voice Profile triggers and NVDA Remote",
+        "Symptom",
+        "Cause",
+        "Correct compatibility boundary",
+        "ClassicSpeech fallback implementation",
+        "Verification"
+      ],
+      "published_sha256": "028d2818e07252c3a4f2aca0987cad358828b1eb95e7fb11a535d69937e2cccf"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-v4-review-cursor-prosody-segments.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-v4-review-cursor-prosody-segments.md",
+      "source_sha256": "e81d4e103c5a0fb129310bd7f47900de859d3188bc5b303c49ca86262a543613",
+      "destination_sha256": "e81d4e103c5a0fb129310bd7f47900de859d3188bc5b303c49ca86262a543613",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech v4 Review Cursor prosody segments",
+        "Source boundaries",
+        "Native-sequence rule",
+        "Critical `EndUtteranceCommand` rule",
+        "Regression and live-test checklist"
+      ],
+      "published_sha256": "b1fdfbf078b924b8d777c0cfd57c9731e398986f82e25ac89bad4f73222ff72e"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-v4-review-movement-boundary-transactions.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-v4-review-movement-boundary-transactions.md",
+      "source_sha256": "a6d523087fa9695a6f98b5994b27fe194c76c9836c4a12b12c6bffe9ad999377",
+      "destination_sha256": "a6d523087fa9695a6f98b5994b27fe194c76c9836c4a12b12c6bffe9ad999377",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech v4 Review movement boundary transactions",
+        "Trigger",
+        "Evidence pattern",
+        "v14 safe pattern",
+        "Related v13 full-synth prerequisite"
+      ],
+      "published_sha256": "4abd948ee05d3823e97d8a17328f74f695284389907eff26fa8b977105baa838"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-v4-review-object-navigation-routing.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-v4-review-object-navigation-routing.md",
+      "source_sha256": "63e027874b5fd7b746c778c4987d051826dd9d758bebfc77d6593345d37ba870",
+      "destination_sha256": "63e027874b5fd7b746c778c4987d051826dd9d758bebfc77d6593345d37ba870",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech v4/v01 Review and Object Navigation Voice Routing",
+        "Scope and routing precedence",
+        "NVDA source markers",
+        "Navigator-object scripts",
+        "Explicit literal Review Cursor scripts",
+        "Sequence-only implementation",
+        "Mouse feedback sharing the Review/Object profile",
+        "Keyboard-entry boundary",
+        "Required regression coverage",
+        "Deployment"
+      ],
+      "published_sha256": "40c4b45de399e43929617c36374e42ac9b37ca6f2ebe72ac3b61ce98cd40f1ea"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-v4-review-status-and-routing-boundaries.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-v4-review-status-and-routing-boundaries.md",
+      "source_sha256": "4b290b326794100a58f9a68f4682ed6f4d96387c6e7d8050f7d57b919546eedd",
+      "destination_sha256": "4b290b326794100a58f9a68f4682ed6f4d96387c6e7d8050f7d57b919546eedd",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech v4 Review status and navigator Voice boundaries",
+        "User-facing contract",
+        "Object Navigation processing checkbox",
+        "Source boundaries",
+        "Regression minimum",
+        "Operational lesson"
+      ],
+      "published_sha256": "913e864b180f510a0751e5dd222ee7b94dbbf175caca3512a367688757ae8e17"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-v4-selector-persistence-and-runtime.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-v4-selector-persistence-and-runtime.md",
+      "source_sha256": "c4b076bad92f4f23acd85c213ec2037c8f68dff1402ab95bade3d1e04102f87d",
+      "destination_sha256": "c4b076bad92f4f23acd85c213ec2037c8f68dff1402ab95bade3d1e04102f87d",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech v4: selector persistence and generic runtime routing",
+        "Trigger",
+        "Diagnose from the saved profile record first",
+        "Correct runtime contract",
+        "Editor persistence contract",
+        "Diagnostics",
+        "Regression coverage",
+        "Related route pitfalls discovered in the same workstream"
+      ],
+      "published_sha256": "fe4c6047582a2b411ba2b898086b5dac0e462912f0f312b475cc612172019174"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-v4-system-prosody-routing.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-v4-system-prosody-routing.md",
+      "source_sha256": "3d8b3ce97f6b649750344b6a3428566c1d3d9e8d311f0b4960b2ecc5c0cdf8ec",
+      "destination_sha256": "3d8b3ce97f6b649750344b6a3428566c1d3d9e8d311f0b4960b2ecc5c0cdf8ec",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech v4/v01 System profile prosody routing",
+        "Scope proven in v4/v01",
+        "Safe implementation shape",
+        "Harness-first coverage"
+      ],
+      "published_sha256": "031277b707bdfc0264e2e070c367f5019b9b03f1c72429458848d6e422471c03"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-v4-toast-and-remote-regression-workflow.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-v4-toast-and-remote-regression-workflow.md",
+      "source_sha256": "88bd989873b6b1ba830d5ba05e280ec25ac7073a4fdce325e79e12cca0d2687c",
+      "destination_sha256": "88bd989873b6b1ba830d5ba05e280ec25ac7073a4fdce325e79e12cca0d2687c",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech v4: Windows Toast and Remote Regression Workflow",
+        "When to use",
+        "1. Separate the two Windows notification paths",
+        "2. Use a deterministic local toast",
+        "3. Preserve scope until a real event is captured",
+        "4. NVDA Remote and profile trigger commands",
+        "Critical callback-timing pitfall",
+        "5. Verification"
+      ],
+      "published_sha256": "224612c01db971091f6f8e66996f806ccdabb9598df0839a3ca50183d92241e3"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-v4-voice-profile-native-baselines.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-v4-voice-profile-native-baselines.md",
+      "source_sha256": "49628c1e9986730dcac7300067e34ccaed5fb81cf1831b8775c5b55fd5e24ce8",
+      "destination_sha256": "49628c1e9986730dcac7300067e34ccaed5fb81cf1831b8775c5b55fd5e24ce8",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech v4/v01 Voice Profiles: Native Baselines and Explicit Overrides",
+        "Storage contract",
+        "Selecting a voice in the editor",
+        "Preview contract",
+        "Generic regression harness",
+        "UI mnemonic"
+      ],
+      "published_sha256": "5f0bd7b762d01149a26dd6260f51d3f05a0df263107a3c5fd991fde7146ab19b"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-v4-voice-profile-persistence-and-system-scripts.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-v4-voice-profile-persistence-and-system-scripts.md",
+      "source_sha256": "be86e8dfa2fa202661aa195e3f73856302981b45585b89696fd7885c1c4cc92c",
+      "destination_sha256": "be86e8dfa2fa202661aa195e3f73856302981b45585b89696fd7885c1c4cc92c",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech v4 Voice Profile persistence and deferred System notifications",
+        "Voice Profiles: persist arbitrary synth snapshots safely",
+        "Failure pattern",
+        "Durable representation",
+        "Dialog transaction contract",
+        "Required regressions",
+        "System Voice: scripts versus deferred GUI notifications",
+        "Direct script status messages",
+        "Deferred GUI feedback",
+        "Additional direct System candidates",
+        "Reporting and live evidence"
+      ],
+      "published_sha256": "8efeaadd60d73fedac329870ddd56cb5b237b206a3f11b3eee82d101b0ded123"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-v4-voice-profile-preview-lifecycle.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-v4-voice-profile-preview-lifecycle.md",
+      "source_sha256": "9ad50e7aa903db8b560a4778e971f566ebd109961db34c4d22c0b3de89270149",
+      "destination_sha256": "9ad50e7aa903db8b560a4778e971f566ebd109961db34c4d22c0b3de89270149",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech v4 same-synth Voice Profile Preview lifecycle",
+        "Design boundary",
+        "Required state machine",
+        "Race and UI pitfalls",
+        "Selector restoration and persistent audition coexistence",
+        "Harness minimum"
+      ],
+      "published_sha256": "07d1703537bc7f9a72c58af9b8d2569933df1f4b107c0030aaee1263808b63c7"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-v4-voice-profile-routing-and-preview.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-v4-voice-profile-routing-and-preview.md",
+      "source_sha256": "3628d2be85bdc8456e73aff653532263cd6a2ef07a19c3b404aba04d6a5dee0d",
+      "destination_sha256": "3628d2be85bdc8456e73aff653532263cd6a2ef07a19c3b404aba04d6a5dee0d",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech v4 Voice Profiles: Routing and Native-Default Preview",
+        "User-approved profile taxonomy",
+        "Source-backed boundaries",
+        "Safe per-token routing",
+        "Full same-synth Preview transaction",
+        "Native voice defaults versus stored profile overrides",
+        "UI/accessibility lessons"
+      ],
+      "published_sha256": "1af5f20fc59a843f89a17b86820a9c4f68aa8e677f0f60a45a5c9b1b5a16daf6"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-v4-voice-profiles-milestone-1.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-v4-voice-profiles-milestone-1.md",
+      "source_sha256": "5a649a27242cb7cf90f88604e1c16cf6740935fd27c686b578e58d9e8ea01b57",
+      "destination_sha256": "5a649a27242cb7cf90f88604e1c16cf6740935fd27c686b578e58d9e8ea01b57",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech v4 Voice Profiles — Milestone 1 implementation notes",
+        "Completed scope: Tasks 1–5",
+        "Safe explicit preview",
+        "UI/lifecycle pattern",
+        "Harness gate"
+      ],
+      "published_sha256": "aeb8d1e7c6864756a351f977386e001fee0a9107f78fa78f7bf7676d6b0f3850"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-v4-voice-profiles-v01-ui-pitfalls.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-v4-voice-profiles-v01-ui-pitfalls.md",
+      "source_sha256": "06cd8960f878b116938166095b263a2db5abd9af8157cffac0283209298b40bd",
+      "destination_sha256": "06cd8960f878b116938166095b263a2db5abd9af8157cffac0283209298b40bd",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech v4/v01 Voice Profiles: native synth UI and focus pitfalls",
+        "Active layout",
+        "Synth setting discovery",
+        "Read-only profile tab traversal",
+        "Validation"
+      ],
+      "published_sha256": "6d127143f6cc4e77aecac1e2aadbd83abab3c05fb5815f2b24427c14bfe443f9"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-v4-voice-profiles.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-v4-voice-profiles.md",
+      "source_sha256": "b56cadab5f700b66f49984aa13a40587e68ee08a5f03b23af0ccc499cf67ef4c",
+      "destination_sha256": "b56cadab5f700b66f49984aa13a40587e68ee08a5f03b23af0ccc499cf67ef4c",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech v4 voice profiles",
+        "Branch discipline",
+        "Original spec: required first concept",
+        "Approved first milestone",
+        "NVDA integration lessons"
+      ],
+      "published_sha256": "99e929f3ad10866f0cf0d51ffe407b9846929f6499db60aacf5866354da61507"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-v4-voice-routing-research.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-v4-voice-routing-research.md",
+      "source_sha256": "80c0eb681147bd8095b2770b68519aedebacb7ad487cb245b68aa1ea1d973778",
+      "destination_sha256": "80c0eb681147bd8095b2770b68519aedebacb7ad487cb245b68aa1ea1d973778",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech v4/v01 voice-routing research notes",
+        "Scope discipline",
+        "Profile model under consideration",
+        "System-message policy",
+        "Token integration",
+        "Keyboard implementation boundary",
+        "Voice-dialog accessibility pitfalls",
+        "Versioning"
+      ],
+      "published_sha256": "80b8605106d97a525df9967283a9834e31de7dd53764b924d615edc45385df10"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-v4-windows-toast-routing.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-v4-windows-toast-routing.md",
+      "source_sha256": "cca94f3480088fa838afed3765d7f60b217d4b9cb59f2ab5d642db19589507d1",
+      "destination_sha256": "cca94f3480088fa838afed3765d7f60b217d4b9cb59f2ab5d642db19589507d1",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech v4 Windows Toast Routing",
+        "Trigger",
+        "Separate the two paths",
+        "NVDA master facts",
+        "Historical issue, not a global routing prohibition",
+        "Diagnosis sequence",
+        "Required regression"
+      ],
+      "published_sha256": "f5dae01bd24104d2c646b977c47a874142153633d72970eecfb68be780733685"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-versioning-ci-artifacts.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-versioning-ci-artifacts.md",
+      "source_sha256": "a5b0480bd52a41f84a37e7a078b390f62a06fc137fafea17fe32a34ce2c73aca",
+      "destination_sha256": "a5b0480bd52a41f84a37e7a078b390f62a06fc137fafea17fe32a34ce2c73aca",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech generated versions and CI artifact identity",
+        "Why this rule exists",
+        "Required schema",
+        "Implementation and verification pattern",
+        "Publishing safety",
+        "Boundary"
+      ],
+      "published_sha256": "990cb0f224303b8139cc15b43064ded10e3e9b2bc05514d7f2130ea2d71055ac"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-virtual-buffer-boundaries.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-virtual-buffer-boundaries.md",
+      "source_sha256": "edcd0e9b0d835852f79d701d3ee0559368bbbb139c166b25d4102caabf9eefcb",
+      "destination_sha256": "edcd0e9b0d835852f79d701d3ee0559368bbbb139c166b25d4102caabf9eefcb",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech virtual-buffer boundary research",
+        "Product boundary",
+        "Source-backed structural information",
+        "Add-on versus native virtual-buffer boundaries",
+        "Screen layout is not speech formatting",
+        "Safe experiment sequence"
+      ],
+      "published_sha256": "04d25219f86de3f796d324d021fd21788eac440577e4515b5d7a2b3d6919ecbe"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-virtual-buffer-synthetic-lines.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-virtual-buffer-synthetic-lines.md",
+      "source_sha256": "aa02b2240a1d86a547112e90ebb4b9275300711003c642696ce5d11af2f4191b",
+      "destination_sha256": "aa02b2240a1d86a547112e90ebb4b9275300711003c642696ce5d11af2f4191b",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech virtual-buffer structural-line research",
+        "User intent",
+        "Proven NVDA architecture",
+        "Consequence for delivery design",
+        "Screen layout boundary",
+        "Staged ClassicSpeech UI"
+      ],
+      "published_sha256": "816f3eacf9157be0c2519f9f3a37bc725072b9ccc43bb18c33c134b161cc551d"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-voice-profile-bridge-performance.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-voice-profile-bridge-performance.md",
+      "source_sha256": "41d9ed3136c8eb496db291c4c75692066007597f851be45f630a20c6d85e76ad",
+      "destination_sha256": "41d9ed3136c8eb496db291c4c75692066007597f851be45f630a20c6d85e76ad",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech Voice Profiles: Bridge performance without semantic drift",
+        "Use when",
+        "Proven constraint",
+        "Standard bridge boundary",
+        "Safe decision order",
+        "Branch and safety checkpoint",
+        "Required verification for a batched solution"
+      ],
+      "published_sha256": "1e67e795c573260bbb799df77f2d1b5cba5c361ea4dd204a79cf84b2a75c1fdb"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-voice-profile-callback-transactions.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-voice-profile-callback-transactions.md",
+      "source_sha256": "bc15f0d88b29f2b32702a142ae53d6e42673bf763257c5a595e8bc0a8fa39871",
+      "destination_sha256": "bc15f0d88b29f2b32702a142ae53d6e42673bf763257c5a595e8bc0a8fa39871",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech queue-callback Voice Profile transactions",
+        "Use when",
+        "Source-backed distinction",
+        "Experimental transaction that was tested and rejected live",
+        "Lifecycle requirements",
+        "Remote boundary",
+        "Harness contract"
+      ],
+      "published_sha256": "2c2ffabbb33ef0d42991f0323d199e75b1614a46eaae0549bf0e31b10827a642"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-voice-profile-live-diagnostics.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-voice-profile-live-diagnostics.md",
+      "source_sha256": "0d24bce5e6749c33fde9bf767c1f34f4d8b2cd9e9dc0dba5aae4db4e25449fec",
+      "destination_sha256": "0d24bce5e6749c33fde9bf767c1f34f4d8b2cd9e9dc0dba5aae4db4e25449fec",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech Voice Profile: Live Persistence and Routing Diagnostics",
+        "Evidence order",
+        "Empty-profile live-audition fallback regression",
+        "Dialog inheritance boundary",
+        "One-category exception after inheritance deployment",
+        "Programmatic slider refresh versus deliberate edits",
+        "Correct test layers",
+        "Diagnostic instrumentation",
+        "Routing scope reminder"
+      ],
+      "published_sha256": "a708ea09fd8f6c49c53ead22d964b804513514c0daf1e8251097d170bdd878a5"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-voice-profile-pre-synth-transactions.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-voice-profile-pre-synth-transactions.md",
+      "source_sha256": "dbc6d63df74c29087cae46bc5592a37a4da775d07e8f593b9bcfb3199b21b24a",
+      "destination_sha256": "dbc6d63df74c29087cae46bc5592a37a4da775d07e8f593b9bcfb3199b21b24a",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech Voice Profiles: pre-synth direct transactions",
+        "Trigger",
+        "Experimental architecture that failed live validation",
+        "Why this is generic",
+        "Critical races",
+        "Regression matrix",
+        "Live evidence pattern is necessary but not sufficient",
+        "Verified rollback boundary"
+      ],
+      "published_sha256": "2b2a0ee038799298f2f0bbf2200a2efb0a036a3ad6d40b8b388239d44c5b47d4"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-web-dialog-transaction-lifecycle.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-web-dialog-transaction-lifecycle.md",
+      "source_sha256": "4015fc554fbfab2a276c127b0af08e56f35f5354fac5fa1a635b7205691e9b7c",
+      "destination_sha256": "4015fc554fbfab2a276c127b0af08e56f35f5354fac5fa1a635b7205691e9b7c",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech Web dialog transaction lifecycle",
+        "Baseline lifecycle",
+        "Required harness coverage"
+      ],
+      "published_sha256": "8acbcdb7b9465e273b95a328a8243bb7777ec6115cbc5d500efd856f4563044c"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-web-lifecycle-domain-extraction.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-web-lifecycle-domain-extraction.md",
+      "source_sha256": "626ddfb18317a003aeccdd88604de21a79434eb0e0636ab775e2d1954159b808",
+      "destination_sha256": "626ddfb18317a003aeccdd88604de21a79434eb0e0636ab775e2d1954159b808",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech Web Domain Extraction",
+        "Domain layout",
+        "Lifecycle extraction boundary",
+        "Regression gates",
+        "Document-processor test boundary"
+      ],
+      "published_sha256": "0c2e7b71356080938295f5021a84ae75bc3d5685cb516bd503a81131ca69f1b4"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-web-settings-domain-relocation.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-web-settings-domain-relocation.md",
+      "source_sha256": "08433de1cd0539069984f7cb173d9a9a5a873c806176a2729ec3070d39613f75",
+      "destination_sha256": "08433de1cd0539069984f7cb173d9a9a5a873c806176a2729ec3070d39613f75",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech Web Settings domain relocation",
+        "Destination contract",
+        "Import-depth map",
+        "TDD and verification",
+        "Baseline-test caution"
+      ],
+      "published_sha256": "1574087fc2437bb25f0f2c012bf8a97f01cd42c2cf0d3834555408c74f164711"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-web-settings-transaction-persistence.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-web-settings-transaction-persistence.md",
+      "source_sha256": "04e03aea7113db8ef4fcf2059fec761ddd95cbd410574803c356f3a167649bb0",
+      "destination_sha256": "04e03aea7113db8ef4fcf2059fec761ddd95cbd410574803c356f3a167649bb0",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech Web / Browse Mode transaction persistence hardening",
+        "Persistence boundary",
+        "Snapshot contract",
+        "Dialog lifecycle ordering",
+        "Shaped-or-legacy Page Summary restore",
+        "Combined-save host section ensuring",
+        "TDD regression matrix",
+        "Focused gates"
+      ],
+      "published_sha256": "41f8b6c9af77854b6b4180e24e7bcbaa69a1baad0364bf18e405f9f14a805687"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-web-summary-v0.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-web-summary-v0.md",
+      "source_sha256": "ec3b2fa3bf215d02f2bdd692132f73171c93b73556a039c122673b53eab7e9e0",
+      "destination_sha256": "ec3b2fa3bf215d02f2bdd692132f73171c93b73556a039c122673b53eab7e9e0",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech Web Summary v0",
+        "Scope boundary",
+        "Result wording",
+        "Confirmed NVDA master quick-navigation registry",
+        "Model and API boundary",
+        "Settings UI",
+        "Gesture and Input Gestures contract",
+        "Command harness boundary",
+        "Transaction checklist coverage",
+        "Browser accessibility-tree boundary",
+        "Verification order"
+      ],
+      "published_sha256": "f19c3123c07ede29c7c758affc78e10a72b7ea9402f2144f3dc39869103a8e1e"
+    },
+    {
+      "source": "nvda-addon-development/references/classicspeech-web-touch-option-non-touch-machines.md",
+      "destination": "docs/development/nvda-skill/references/classicspeech-web-touch-option-non-touch-machines.md",
+      "source_sha256": "e46b1f2a4606f14256afe35449ec41e09b512d0436dc0108cbf4d1f0223d48af",
+      "destination_sha256": "e46b1f2a4606f14256afe35449ec41e09b512d0436dc0108cbf4d1f0223d48af",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "ClassicSpeech Web / Browse Mode touch option on non-touch machines",
+        "Trigger",
+        "Observed investigation pattern",
+        "Root-cause hypothesis to check",
+        "Expected behavior and bug separation",
+        "Verification"
+      ],
+      "published_sha256": "ac0f73a49ac2e48e717c40f99b932fe3fa5f89c09b092b524e50a8509e541b6e"
+    },
+    {
+      "source": "nvda-addon-development/references/edge-uia-notification-controls.md",
+      "destination": "docs/development/nvda-skill/references/edge-uia-notification-controls.md",
+      "source_sha256": "b45abf8dccec2971d4f0d2b0a6159b6daa53c825fbeaa83c734cd670bb681c7c",
+      "destination_sha256": "b45abf8dccec2971d4f0d2b0a6159b6daa53c825fbeaa83c734cd670bb681c7c",
+      "classification": "mixed-archived-generic-version-retained",
+      "retained_in_skill": true,
+      "current_skill_sha256": "36b4d3aa4f234ba61beba9bbaff04523bf2ddea93d8e682dbcc93b89bc5323a2",
+      "headings": [
+        "Edge UIA notification controls in NVDA add-ons",
+        "Architecture",
+        "Accessible settings pattern",
+        "Config and dialog transactions",
+        "Scope boundaries",
+        "Packaging and tests"
+      ],
+      "published_sha256": "e20d0636ed1992325288a4a3c0ff2f6f084c3a09f60f17bd09dbea03877a94ad"
+    },
+    {
+      "source": "nvda-addon-development/references/edge-uia-notification-replacement.md",
+      "destination": "docs/development/nvda-skill/references/edge-uia-notification-replacement.md",
+      "source_sha256": "d6dfb2f02dad0ed70a405ae5ca437f19a741f5fe6e091627ef6ef1a9b7e03622",
+      "destination_sha256": "d6dfb2f02dad0ed70a405ae5ca437f19a741f5fe6e091627ef6ef1a9b7e03622",
+      "classification": "mixed-or-project-contract-moved-generic-principles-in-main",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "Replacing an NVDA Edge UIA-notification add-on inside an add-on",
+        "Scope boundary",
+        "Permanent, accessible settings pattern",
+        "Config and event contract",
+        "Collision and validation"
+      ],
+      "published_sha256": "033d9350170a5c464220a3e3b4121caac2972378f82dce7af9b6b18c7fd052ea"
+    },
+    {
+      "source": "nvda-addon-development/references/jaws-installed-notification-manual.md",
+      "destination": "docs/development/nvda-skill/references/jaws-installed-notification-manual.md",
+      "source_sha256": "4557b071132665e729dc622214f8a58b03de9d42043d4086125561302d5c01d4",
+      "destination_sha256": "4557b071132665e729dc622214f8a58b03de9d42043d4086125561302d5c01d4",
+      "classification": "mixed-or-project-contract-moved-generic-principles-in-main",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "Installed JAWS notification manual"
+      ],
+      "published_sha256": "31fbb555bfa566d06e7a8b868fabd4c462173d447027018a223f2364f9567ba5"
+    },
+    {
+      "source": "nvda-addon-development/references/multi-branch-versioning-rebase.md",
+      "destination": "docs/development/nvda-skill/references/multi-branch-versioning-rebase.md",
+      "source_sha256": "a477f91cc4667ef95bc7aed473961c952909f7771531cbd301c5a24dd7876eb5",
+      "destination_sha256": "a477f91cc4667ef95bc7aed473961c952909f7771531cbd301c5a24dd7876eb5",
+      "classification": "mixed-or-project-contract-moved-generic-principles-in-main",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "Multi-branch versioning / same-file policy rebase",
+        "Symptom",
+        "Cause",
+        "Verified repair pattern (ClassicSpeech, 2026-07-24/25)",
+        "Anti-patterns"
+      ],
+      "published_sha256": "1859fba6cdc030804b56d3b401b3203560437038b3b69442485220427de3a941"
+    },
+    {
+      "source": "nvda-addon-development/references/nvda-addon-localization-gettext.md",
+      "destination": "docs/development/nvda-skill/references/nvda-addon-localization-gettext.md",
+      "source_sha256": "5ac45abfd3366f380d8bc84dce909033506bcc4f6f6830c99f9cc7ba8a52c439",
+      "destination_sha256": "5ac45abfd3366f380d8bc84dce909033506bcc4f6f6830c99f9cc7ba8a52c439",
+      "classification": "generic-retained-unchanged",
+      "retained_in_skill": true,
+      "current_skill_sha256": "5ac45abfd3366f380d8bc84dce909033506bcc4f6f6830c99f9cc7ba8a52c439",
+      "headings": [
+        "NVDA add-on localization and gettext boundary",
+        "Activation is code, not a manifest flag",
+        "Package layout",
+        "Scratchpad limitation",
+        "Implementation sequence",
+        "Pitfalls"
+      ],
+      "published_sha256": "4d20929c74e92d4a924e672a5be2e8aecbad9f31eb7133c7d233cadc4b65a5d3"
+    },
+    {
+      "source": "nvda-addon-development/references/nvda-addon-localization-practical-workflow.md",
+      "destination": "docs/development/nvda-skill/references/nvda-addon-localization-practical-workflow.md",
+      "source_sha256": "0e59eef7421cf3ed025b65d6756164221a86bbd6c9d04dc9f144ed11ea3bda99",
+      "destination_sha256": "0e59eef7421cf3ed025b65d6756164221a86bbd6c9d04dc9f144ed11ea3bda99",
+      "classification": "mixed-archived-generic-version-retained",
+      "retained_in_skill": true,
+      "current_skill_sha256": "261419f5253ddc78d60e7f72d64a747d494a30694dfb0bfca526ea18c19fe1cf",
+      "headings": [
+        "Practical NVDA add-on localization workflow",
+        "NVDA core catalog boundary",
+        "Development sequence",
+        "Review and repair an existing translation contribution",
+        "Whole-catalog linguistic audit",
+        "Whole-catalog audit and provisional translations",
+        "Translator documentation and additional-language readiness",
+        "Scratchpad boundary"
+      ],
+      "published_sha256": "786ffbd320e0dbb4db5c5b2f8672823cc6172f89756efa47914eaedd54e8201a"
+    },
+    {
+      "source": "nvda-addon-development/references/nvda-core-windows-build-test-setup.md",
+      "destination": "docs/development/nvda-skill/references/nvda-core-windows-build-test-setup.md",
+      "source_sha256": "c9e67b723e5b39d3a48bf0004427e3b3d4049a543b69680dcdf5f1e75c8f6c6b",
+      "destination_sha256": "c9e67b723e5b39d3a48bf0004427e3b3d4049a543b69680dcdf5f1e75c8f6c6b",
+      "classification": "generic-retained-unchanged",
+      "retained_in_skill": true,
+      "current_skill_sha256": "c9e67b723e5b39d3a48bf0004427e3b3d4049a543b69680dcdf5f1e75c8f6c6b",
+      "headings": [
+        "NVDA core Windows build and unit-test setup",
+        "Keep Python installations separate",
+        "Initialize source dependencies before building",
+        "Build environment and optional multi-architecture package build",
+        "x64 artifacts needed by unit tests",
+        "Run a focused unit test",
+        "Pitfalls",
+        "Exact-commit binary fallback without changing installed NVDA"
+      ],
+      "published_sha256": "2edea18d379d0b33249958d024784b4ff5b0b5c47db59d440457a67fe18d4e37"
+    },
+    {
+      "source": "nvda-addon-development/references/nvda-firefox-busy-core-design.md",
+      "destination": "docs/development/nvda-skill/references/nvda-firefox-busy-core-design.md",
+      "source_sha256": "8c633c51b54e17e2a86576404bdb4288ab58b0875f363ffbc502204b7a73db62",
+      "destination_sha256": "8c633c51b54e17e2a86576404bdb4288ab58b0875f363ffbc502204b7a73db62",
+      "classification": "mixed-archived-generic-version-retained",
+      "retained_in_skill": true,
+      "current_skill_sha256": "1aa936a6fddbb956bf434e95e9f7f8b3a9f731a2b9aa9dd655da8d2d963669b0",
+      "headings": [
+        "NVDA-core Firefox Busy page-load speech: narrow design boundary",
+        "Verified source path (NVDA master examined at `0e9ea2c2c`)",
+        "Safe scope",
+        "Fail-closed suppression predicate",
+        "Mandatory diagnostics and tests"
+      ],
+      "published_sha256": "0a27988d6e25723b0327b456145d3a8a11a86a11a83926ab9bde5ef18e157822"
+    },
+    {
+      "source": "nvda-addon-development/references/settings-persistence-boundary.md",
+      "destination": "docs/development/nvda-skill/references/settings-persistence-boundary.md",
+      "source_sha256": "4cf52c2a5115cd330bda59d4bd463c69fd22df45e6e04a24d346a990524f5042",
+      "destination_sha256": "4cf52c2a5115cd330bda59d4bd463c69fd22df45e6e04a24d346a990524f5042",
+      "classification": "mixed-archived-generic-version-retained",
+      "retained_in_skill": true,
+      "current_skill_sha256": "fbc08981cf557ec2771c531a28efd34b5aed5db332bcd0aca2c5777ece4715e3",
+      "headings": [
+        "NVDA settings persistence boundary",
+        "Required model",
+        "Regression test boundary",
+        "Scope audit",
+        "Concrete ClassicSpeech example"
+      ],
+      "published_sha256": "11e5de6bf9a687e23ff9564e1436a8db6742a8b19ae262d7eff5d2146e35e88d"
+    },
+    {
+      "source": "nvda-addon-development/references/settings-reset-default-button.md",
+      "destination": "docs/development/nvda-skill/references/settings-reset-default-button.md",
+      "source_sha256": "fbd315a976822d508cbaf39c2b13a426301f620e6736a4db4a61ba4a69ff76d0",
+      "destination_sha256": "fbd315a976822d508cbaf39c2b13a426301f620e6736a4db4a61ba4a69ff76d0",
+      "classification": "mixed-or-project-contract-moved-generic-principles-in-main",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "Settings Reset Wording and Default Button Cleanup",
+        "What was changed",
+        "Rationale",
+        "Verification",
+        "How to extend / maintain"
+      ],
+      "published_sha256": "71e5cdbf09f27df464b83b086b399669a4a874c84075ba130b2ad8dd3c8e4325"
+    },
+    {
+      "source": "nvda-addon-development/references/voice-profile-native-selector-transactions.md",
+      "destination": "docs/development/nvda-skill/references/voice-profile-native-selector-transactions.md",
+      "source_sha256": "31a6b9275db61e74506fd434bcb42c06df98b0d71807d0232a0602adc62740e0",
+      "destination_sha256": "31a6b9275db61e74506fd434bcb42c06df98b0d71807d0232a0602adc62740e0",
+      "classification": "mixed-or-project-contract-moved-generic-principles-in-main",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "Native Voice/Variant selector transactions",
+        "Core model",
+        "Selector behavior",
+        "Preview and automatic category routing",
+        "Regression coverage",
+        "Live validation"
+      ],
+      "published_sha256": "31ed8022829624b71e7949bee265a165fafa4b6c63228ec1215634b0cb315785"
+    },
+    {
+      "source": "nvda-addon-development/references/voice-profile-persistence.md",
+      "destination": "docs/development/nvda-skill/references/voice-profile-persistence.md",
+      "source_sha256": "06040b3172415289d81d583264f614a880efead1881c259a5b2b89e65fcef66b",
+      "destination_sha256": "06040b3172415289d81d583264f614a880efead1881c259a5b2b89e65fcef66b",
+      "classification": "mixed-or-project-contract-moved-generic-principles-in-main",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "NVDA add-on Voice Profile persistence",
+        "Symptom",
+        "Root cause to check",
+        "Durable pattern",
+        "Transaction behavior",
+        "Verification"
+      ],
+      "published_sha256": "5fac64f435fe505699f50a10f91501df521c25cf2989f571e83ecbf618300090"
+    },
+    {
+      "source": "nvda-addon-development/references/voice-profile-prosody-routing.md",
+      "destination": "docs/development/nvda-skill/references/voice-profile-prosody-routing.md",
+      "source_sha256": "1b6447cf9f117211ca4158b87a00c04c0008e174ad052a73eb377b3492705ae7",
+      "destination_sha256": "1b6447cf9f117211ca4158b87a00c04c0008e174ad052a73eb377b3492705ae7",
+      "classification": "mixed-or-project-contract-moved-generic-principles-in-main",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "Voice Profile Prosody Routing",
+        "NVDA command-base rule",
+        "Preview isolation rule",
+        "Category-routing precedence",
+        "Native settings suspension",
+        "Live acceptance"
+      ],
+      "published_sha256": "aa633d9a1fd42af9e2cc36b593799898c8b35b9f895b8ccbe737390406ddeffd"
+    },
+    {
+      "source": "nvda-addon-development/references/windows-focus-assist-cua-driver.md",
+      "destination": "docs/development/nvda-skill/references/windows-focus-assist-cua-driver.md",
+      "source_sha256": "a7efdb4be7d2ca794021e8dbcf68dfabd7211280066ce994576da4753fd40daa",
+      "destination_sha256": "a7efdb4be7d2ca794021e8dbcf68dfabd7211280066ce994576da4753fd40daa",
+      "classification": "generic-retained-unchanged",
+      "retained_in_skill": true,
+      "current_skill_sha256": "a7efdb4be7d2ca794021e8dbcf68dfabd7211280066ce994576da4753fd40daa",
+      "headings": [
+        "Windows Focus Assist / Do Not Disturb and computer-use driver",
+        "Use when",
+        "Rule: prove delivery before changing add-on routing",
+        "Evidence-first diagnosis",
+        "Remediation",
+        "Computer-use process note",
+        "CUA update triage"
+      ],
+      "published_sha256": "e284a5d847ce25b3cdd0e9975ed8536159265ae7918499607d3b6c01905a7c52"
+    },
+    {
+      "source": "nvda-addon-development/scripts/package_classicspeech_v2_v04.py",
+      "destination": "docs/development/nvda-skill/scripts/package_classicspeech_v2_v04.py",
+      "source_sha256": "217dedae52f54698eb507575927c298e1e806f3968cdf725a50ac3407ce979a7",
+      "destination_sha256": "217dedae52f54698eb507575927c298e1e806f3968cdf725a50ac3407ce979a7",
+      "classification": "project-specific-moved",
+      "retained_in_skill": false,
+      "current_skill_sha256": null,
+      "headings": [
+        "!/usr/bin/env python"
+      ],
+      "published_sha256": "6c6c9b3cd133e47a8ad794c4f549943d363e965623cbadf9a12931c57ef7fe3b"
+    }
+  ],
+  "plan": {
+    "source": ".hermes/plans/2026-12-10_095526-custom-control-labels.md",
+    "destination": "docs/plans/2026-12-10_095526-custom-control-labels.md",
+    "sha256": "c391d25dbce3a8ad4dab78f9efce4250726588de78ad22827f6420a16b87c0ff",
+    "source_removed_after_byte_equality": true,
+    "published_sha256": "e083af8caeb57f0bde091499bc5a396a76a77207d85f3e504ad473806e74d8c7"
+  },
+  "overlay_audit": {
+    "path": "<USER_HOME>\\AppData\\Local\\hermes\\skills\\software-development\\nvda-object-overlay-lifecycle\\SKILL.md",
+    "sha256": "efb16ac7ea57d5df171c42ef69a69469966e76bb60a387896163fd6fb1cae178",
+    "modified": false,
+    "result": "Generic lifecycle mechanics retained; sole project mention is documentation routing"
+  },
+  "link_checks": {
+    "historical_reference_tokens": [
+      {
+        "source": "SKILL.md",
+        "reference": "references/checklist-native-event-contract.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/checklist-native-event-contract.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/ci-package-versioning.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/ci-package-versioning.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-advanced-hook-message.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-advanced-hook-message.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-automatic-page-summary-readiness.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-automatic-page-summary-readiness.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-automatic-page-summary.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-automatic-page-summary.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-base-processor-refactor.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-base-processor-refactor.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-branch-pr-roundup.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-branch-pr-roundup.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-ci-release-gate.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-ci-release-gate.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-cleanup-and-archive-boundaries.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-cleanup-and-archive-boundaries.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-compact-toast-increment.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-compact-toast-increment.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-dynamic-page-summary-settling.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-dynamic-page-summary-settling.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-edge-native-notification-panel.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-edge-native-notification-panel.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-edge-notification-config-task1.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-edge-notification-config-task1.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-edge-page-lifecycle-diagnostics.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-edge-page-lifecycle-diagnostics.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-edge-page-lifecycle-live-evidence.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-edge-page-lifecycle-live-evidence.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-edge-replacement-compatibility.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-edge-replacement-compatibility.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-edge-uia-notification-character-mode.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-edge-uia-notification-character-mode.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-edge-uia-runtime-packaging.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-edge-uia-runtime-packaging.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-experimental-branch-refresh.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-experimental-branch-refresh.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-firefox-gecko-root-lifecycle.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-firefox-gecko-root-lifecycle.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-firefox-page-load-chatter.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-firefox-page-load-chatter.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-gecko-busy-runtime-patch.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-gecko-busy-runtime-patch.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-heading-continuity-live-diagnostics.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-heading-continuity-live-diagnostics.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-heading-continuity-presentation.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-heading-continuity-presentation.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-hook-settings-reliability.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-hook-settings-reliability.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-jaws-text-processing-research.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-jaws-text-processing-research.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-keyboard-interrupt-and-spelling-settings.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-keyboard-interrupt-and-spelling-settings.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-late-config-boolean-normalization.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-late-config-boolean-normalization.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-list-item-state-order.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-list-item-state-order.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-live-config-recovery.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-live-config-recovery.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-live-restart-and-startup-harness.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-live-restart-and-startup-harness.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-native-token-identity.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-native-token-identity.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-notification-delivery-evidence.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-notification-delivery-evidence.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-notification-formatting-design.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-notification-formatting-design.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-number-group-boundaries.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-number-group-boundaries.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-number-processing-nvda-research.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-number-processing-nvda-research.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-nvda-master-layout-drift.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-nvda-master-layout-drift.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-nvda-sound-lifecycle.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-nvda-sound-lifecycle.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-nvda-speech-pipeline-text-processing.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-nvda-speech-pipeline-text-processing.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-page-orientation-presentation.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-page-orientation-presentation.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-page-ready-notifications.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-page-ready-notifications.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-page-ready-settings-transaction.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-page-ready-settings-transaction.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-page-summary-feature-removal.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-page-summary-feature-removal.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-page-summary-settle-delay.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-page-summary-settle-delay.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-page-summary-title-checklist.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-page-summary-title-checklist.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-page-summary-title-hardening.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-page-summary-title-hardening.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-page-summary-title-restoration.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-page-summary-title-restoration.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-presentation-presets-contract.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-presentation-presets-contract.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-raw-speech-history.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-raw-speech-history.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-runtime-core-monkeypatch-boundary.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-runtime-core-monkeypatch-boundary.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-scratchpad-provenance-before-cleanup.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-scratchpad-provenance-before-cleanup.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-settings-and-harness-lessons.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-settings-and-harness-lessons.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-settings-audit-voice-web.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-settings-audit-voice-web.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-settings-dialog-input-gestures.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-settings-dialog-input-gestures.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-settings-domain-relocation.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-settings-domain-relocation.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-settings-refactor.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-settings-refactor.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-shared-settings-transaction-lifecycle.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-shared-settings-transaction-lifecycle.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-testing-harness.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-testing-harness.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-update-channels.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-update-channels.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-v2-text-processor.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-v2-text-processor.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-v2-v01-baseline-harness.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-v2-v01-baseline-harness.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-v2-v01-roadmap.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-v2-v01-roadmap.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-v2-v04-feedback-next-pass.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-v2-v04-feedback-next-pass.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-v2-v04-release-hardening.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-v2-v04-release-hardening.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-v2-v05-parking-and-package.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-v2-v05-parking-and-package.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-v3-native-settings-regrouping.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-v3-native-settings-regrouping.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-v4-category-routing-and-dialog-contract.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-v4-category-routing-and-dialog-contract.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-v4-full-active-synth-runtime.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-v4-full-active-synth-runtime.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-v4-full-profile-variant-routing.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-v4-full-profile-variant-routing.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-v4-input-pointer-system-routing.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-v4-input-pointer-system-routing.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-v4-legacy-voice-and-command-ordering.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-v4-legacy-voice-and-command-ordering.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-v4-overlay-runtime-tracing.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-v4-overlay-runtime-tracing.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-v4-position-profile-defaults.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-v4-position-profile-defaults.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-v4-preview-compatible-queue-transactions.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-v4-preview-compatible-queue-transactions.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-v4-preview-equivalent-queue-overlay.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-v4-preview-equivalent-queue-overlay.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-v4-preview-semantics-and-review-fragments.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-v4-preview-semantics-and-review-fragments.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-v4-preview-style-queue-transactions.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-v4-preview-style-queue-transactions.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-v4-profile-runtime-routing.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-v4-profile-runtime-routing.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-v4-prosody-command-base-and-preview-isolation.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-v4-prosody-command-base-and-preview-isolation.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-v4-rate-carry-and-system-script-routing.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-v4-rate-carry-and-system-script-routing.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-v4-remote-live-callback-timing.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-v4-remote-live-callback-timing.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-v4-remote-speech-compatibility.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-v4-remote-speech-compatibility.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-v4-review-cursor-prosody-segments.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-v4-review-cursor-prosody-segments.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-v4-review-object-navigation-routing.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-v4-review-object-navigation-routing.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-v4-review-status-and-routing-boundaries.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-v4-review-status-and-routing-boundaries.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-v4-selector-persistence-and-runtime.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-v4-selector-persistence-and-runtime.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-v4-system-prosody-routing.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-v4-system-prosody-routing.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-v4-voice-profile-native-baselines.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-v4-voice-profile-native-baselines.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-v4-voice-profile-persistence-and-system-scripts.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-v4-voice-profile-persistence-and-system-scripts.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-v4-voice-profile-preview-lifecycle.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-v4-voice-profile-preview-lifecycle.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-v4-voice-profile-routing-and-preview.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-v4-voice-profile-routing-and-preview.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-v4-voice-profiles-milestone-1.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-v4-voice-profiles-milestone-1.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-v4-voice-profiles-v01-ui-pitfalls.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-v4-voice-profiles-v01-ui-pitfalls.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-v4-voice-profiles.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-v4-voice-profiles.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-v4-voice-routing-research.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-v4-voice-routing-research.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-v4-windows-toast-routing.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-v4-windows-toast-routing.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-versioning-ci-artifacts.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-versioning-ci-artifacts.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-virtual-buffer-boundaries.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-virtual-buffer-boundaries.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-virtual-buffer-synthetic-lines.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-virtual-buffer-synthetic-lines.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-voice-profile-callback-transactions.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-voice-profile-callback-transactions.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-voice-profile-live-diagnostics.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-voice-profile-live-diagnostics.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-voice-profile-pre-synth-transactions.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-voice-profile-pre-synth-transactions.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-web-dialog-transaction-lifecycle.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-web-dialog-transaction-lifecycle.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-web-lifecycle-domain-extraction.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-web-lifecycle-domain-extraction.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-web-settings-domain-relocation.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-web-settings-domain-relocation.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-web-settings-transaction-persistence.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-web-settings-transaction-persistence.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-web-summary-v0.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-web-summary-v0.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/classicspeech-web-touch-option-non-touch-machines.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-web-touch-option-non-touch-machines.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/custom-control-labeling-design.md",
+        "exists": false,
+        "resolution": "docs/CUSTOM_LABELS_RESEARCH.md",
+        "kind": "previously-migrated-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/multi-branch-versioning-rebase.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/multi-branch-versioning-rebase.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/nvda-addon-localization-practical-workflow.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/nvda-addon-localization-practical-workflow.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/nvda-core-windows-build-test-setup.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/nvda-core-windows-build-test-setup.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/nvda-firefox-busy-core-design.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/nvda-firefox-busy-core-design.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/settings-reset-default-button.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/settings-reset-default-button.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "references/windows-focus-assist-cua-driver.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/windows-focus-assist-cua-driver.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "scripts/package_classicspeech_v2_v04.py",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/scripts/package_classicspeech_v2_v04.py",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "SKILL.md",
+        "reference": "scripts/verify.py",
+        "exists": false,
+        "resolution": "scripts/verify.py",
+        "kind": "repository-code-context-not-an-archived-skill-file"
+      },
+      {
+        "source": "references/classicspeech-ci-release-gate.md",
+        "reference": "scripts/package_addon.py",
+        "exists": false,
+        "resolution": "scripts/package_addon.py",
+        "kind": "repository-code-context-not-an-archived-skill-file"
+      },
+      {
+        "source": "references/classicspeech-edge-uia-notification-character-mode.md",
+        "reference": "references/classicspeech-notification-formatting-design.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-notification-formatting-design.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "references/classicspeech-edge-uia-notification-character-mode.md",
+        "reference": "references/classicspeech-number-processing-nvda-research.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-number-processing-nvda-research.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "references/classicspeech-edge-uia-runtime-packaging.md",
+        "reference": "scripts/package_addon.py",
+        "exists": false,
+        "resolution": "scripts/package_addon.py",
+        "kind": "repository-code-context-not-an-archived-skill-file"
+      },
+      {
+        "source": "references/classicspeech-nvda-master-layout-drift.md",
+        "reference": "scripts/verify.py",
+        "exists": false,
+        "resolution": "scripts/verify.py",
+        "kind": "repository-code-context-not-an-archived-skill-file"
+      },
+      {
+        "source": "references/classicspeech-testing-harness.md",
+        "reference": "scripts/verify.py",
+        "exists": false,
+        "resolution": "scripts/verify.py",
+        "kind": "repository-code-context-not-an-archived-skill-file"
+      },
+      {
+        "source": "references/classicspeech-text-processing.md",
+        "reference": "references/classicspeech-nvda-speech-pipeline-text-processing.md",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/references/classicspeech-nvda-speech-pipeline-text-processing.md",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "references/classicspeech-v2-v04-release-hardening.md",
+        "reference": "scripts/package_classicspeech_v2_v04.py",
+        "exists": true,
+        "resolution": "docs/development/nvda-skill/scripts/package_classicspeech_v2_v04.py",
+        "kind": "preserved-skill-reference"
+      },
+      {
+        "source": "references/multi-branch-versioning-rebase.md",
+        "reference": "scripts/package_addon.py",
+        "exists": false,
+        "resolution": "scripts/package_addon.py",
+        "kind": "repository-code-context-not-an-archived-skill-file"
+      }
+    ],
+    "markdown_relative_links": [],
+    "generic_main_references": [
+      "references/checklist-native-event-contract.md",
+      "references/addon-store-community-review.md",
+      "references/ci-package-versioning.md",
+      "references/edge-uia-notification-controls.md",
+      "references/nvda-addon-localization-gettext.md",
+      "references/nvda-addon-localization-practical-workflow.md",
+      "references/nvda-core-windows-build-test-setup.md",
+      "references/nvda-firefox-busy-core-design.md",
+      "references/settings-persistence-boundary.md",
+      "references/windows-focus-assist-cua-driver.md"
+    ],
+    "unresolved": []
+  },
+  "published_hash_policy": "published_sha256 identifies UTF-8 LF bytes stored in Git; source_sha256 and destination_sha256 refer to the byte-preserved original migration."
+}

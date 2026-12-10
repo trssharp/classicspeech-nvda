@@ -70,4 +70,5 @@
 
 - Put stable, repository-specific rules in this file.
 - Put reusable cross-project procedures in a Hermes skill.
+- Put all ClassicSpeech-specific documentation, designs, test procedures, implementation lessons, historical research and plans in this repository's `docs/` folder, never in an NVDA development skill or its references. Keep only a minimal repository-documentation routing pointer in generic skills.
 - Keep personal preferences, account details, and temporary task state out of this repository.
