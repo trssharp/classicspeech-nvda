@@ -16,6 +16,9 @@ if NATIVE:
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import classic_speech_nvda_master_harness as nvda
+from custom_labels_nvda_fixture import install_base_object
+
+install_base_object(nvda.NVDA_SOURCE)
 
 
 class CustomLabelsSettingsTests(unittest.TestCase):

@@ -7,17 +7,15 @@ from unittest.mock import patch
 from types import SimpleNamespace as NS
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-import importlib.util
 import os
 import types
+from custom_labels_nvda_fixture import install_base_object
 # Exercise NVDA's real AutoPropertyType/Getter, with only OS-independent imports stubbed.
 master = Path(os.environ["CLASSICSPEECH_NVDA_MASTER"])
-sys.modules["garbageHandler"] = NS(TrackedObject=object)
-sys.modules["logHandler"] = NS(log=NS(warning=lambda *a: None))
-spec = importlib.util.spec_from_file_location("baseObject", master / "source/baseObject.py")
-baseObject = importlib.util.module_from_spec(spec)
-sys.modules["baseObject"] = baseObject
-spec.loader.exec_module(baseObject)
+log_handler = types.ModuleType("logHandler")
+log_handler.__dict__["log"] = NS(warning=lambda *a: None)
+sys.modules["logHandler"] = log_handler
+baseObject = install_base_object(master / "source")
 from _speech_core.custom_labels.model import capture
 from _speech_core.custom_labels.store import Library
 from _speech_core.custom_labels.runtime import Runtime, NameOverlay
