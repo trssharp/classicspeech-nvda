@@ -8,6 +8,20 @@ Development builds are experimental, not stable releases.
 
 ## What's new
 
+### Custom Labels
+
+- Give a desktop control a name, or replace an unhelpful name, without changing
+  its role, state or action. Assign **Label focused control** or **Label navigator
+  object** in NVDA's Input Gestures dialog. ClassicSpeech saves a label only when
+  it can reliably find that control again.
+- Use **Custom Labels** in ClassicSpeech General Settings to search, edit, remove,
+  import or export saved labels. Import previews changes without overwriting
+  existing labels.
+- For eligible unnamed controls, **Suggest name** checks for a Windows label link
+  first, then for nearby accessible text that clearly belongs to the control.
+  Ambiguous clues are left alone. Suggestions are editable and aren't saved until
+  you choose **Save**.
+
 ### Voice Profiles and Token Editor fixes — December 4
 
 - Categories without saved Voice Profile settings now start from your current

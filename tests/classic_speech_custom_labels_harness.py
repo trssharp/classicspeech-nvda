@@ -22,6 +22,10 @@ from _speech_core.custom_labels.model import capture
 from _speech_core.custom_labels.store import Library
 from _speech_core.custom_labels.runtime import Runtime, NameOverlay
 
+def fixture_exe(directory, name="example"):
+    # Synthetic paths use the host's syntax; native harnesses supply real Windows paths.
+    return str(ROOT / directory / (name + ".exe"))
+
 class Node(baseObject.AutoPropertyObject):
     _get_name = lambda self: self.native
     native = ""
@@ -33,7 +37,7 @@ class Node(baseObject.AutoPropertyObject):
     UIAAutomationId = "refresh"
     processID = 12
     windowHandle = 33
-    appModule = NS(appName="example", appPath="C:\\Example\\example.exe", productName="Example Product")
+    appModule = NS(appName="example", appPath=fixture_exe("Example"), productName="Example Product")
     def __init__(self):
         self.parent = NS(backend="UIA", role="DIALOG", UIAAutomationId="settings", windowClassName="SettingsDialog", appModule=self.appModule)
         self.parent.firstChild = self
@@ -149,20 +153,20 @@ class LabelsTests(unittest.TestCase):
     def test_portable_identity_relocation_and_distinct_product(self):
         first = self.capture(self.obj)
         self.assertIsNotNone(first)
-        self.obj.appModule = NS(appName="example", appPath="D:\\Portable\\example.exe", productName="Example Product")
+        self.obj.appModule = NS(appName="example", appPath=fixture_exe("Portable"), productName="Example Product")
         self.obj.parent.appModule = self.obj.appModule
         self.assertEqual(first, self.capture(self.obj))
         self.lib.commit(first, "Portable", True)
         text = self.lib.path.read_text()
-        self.assertNotIn("Example\\\\", text)
+        self.assertNotIn("example.exe", text.lower())
         self.assertNotIn(":", first["app"])
-        self.obj.appModule = NS(appName="example", appPath="D:\\Portable\\example.exe", productName="Distinct Product")
+        self.obj.appModule = NS(appName="example", appPath=fixture_exe("Portable"), productName="Distinct Product")
         self.obj.parent.appModule = self.obj.appModule
         self.assertNotEqual(first, self.capture(self.obj))
-        self.obj.appModule = NS(appName="different", appPath="D:\\Portable\\different.exe", productName="Example Product")
+        self.obj.appModule = NS(appName="different", appPath=fixture_exe("Portable", "different"), productName="Example Product")
         self.obj.parent.appModule = self.obj.appModule
         self.assertNotEqual(first, self.capture(self.obj))
-        self.obj.appModule = NS(appName="example", appPath="D:\\Portable\\example.exe")
+        self.obj.appModule = NS(appName="example", appPath=fixture_exe("Portable"))
         self.obj.parent.appModule = self.obj.appModule
         self.assertIsNone(self.capture(self.obj))
 
@@ -275,7 +279,7 @@ class LabelsTests(unittest.TestCase):
             o = Node(); setattr(o, key, val)
             candidate = self.capture(o)
             self.assertFalse(candidate and self.lib.lookup(candidate))
-        o = Node(); o.appModule = NS(appName="other", appPath="C:\\other.exe")
+        o = Node(); o.appModule = NS(appName="other", appPath=fixture_exe("Example", "other"))
         self.assertIsNone(self.capture(o))  # parent app mismatch
         self.obj.parent.UIAAutomationId = "otherDialog"
         self.assertFalse(self.lib.lookup(self.capture(self.obj)))
@@ -631,10 +635,10 @@ class LabelsTests(unittest.TestCase):
         with self.assertRaisesRegex(editor.Ineligible, "unavailable"):
             editor.EditSession(runtime, self.obj)
         self.assertFalse(self.lib.path.exists())
-        self.obj.appModule = NS(appName="runtimebroker", appPath="C:\\runtimebroker.exe")
+        self.obj.appModule = NS(appName="runtimebroker", appPath=fixture_exe("Example", "runtimebroker"))
         self.assertIsNone(self.capture(self.obj))
         self.obj = Node(); s = self.capture(self.obj); self.lib.commit(s, "Refresh", True)
-        self.obj.appModule = NS(appName="different", appPath="C:\\different.exe")
+        self.obj.appModule = NS(appName="different", appPath=fixture_exe("Example", "different"))
         with patch.object(runtime, "capture", side_effect=AssertionError("no traversal")):
             classes=[]; runtime.choose(self.obj, classes)
         self.assertEqual(classes, [])
