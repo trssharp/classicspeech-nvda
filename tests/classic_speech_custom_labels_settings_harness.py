@@ -143,6 +143,40 @@ class CustomLabelsSettingsTests(unittest.TestCase):
         self.assertEqual(d.CATEGORY_NAMES.count('Custom Labels'), 1)
         return d
 
+    def test_automatic_dependencies_apply_cancel_ok_and_quick_edit(self):
+        d = self.open_settings()
+        p = d.customLabelsPanel
+        boxes = (p.focusBox, p.reviewBox, p.notifyBox)
+        self.assertFalse(any(box.GetValue() or box.IsEnabled() for box in boxes))
+        def check(box, value):
+            box.SetValue(value)
+            box.handler(None)
+        check(p.enabledBox, True)
+        self.assertTrue(p.focusBox.IsEnabled() and p.reviewBox.IsEnabled())
+        self.assertFalse(p.notifyBox.IsEnabled())
+        check(p.focusBox, True)
+        self.assertTrue(p.notifyBox.IsEnabled())
+        check(p.notifyBox, True)
+        self.assertTrue(d.onApply(None))
+        self.lib.commit(self.selector, "Saved", True)
+        check(p.focusBox, False)
+        self.assertFalse(p.notifyBox.IsEnabled())
+        check(p.reviewBox, True)
+        self.assertTrue(p.notifyBox.IsEnabled())
+        d.onCancel(None)
+        fresh = lambda: self.store.Library(self.lib.path.parent).automatic
+        self.assertEqual(vars(fresh()), dict(focus=True, review=False, notify=True))
+        d = self.open_settings()
+        p = d.customLabelsPanel
+        check(p.reviewBox, True)
+        check(p.notifyBox, False)
+        d.onOK(None)
+        self.assertEqual(vars(fresh()), dict(focus=True, review=True, notify=False))
+        d = self.open_settings()
+        check(d.customLabelsPanel.focusBox, False)
+        d.onClose(Mock())
+        self.assertTrue(fresh().focus)
+
     def test_apply_rebases_and_ok_persists_without_replacing_records(self):
         d = self.open_settings()
         box = d.customLabelsPanel.enabledBox
@@ -622,11 +656,16 @@ if NATIVE:
             self_result = self
             window = open_native()
             panel = window.customLabelsPanel
-            fields = [panel.enabledBox, panel.searchBox, panel.appList, panel.labelsList, panel.editBtn,
+            fields = [panel.enabledBox, panel.focusBox, panel.reviewBox, panel.notifyBox, panel.searchBox, panel.appList, panel.labelsList, panel.editBtn,
                       panel.removeBtn, panel.importBtn, panel.exportBtn]
             self.assertEqual([child for child in panel.GetChildren() if child in fields], fields)
-            self.assertEqual([child.GetName() for child in fields[1:4]], ["Search labels", "Applications", "Saved labels"])
+            self.assertEqual([child.GetName() for child in fields[4:7]], ["Search labels", "Applications", "Saved labels"])
             self.assertEqual(panel.appList.GetItems(), ["All applications", "Another Product", "Example Product"])
+            self.assertFalse(panel.notifyBox.IsEnabled())
+            for option in (panel.focusBox, panel.reviewBox, panel.notifyBox):
+                self.assertTrue(option.IsEnabled())
+                option.SetValue(True)
+                emit(option, wx.EVT_CHECKBOX)
             third = dict(case.selector, id='new')
             path = case.transfer_file([(third, 'Imported with wx')])
             export_path = path.with_name('export.json')
@@ -653,6 +692,7 @@ if NATIVE:
                 self.assertEqual(len(case.panel_module.transfer.read(export_path)), 2)
             emit(window.applyBtn, wx.EVT_BUTTON)
             self.assertEqual(case.store.Library(case.lib.path.parent).lookup(third), 'Imported with wx')
+            self.assertTrue(all(vars(case.store.Library(case.lib.path.parent).automatic).values()))
             case.lib.commit(third, None, True)
             emit(window.applyBtn, wx.EVT_BUTTON)
             panel.appList.SetSelection(2)

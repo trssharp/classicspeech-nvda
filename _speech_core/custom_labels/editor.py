@@ -23,11 +23,14 @@ def _read_target(runtime, target):
         raise Ineligible(_("There is no control to label."))
     if protected(target):
         raise Ineligible(_("This protected control cannot be labeled."))
+    selector = runtime.capture(target)
+    if not selector:
+        return "", None
     name = native_name(target)
     if name is not None and not isinstance(name, str):
         raise Ineligible(_("This control cannot be labeled safely."))
     # A native name is potential prefill, not a restriction or identity field.
-    return name or "", runtime.capture(target)
+    return name or "", selector
 
 
 def _check_writable(runtime):

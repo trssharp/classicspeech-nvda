@@ -86,7 +86,15 @@ is separate precedent for user-owned labels, not for applying web matching or
 inferring names in ClassicSpeech.
 
 The quick editor reads only on explicit activation and only for an unnamed,
-reliably identifiable button/check-box/radio-button target with no stored label.
+reliably identifiable desktop target with no stored label. The target roles are
+listed in `CUSTOM_LABELS.md`. Editable text additionally requires a native UIA
+Edit with an explicit false IsPassword, or an unprotected MSAA client with
+ROLE_SYSTEM_TEXT. An input is never a caption source. A WPF fixture exercises
+single-line and multiline fields with real LabeledBy, refuses a password box,
+and checks explicit saves in a separate library across two app launches. NVDA
+object wrappers and overlay attachment for this WPF replay are stand-ins.
+Other new target types have simulated UIA and MSAA role/state coverage, not
+application-by-application or audible verification.
 The same captured target, selector, library state, and active dialog are checked
 before and after lookup. The provider adapters use the raw UIA `LabeledBy`
 property or native MSAA `accNavigate(0x1003, CHILDID_SELF)` first. These are the

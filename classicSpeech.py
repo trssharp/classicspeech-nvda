@@ -637,6 +637,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
         try:
             from ._speech_core.custom_labels.runtime import create_runtime
             self._customLabelRuntime = create_runtime()
+            self._customLabelRuntime.arrivals.debug = self._debug_log
         except Exception:
             log.debug("ClassicSpeech: Custom Labels unavailable", exc_info=True)
         self._classicSpeechMenu = None
@@ -1860,6 +1861,15 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
         return self._get_web_page_lifecycle().report_page_orientation(
             document, on_summary, on_fallback
         )
+
+    def event_becomeNavigatorObject(self, obj, nextHandler, isFocus=False):
+        try:
+            runtime = getattr(self, "_customLabelRuntime", None)
+            if runtime is not None and runtime.alive and runtime.arrivals is not None:
+                runtime.arrivals.navigator(obj, isFocus)
+        except Exception:
+            pass
+        nextHandler()
 
     def event_gainFocus(self, obj, nextHandler):
         """Keep NVDA's native focus event first, exactly once."""

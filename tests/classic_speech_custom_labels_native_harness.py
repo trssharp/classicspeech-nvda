@@ -83,6 +83,15 @@ class NativeContracts(unittest.TestCase):
         return capture(self.obj, backend=lambda o: "IAccessible", safe=lambda: True, native_queries=self.q)
     def change(self, hwnd, index, value):
         row = list(self.q.rows[hwnd]); row[index] = value; self.q.rows[hwnd] = tuple(row)
+    def test_edit_identity_requires_unprotected_native_client(self):
+        from unittest.mock import patch
+        self.obj.role = "EDITABLETEXT"
+        ole = NS(ROLE_SYSTEM_TEXT=42, STATE_SYSTEM_PROTECTED=0x20000000)
+        with patch.dict(sys.modules, {"oleacc": ole}):
+            for role, state, allowed in ((42, 0, True), (42, 0x20000000, False), (43, 0, False), (42, None, False)):
+                self.obj.IAccessibleObject = NS(accRole=lambda _: role, accState=lambda _: state)
+                self.assertEqual(bool(self.capture()), allowed)
+
     def test_zero_root_group_path_and_no_normalized_relations(self):
         class NoRelations(ProviderNode):
             @property
@@ -182,22 +191,24 @@ class BridgeContracts(unittest.TestCase):
                     ("WindowsBase", "PresentationCore", "PresentationFramework", "UIAutomationTypes", "UIAutomationProvider")]
             subprocess.run([str(fixture.CSC), "/nologo", "/target:winexe", "/reference:System.Xaml.dll", *refs, f"/out:{exe}",
                             str(fixture.HERE / "UiaFixture.cs")], check=True, timeout=30)
-            proc = subprocess.Popen([str(exe), str(ready)], creationflags=subprocess.CREATE_NO_WINDOW)
-            try:
-                fixture.await_condition(lambda: ready.exists() and ready.stat().st_size > 0)
-                hwnd = int(ready.read_text())
-                rect = w.RECT()
-                self.assertTrue(user.GetWindowRect(hwnd, ctypes.byref(rect)))
-                self.assertLessEqual(rect.right, user.GetSystemMetrics(76))  # SM_XVIRTUALSCREEN
-                self.assertEqual(user.GetForegroundWindow(), foreground)
-                self._exercise_uia_relation(proc.pid, hwnd, work, exe)
-            finally:
-                if proc.poll() is None:
-                    proc.terminate()
-                proc.wait(timeout=5)
-                self.assertEqual(user.GetForegroundWindow(), foreground)
+            for reopen in (False, True):
+                ready.unlink(missing_ok=True)
+                proc = subprocess.Popen([str(exe), str(ready)], creationflags=subprocess.CREATE_NO_WINDOW)
+                try:
+                    fixture.await_condition(lambda: ready.exists() and ready.stat().st_size > 0)
+                    hwnd = int(ready.read_text())
+                    rect = w.RECT()
+                    self.assertTrue(user.GetWindowRect(hwnd, ctypes.byref(rect)))
+                    self.assertLessEqual(rect.right, user.GetSystemMetrics(76))  # SM_XVIRTUALSCREEN
+                    self.assertEqual(user.GetForegroundWindow(), foreground)
+                    self._exercise_uia_relation(proc.pid, hwnd, work, exe, reopen)
+                finally:
+                    if proc.poll() is None:
+                        proc.terminate()
+                    proc.wait(timeout=5)
+                    self.assertEqual(user.GetForegroundWindow(), foreground)
 
-    def _exercise_uia_relation(self, pid, hwnd, work, exe):
+    def _exercise_uia_relation(self, pid, hwnd, work, exe, reopen):
         from unittest.mock import patch
         import comtypes.client as com
         from _speech_core.custom_labels import editor, suggestions
@@ -249,7 +260,60 @@ class BridgeContracts(unittest.TestCase):
                 with patch.object(UIAReader, "first", side_effect=AssertionError("Do not scan geometric clues")) as first:
                     self.assertEqual(session.suggest(dialog), "Explicit task label")
                     first.assert_not_called()
+                saved = Library(work / "persisted-edits")
+                saved_runtime = Runtime(saved, capture=runtime.capture, safe=lambda: True)
+                for key in ("single", "multi", "protected"):
+                    field = find(key)
+                    self.assertEqual(field.CurrentControlType, u.UIA_EditControlTypeId)
+                    self.assertEqual(bool(field.CurrentIsPassword), key == "protected")
+                    self.assertEqual(field.CurrentName, "")
+                    control = NS(**dict(vars(obj), UIAElement=field, role="EDITABLETEXT",
+                                        _get_name=lambda: field.CurrentName))
+                    from _speech_core.custom_labels.arrivals import Arrivals
+                    from _speech_core.custom_labels.automatic import Options
+                    from _speech_core.custom_labels import arrival_provider
+                    from time import monotonic
+                    control.treeInterceptor = None
+                    control._speakObjectPropertiesCache = dict(name="", role="EDITABLETEXT", states=set())
+                    module = NS(getObjectSpeech=lambda *a: ["edit", "blank"])
+                    options = Options(focus=True, notify=True)
+                    transient = Library(work / "automatic")
+                    transient.commit_batch(True, {}, automatic=options)
+                    arrivals = Arrivals(Runtime(transient, safe=lambda: True))
+                    arrivals.install(module)
+                    api = NS(getFocusObject=lambda: control)
+                    try:
+                        cache.AddProperty(u.UIA_FrameworkIdPropertyId)
+                        cache.AddProperty(u.UIA_ControlTypePropertyId)
+                        control.UIAElement = field.BuildUpdatedCache(cache)
+                        with patch.dict(sys.modules, {"api": api, "speech": NS()}), patch.object(arrival_provider, "backend_name", return_value="UIA"):
+                            start = monotonic()
+                            output = module.getObjectSpeech(control, NS(name="FOCUS"))
+                            print("Automatic UIA", key, output, round((monotonic()-start)*1000, 1), "ms", flush=True)
+                            expected = ["edit", "blank"]
+                            if key != "protected":
+                                expected.append(key + " caption detected")
+                            self.assertEqual(output, expected)
+                    finally:
+                        arrivals.close()
+                    if key == "protected":
+                        with self.assertRaises(editor.Ineligible):
+                            editor.EditSession(runtime, control)
+                    else:
+                        request = editor.EditSession(runtime, control)
+                        self.assertEqual(request.suggest(dialog), key + " caption")
+                        # Real provider and disk; only the stand-in object's overlay attachment is replaced.
+                        persistent = editor.EditSession(saved_runtime, control)
+                        if reopen:
+                            self.assertEqual(persistent.prefill, key + " saved")
+                            self.assertFalse(persistent.can_suggest)
+                        else:
+                            with patch.object(saved_runtime, "attach_existing"), patch.object(editor, "speak_message") as say:
+                                self.assertTrue(persistent.commit(key + " saved"))
+                                say.assert_called_once_with("Custom Labels saved.")
+                        self.assertNotIn("not a caption", saved.path.read_text(encoding="utf-8"))
                 self.assertFalse(lib.path.exists())
+            print("UIA WPF: single and multiline captions, password refused", flush=True)
             print("UIA WPF: Name empty, real same-parent LabeledBy -> 'Explicit task label'; no geometry bypass, sibling scan or save", flush=True)
 
     def test_grouped_native_provider_capture(self):
@@ -274,6 +338,19 @@ class BridgeContracts(unittest.TestCase):
                 import oleacc
                 lib = Library(work / "suggestion-labels")
                 runtime = Runtime(lib, capture=capture_actual, safe=lambda: True)
+                # Exercise native role/state filters using real oleacc constants and
+                # a synthetic client. Never substitute a value for a caption.
+                target = find(100, 101)
+                target.IAccessibleObject = oleacc.AccessibleObjectFromWindow(target.windowHandle, -4)
+                probe = MSAAReader(target)
+                probe.visible = lambda hwnd: True
+                for role in (oleacc.ROLE_SYSTEM_TEXT, oleacc.ROLE_SYSTEM_COMBOBOX, oleacc.ROLE_SYSTEM_LIST,
+                             oleacc.ROLE_SYSTEM_OUTLINE, oleacc.ROLE_SYSTEM_SLIDER, oleacc.ROLE_SYSTEM_SPINBUTTON,
+                             oleacc.ROLE_SYSTEM_PROGRESSBAR, oleacc.ROLE_SYSTEM_PAGETABLIST):
+                    for state in (0, oleacc.STATE_SYSTEM_PROTECTED):
+                        client = NS(accRole=lambda _: role, accState=lambda _: state, accName=lambda _: "")
+                        probe.client = lambda hwnd: client
+                        self.assertEqual(probe.target_ok(probe.target), state == 0)
                 actual = []
                 for parent, identifier, expected in ((100, 101, "Start task"), (100, 102, "Enable alerts"),
                                                      (100, 106, "More tasks"),
@@ -302,6 +379,34 @@ class BridgeContracts(unittest.TestCase):
                         with patch.object(suggestions, "_reader", side_effect=hidden_geometry_replay):
                             result = session.suggest(dialog)
                         self.assertEqual(result, expected)
+                        if identifier in (101, 102):
+                            # Model NVDA's accNavigate construction without focus-event
+                            # metadata. The worker still reads the external HWND and COM.
+                            from _speech_core.custom_labels import arrival_provider as provider
+                            from _speech_core.custom_labels.arrivals import SingleFlight
+                            obj._speakObjectPropertiesCache = {"role": obj.role}
+                            with patch.object(obj, "event_objectID", None), patch.object(
+                                provider, "backend_name", return_value="IAccessible"
+                            ):
+                                description = provider.describe(obj, review=True)
+                                with self.assertRaisesRegex(provider.Rejected, "missing-client-id"):
+                                    provider.describe(obj)
+                                self.assertIsNone(capture_actual(obj))
+                            class HiddenReader(MSAAReader):
+                                def __init__(self, target):
+                                    super().__init__(target)
+                                    self.visible = lambda hwnd: True
+                            worker = SingleFlight()
+                            with patch.object(provider, "MSAAReader", HiddenReader):
+                                # Generous test deadline for slow CI; timing measured separately.
+                                pair = worker.run(lambda: provider.collect(description), 1)
+                                self.assertIsInstance(pair, tuple)
+                                self.assertEqual(pair[0], pair[1])
+                                self.assertEqual(suggestions.candidate(pair[0]), expected)
+                                wrong = (*description[:-1], "BUTTON" if identifier == 102 else "CHECKBOX")
+                                rejection = worker.run(lambda: provider.collect(wrong), 1)
+                                self.assertIsInstance(rejection, provider.Rejected)
+                                self.assertEqual(str(rejection), "msaa-client-role")
                         actual.append((parent, identifier, result))
                         self.assertFalse(lib.path.exists())
                         runtime.dialog = None

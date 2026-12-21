@@ -20,6 +20,73 @@ def item(key, rect, *, kind="control", text=None):
     return suggestions.Item(key, kind, rect, text)
 
 
+class AutomaticSpeech(unittest.TestCase):
+    def setUp(self):
+        from _speech_core.custom_labels.automatic import Options, Visit
+        self.options = Options
+        self.visit = Visit()
+        self.obj = object()
+        self.state = dict(enabled=True, safe=True, protected=False, role="BUTTON",
+                          native="", saved=None, options=Options(focus=True, review=True))
+        self.snapshot = suggestions.Snapshot(12, 4, "Submit", (), 27)
+
+    def start(self, source="focus", **changes):
+        return self.visit.begin(self.obj, source, **(self.state | changes))
+
+    def finish(self, ticket, **changes):
+        return self.visit.consume(ticket, self.obj, self.snapshot, self.snapshot, **(self.state | changes))
+
+    def test_independent_opt_in_and_exclusions(self):
+        for source in ("focus", "review"):
+            self.assertIsNone(self.start(source, options=self.options()))
+            other = "focus" if source == "review" else "review"
+            self.assertIsNone(self.start(source, options=self.options(**{other: True})))
+            self.assertIsNotNone(self.start(source, options=self.options(**{source: True})))
+        for source in ("caret", "sayAll", "browse", "reviewFollowFocus", "reviewLine"):
+            self.assertIsNone(self.start(source))
+        for key, value in dict(enabled=False, safe=False, protected=True, role="DOCUMENT",
+                               native="Native", saved="Saved").items():
+            self.assertIsNone(self.start(**{key: value}))
+            self.assertIsNone(self.finish(self.start(), **{key: value}))
+
+    def test_normal_name_or_single_trailing_notification(self):
+        marker = object()
+        for detected in (False, True):
+            self.state["options"] = self.options(review=True, notify=detected)
+            ticket = self.start("review")
+            result = self.finish(ticket)
+            props = {"name": None, "role": "button"}
+            native = [marker, "button"]
+            rendered = result.properties(props)
+            self.assertEqual(rendered["name"], None if detected else "Submit")
+            self.assertIsNone(props["name"])
+            self.assertEqual(result.complete(native), native + (["Submit detected"] if detected else []))
+            self.assertEqual(native, [marker, "button"])
+            self.assertIsNone(self.finish(ticket))
+
+    def test_stale_changed_or_duplicate_results_are_discarded(self):
+        first = self.start()
+        second = self.start("review")
+        self.assertIsNone(self.finish(first))
+        self.assertIsNotNone(self.finish(second))
+        self.assertIsNone(self.finish(self.start(), options=self.options()))
+        self.assertIsNone(self.visit.consume(self.start(), object(), self.snapshot, self.snapshot, **self.state))
+        changed = suggestions.Snapshot(12, 4, "Submit", (), 28)
+        self.assertIsNone(self.visit.consume(self.start(), self.obj, self.snapshot, changed, **self.state))
+        pending = self.start()
+        self.visit.cancel()
+        self.assertIsNone(self.finish(pending))
+
+    def test_layout_uses_existing_ranking_without_provider_access(self):
+        rows = (item(12, box(100, 100)), item(17, box(30, 100), kind="text", text="Go"))
+        with patch.object(suggestions, "_reader") as reader:
+            self.snapshot = suggestions.Snapshot(12, 4, None, rows)
+            self.assertEqual(self.finish(self.start()).label, "Go")
+            self.snapshot = suggestions.Snapshot(12, 4, None, rows + (item(18, box(170, 100), kind="text", text="No"),))
+            self.assertIsNone(self.finish(self.start()))
+            reader.assert_not_called()
+
+
 class Ranking(unittest.TestCase):
     def choose(self, target, *neighbors):
         return suggestions.choose("target", (item("target", target), *neighbors))
@@ -90,7 +157,8 @@ class UiaProvider(unittest.TestCase):
         props = ("ProcessId", "IsOffscreen", "IsPassword", "ControlType", "IsKeyboardFocusable",
                  "IsEnabled", "LabeledBy", "Name", "BoundingRectangle")
         self.uia = NS(**{f"UIA_{p}PropertyId": p for p in props}, IUIAutomationElement=object)
-        for t in ("Text", "Button", "CheckBox", "RadioButton", "SplitButton", "Edit", "Window"):
+        for t in ("Text", "Button", "CheckBox", "RadioButton", "SplitButton", "Edit", "Window",
+                  "ComboBox", "List", "Tree", "Slider", "Spinner", "ProgressBar", "Tab"):
             setattr(self.uia, f"UIA_{t}ControlTypeId", t)
         self.parent = self.node(1, "Window", box(0, 0, 350, 300), focusable=False)
         self.target = self.node(2, "Button", box(100, 100), parent=self.parent)
@@ -115,6 +183,20 @@ class UiaProvider(unittest.TestCase):
     def lookup(self):
         with patch.object(suggestions, "_reader", return_value=self.reader.snapshot):
             return suggestions.suggest(self.target, {"backend": "UIA"})
+
+    def test_more_desktop_targets_and_never_values(self):
+        for native, role in (("Edit", "EDITABLETEXT"), ("ComboBox", "COMBOBOX"), ("List", "LIST"),
+                             ("Tree", "TREEVIEW"), ("Slider", "SLIDER"), ("Spinner", "SPINBUTTON"),
+                             ("ProgressBar", "PROGRESSBAR"), ("Tab", "TABCONTROL")):
+            with self.subTest(native=native):
+                self.assertIn(role, suggestions.TARGET_ROLES)
+                self.target.props.update(ControlType=native, IsKeyboardFocusable=native != "ProgressBar")
+                self.assertEqual(self.lookup(), "Proceed")
+                with patch.dict(self.target.props, IsPassword=True):
+                    self.assertIsNone(self.lookup())
+                with patch.dict(self.target.props, Name="Native"):
+                    self.assertIsNone(self.lookup())
+        self.assertNotIn(unittest.mock.call("Value", False), self.target.UIAElement.getCurrentPropertyValueEx.call_args_list)
 
     def test_raw_labeled_by_takes_priority_without_sibling_walk_or_bounds(self):
         self.target.props["LabeledBy"] = self.clue.UIAElement
@@ -167,6 +249,155 @@ class EditorFixture(unittest.TestCase):
                                safe=lambda: True)
         self.session = editor.EditSession(self.runtime, self.target)
         self.runtime.dialog = self.dialog = object()
+
+
+class ConnectedSpeech(EditorFixture):
+    def setUp(self):
+        super().setUp()
+        from _speech_core.custom_labels.arrivals import Arrivals
+        from _speech_core.custom_labels.automatic import Options
+        self.options = Options
+        self.runtime.dialog = None
+        self.reason = NS(name="FOCUS")
+        self.api = NS(getFocusObject=lambda: self.target, getNavigatorObject=lambda: self.target)
+        self.enterContext(patch.dict(sys.modules, {"api": self.api, "speech": NS()}))
+        self.marker = object()
+        self.target.treeInterceptor = None
+        self.native = [self.marker, "button", "not checked"]
+        self.speech = NS(getObjectSpeech=self.original)
+        self.arrivals = Arrivals(self.runtime)
+        self.snap = suggestions.Snapshot(12, 4, "Proceed", (), 27)
+        self.arrivals.read = Mock(return_value=(self.snap, self.snap))
+        self.arrivals.install(self.speech)
+        self.addCleanup(self.arrivals.close)
+
+    def original(self, obj, reason):
+        obj._speakObjectPropertiesCache = dict(name=obj.native, role=obj.role, states=obj.states)
+        return self.native
+
+    def speak(self):
+        return self.speech.getObjectSpeech(self.target, self.reason)
+
+    def test_public_current_object_query_only_and_restore(self):
+        from _speech_core.custom_labels.arrivals import Arrivals
+        self.arrivals.close()
+        self.arrivals = Arrivals(self.runtime)
+        self.addCleanup(self.arrivals.close)
+        public = NS(getObjectSpeech=self.speech.getObjectSpeech)
+        self.arrivals.install(self.speech, public)
+        self.arrivals.read = Mock(return_value=(self.snap, self.snap))
+        self.lib.commit_batch(True, {}, automatic=self.options(review=True, notify=True))
+        script = NS(__name__="script_reportCurrentFocus")
+        with patch.dict(sys.modules, {"scriptHandler": NS(getCurrentScript=lambda: script)}):
+            query = NS(name="QUERY")
+            self.assertIs(public.getObjectSpeech(self.target, reason=query), self.native)
+            script.__name__ = "script_navigatorObject_current"
+            for _ in range(2):
+                self.assertEqual(public.getObjectSpeech(self.target, reason=query), self.native + ["Proceed detected"])
+            self.lib.commit_batch(True, {}, automatic=self.options(focus=True))
+            self.assertIs(public.getObjectSpeech(self.target, reason=query), self.native)
+        self.arrivals.close()
+        self.assertEqual(public.getObjectSpeech, self.original)
+        self.assertEqual(self.speech.getObjectSpeech, self.original)
+
+    def test_review_missing_event_id_only_for_verified_native_controls(self):
+        from _speech_core.custom_labels import arrival_provider as provider
+        target = NS(IAccessibleChildID=0, event_childID=0, event_windowHandle=42, windowHandle=42,
+                    processID=7, event_objectID=None, windowClassName="WindowsForms10.BUTTON.app.0.test",
+                    windowControlID=101, IAccessibleObject=object(), _speakObjectPropertiesCache={"role": "BUTTON"})
+        interfaces = NS(IAccessible2Lib=NS(IAccessible2=type("IA2", (), {})))
+        with patch.dict(sys.modules, {"comInterfaces": interfaces}), patch.object(provider, "_is_hung", return_value=False), \
+                patch.object(provider, "backend_name", return_value="IAccessible"):
+            description = provider.describe(target, review=True)
+            self.assertEqual(description[-1], "BUTTON")
+            self.assertIsNone(target.event_objectID)
+            with self.assertRaisesRegex(provider.Rejected, "missing-client-id"):
+                provider.describe(target)
+            for field, value, why in (("event_objectID", 0, "non-client"), ("event_childID", 1, "child"),
+                                      ("IAccessibleChildID", 3, "child"), ("event_windowHandle", 1, "window"),
+                                      ("windowClassName", "CustomCanvas", "class"),
+                                      ("IAccessibleObject", interfaces.IAccessible2Lib.IAccessible2(), "ia2")):
+                with patch.object(target, field, value), self.assertRaisesRegex(provider.Rejected, why):
+                    provider.describe(target, review=True)
+
+    def test_focus_review_following_and_unload(self):
+        self.assertIs(self.speak(), self.native)
+        self.arrivals.read.assert_not_called()
+        self.lib.commit_batch(True, {}, automatic=self.options(review=True, notify=True))
+        self.arrivals.navigator(self.target, True)
+        self.assertIs(self.speak(), self.native)
+        self.arrivals.navigator(self.target, False)
+        self.assertEqual(self.speak(), self.native + ["Proceed detected"])
+        self.assertIs(self.speak(), self.native)
+        self.lib.commit_batch(True, {}, automatic=self.options(focus=True))
+        self.assertEqual(self.speak(), [self.marker, "Proceed", "button", "not checked"])
+        self.assertEqual(self.target._speakObjectPropertiesCache["name"], "")
+        self.assertEqual(self.native, [self.marker, "button", "not checked"])
+        self.arrivals.close()
+        self.assertEqual(self.speech.getObjectSpeech, self.original)
+
+    def test_never_touch_native_protected_document_or_stale(self):
+        self.lib.commit_batch(True, {}, automatic=self.options(focus=True))
+        for key, value in (("native", "Native"), ("states", {"PROTECTED"}), ("treeInterceptor", object())):
+            with patch.object(self.target, key, value):
+                self.assertIs(self.speak(), self.native)
+        self.arrivals.read.assert_not_called()
+        def move(obj):
+            self.api.getFocusObject = object
+            return self.snap, self.snap
+        self.arrivals.read.side_effect = move
+        self.assertIs(self.speak(), self.native)
+        self.arrivals.read.assert_called_once()
+
+    def test_msaa_client_reuse_is_scoped_to_one_snapshot_even_on_failure(self):
+        from _speech_core.custom_labels import suggestion_providers as providers
+        reader = object.__new__(providers.MSAAReader)
+        factory = reader.client = Mock(side_effect=lambda hwnd: object())
+        def scan(provider):
+            client = provider.client(12)
+            self.assertIs(client, provider.client(12))
+            self.assertIsNot(client, provider.client(13))
+            return client
+        with patch.object(providers, "_snapshot", side_effect=scan):
+            self.assertIsNot(reader.snapshot(), reader.snapshot())
+        self.assertEqual(factory.call_count, 4)
+        with patch.object(providers, "_snapshot", side_effect=OSError):
+            with self.assertRaises(OSError):
+                reader.snapshot()
+        self.assertIs(reader.client, factory)
+
+    def test_diagnostics_never_include_captions_or_exceptions(self):
+        self.lib.commit_batch(True, {}, automatic=self.options(focus=True, notify=True))
+        self.arrivals.debug = trace = Mock()
+        self.assertEqual(self.speak(), self.native + ["Proceed detected"])
+        self.arrivals.read.side_effect = OSError("Private information")
+        self.assertIs(self.speak(), self.native)
+        events = str(trace.call_args_list)
+        for field in ("source=focus", "result=match", "result=provider-error", "elapsed_ms="):
+            self.assertIn(field, events)
+        self.assertNotIn("Proceed", events)
+        self.assertNotIn("Private", events)
+        trace.side_effect = RuntimeError()
+        self.arrivals.read.side_effect = None
+        self.assertEqual(self.speak(), self.native + ["Proceed detected"])
+
+    def test_slow_provider_never_accumulates_jobs(self):
+        from threading import Event
+        from _speech_core.custom_labels.arrivals import SingleFlight
+        release = Event()
+        worker = SingleFlight()
+        try:
+            self.assertIsNone(worker.run(release.wait, 0.005))
+            self.assertEqual(worker.status, "timeout")
+            never = Mock()
+            self.assertIsNone(worker.run(never, 0.005))
+            never.assert_not_called()
+            self.assertEqual(worker.status, "busy")
+        finally:
+            release.set()
+            worker.thread.join(1)
+        self.assertEqual(worker.run(lambda: "ok", 1), "ok")
+        self.assertEqual(worker.status, "complete")
 
 
 class EditorTransaction(EditorFixture):

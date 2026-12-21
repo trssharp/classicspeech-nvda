@@ -40,6 +40,7 @@ class Runtime:
         self.alive = True
         self.generation = 0
         self.dialog = None
+        self.arrivals = None
 
     def capture(self, obj):
         if self._capturing:
@@ -76,6 +77,8 @@ class Runtime:
 
     def close(self):
         self.alive = False
+        if self.arrivals is not None:
+            self.arrivals.close()
         self.generation += 1
         dialog, self.dialog = self.dialog, None
         if dialog is not None:
@@ -90,4 +93,11 @@ def create_runtime():
     # Resolve config path only; Library never creates it during load.
     if not root:
         raise ValueError("NVDA configuration folder unavailable")
-    return Runtime(Library(os.path.join(root, "Labels")), can_write=_may_write_files)
+    runtime = Runtime(Library(os.path.join(root, "Labels")), can_write=_may_write_files)
+    from .arrivals import Arrivals
+    runtime.arrivals = Arrivals(runtime)
+    import speech
+    speech_module = getattr(speech, "speech", speech)
+    if callable(getattr(speech_module, "getObjectSpeech", None)):
+        runtime.arrivals.install(speech_module, speech)
+    return runtime

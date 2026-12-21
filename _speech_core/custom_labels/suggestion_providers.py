@@ -99,19 +99,22 @@ def _snapshot(provider):
 
 
 class UIAReader(Reader):
-    def __init__(self, obj):
+    def __init__(self, obj, handler=None):
         super().__init__()
         import UIAHandler as u
         if _is_hung(obj.windowHandle):
             raise ValueError("Target window not responding")
         self.u = u
-        self.handler, _ = _uia_adapter()
+        self.handler = handler if handler is not None else _uia_adapter()[0]
         self.walker = self.handler.baseTreeWalker
         self.cache = self.handler.baseCacheRequest
         self.target = obj.UIAElement
         self.pid = obj.processID
         self.types = (u.UIA_ButtonControlTypeId, u.UIA_CheckBoxControlTypeId,
-                      u.UIA_RadioButtonControlTypeId, u.UIA_SplitButtonControlTypeId)
+                      u.UIA_RadioButtonControlTypeId, u.UIA_SplitButtonControlTypeId,
+                      u.UIA_EditControlTypeId, u.UIA_ComboBoxControlTypeId, u.UIA_ListControlTypeId,
+                      u.UIA_TreeControlTypeId, u.UIA_SliderControlTypeId, u.UIA_SpinnerControlTypeId,
+                      u.UIA_ProgressBarControlTypeId, u.UIA_TabControlTypeId)
 
     @staticmethod
     def raw(element, prop):
@@ -202,7 +205,28 @@ class MSAAReader(Reader):
             raise ValueError("Target window not responding")
         self.pid = obj.processID
         self.types = (oleacc.ROLE_SYSTEM_PUSHBUTTON, oleacc.ROLE_SYSTEM_CHECKBUTTON,
-                      oleacc.ROLE_SYSTEM_RADIOBUTTON, oleacc.ROLE_SYSTEM_SPLITBUTTON)
+                      oleacc.ROLE_SYSTEM_RADIOBUTTON, oleacc.ROLE_SYSTEM_SPLITBUTTON,
+                      oleacc.ROLE_SYSTEM_TEXT, oleacc.ROLE_SYSTEM_COMBOBOX, oleacc.ROLE_SYSTEM_LIST,
+                      oleacc.ROLE_SYSTEM_OUTLINE, oleacc.ROLE_SYSTEM_SLIDER, oleacc.ROLE_SYSTEM_SPINBUTTON,
+                      oleacc.ROLE_SYSTEM_PROGRESSBAR, oleacc.ROLE_SYSTEM_PAGETABLIST)
+
+    def snapshot(self):
+        # Reuse only the COM interface, not its properties. Each verification
+        # pass must reacquire clients, even if the previous pass raised.
+        acquire = self.client
+        clients = {}
+
+        def client(hwnd):
+            if hwnd not in clients:
+                clients[hwnd] = acquire(hwnd)
+            return clients[hwnd]
+
+        self.client = client
+        try:
+            return super().snapshot()
+        finally:
+            self.client = acquire
+            clients.clear()
 
     def key(self, hwnd):
         cls, identifier, parent, pid, child = self.q.read(hwnd)
@@ -252,7 +276,8 @@ class MSAAReader(Reader):
 
     def target_ok(self, target):
         role, state = self._properties(target)
-        return (role in self.types and not state & self.ole.STATE_SYSTEM_UNAVAILABLE
+        return (role == getattr(self, "expected_role", role) and role in self.types
+                and not state & (self.ole.STATE_SYSTEM_UNAVAILABLE | self.ole.STATE_SYSTEM_PROTECTED)
                 and self.kind(target) == "control" and _unnamed(self.name(target)))
 
     def container_ok(self, container):

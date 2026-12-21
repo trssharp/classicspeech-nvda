@@ -4,6 +4,7 @@ from collections import Counter
 import wx
 
 from ..custom_labels import transfer
+from ..custom_labels.automatic import Options
 from ..custom_labels.store import MAX_RECORDS, LabelConflict, canonical, validate_label
 from ..localization import _
 from ..message_priority import speak_message
@@ -59,6 +60,11 @@ class CustomLabelsPanel(wx.Panel):
         layout = wx.BoxSizer(wx.VERTICAL)
         self.enabledBox = wx.CheckBox(self, label=_("&Enable custom labels"))
         layout.Add(self.enabledBox, 0, wx.ALL | wx.EXPAND, 8)
+        self.focusBox = wx.CheckBox(self, label=_("Automatically label unnamed controls on &focus"))
+        self.reviewBox = wx.CheckBox(self, label=_("Automatically label unnamed controls during &review"))
+        self.notifyBox = wx.CheckBox(self, label=_("Announce when a label is &inferred"))
+        for box in (self.focusBox, self.reviewBox, self.notifyBox):
+            layout.Add(box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM | wx.EXPAND, 8)
         self.searchBox, _search_caption = self._labeled(layout, _("Search labels"), wx.TextCtrl)
         self.appList, _app_caption = self._labeled(
             layout, _("Applications"), wx.ListBox, style=wx.LB_SINGLE, size=(-1, 82),
@@ -86,7 +92,8 @@ class CustomLabelsPanel(wx.Panel):
         self.SetSizer(layout)
         self._rebase()
 
-        self.enabledBox.Bind(wx.EVT_CHECKBOX, lambda event: self._mark_dirty())
+        for box in (self.enabledBox, self.focusBox, self.reviewBox, self.notifyBox):
+            box.Bind(wx.EVT_CHECKBOX, self._on_option)
         self.searchBox.Bind(wx.EVT_TEXT, self._on_search)
         self.appList.Bind(wx.EVT_LISTBOX, lambda event: self._rebuild_labels())
         self.labelsList.Bind(wx.EVT_LISTBOX, lambda event: self._update_actions())
@@ -135,6 +142,10 @@ class CustomLabelsPanel(wx.Panel):
         library = self._runtime.library if self._context_available() else None
         self._original = bool(library and library.enabled)
         self.enabledBox.SetValue(self._original)
+        self._automatic = library.automatic if library else Options()
+        self.focusBox.SetValue(self._automatic.focus)
+        self.reviewBox.SetValue(self._automatic.review)
+        self.notifyBox.SetValue(self._automatic.notify)
         self._records = {canonical(r["selector"]): r for r in library.data["records"]} if library else {}
         self._edits = {}
         self._imports = {}
@@ -206,6 +217,10 @@ class CustomLabelsPanel(wx.Panel):
         self.labelsList.SetName(caption)
         self._update_actions()
 
+    def _on_option(self, event):
+        self._update_actions()
+        self._mark_dirty()
+
     def _update_actions(self):
         reason = self._write_block_reason()
         can_edit = not reason and self._selected(self.labelsList, self._row_keys) is not None
@@ -213,6 +228,10 @@ class CustomLabelsPanel(wx.Panel):
             self.labelsList.SetFocus()
         self._writeStatus.SetLabel(reason or "")
         self.enabledBox.Enable(not reason)
+        active = not reason and self.enabledBox.GetValue()
+        self.focusBox.Enable(active)
+        self.reviewBox.Enable(active)
+        self.notifyBox.Enable(active and (self.focusBox.GetValue() or self.reviewBox.GetValue()))
         self.editBtn.Enable(can_edit)
         self.removeBtn.Enable(can_edit)
         self.importBtn.Enable(not reason)
@@ -380,10 +399,13 @@ class CustomLabelsPanel(wx.Panel):
                  if key not in self._imports}
         additions = [dict(record, label=self._edits.get(key, record["label"]))
                      for key, record in self._imports.items() if self._edits.get(key, record["label"]) is not None]
-        if enabled is None and not edits and not additions:
+        automatic = Options(self.focusBox.GetValue(), self.reviewBox.GetValue(), self.notifyBox.GetValue())
+        if automatic == self._automatic:
+            automatic = None
+        if enabled is None and not edits and not additions and automatic is None:
             return None
         self._require_writable()
-        return enabled, edits, additions
+        return enabled, edits, additions, automatic
 
     def save(self, requested):
         if requested is not None:

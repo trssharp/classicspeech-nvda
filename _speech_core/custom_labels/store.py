@@ -10,6 +10,7 @@ import os
 from pathlib import Path
 import tempfile
 from .model import validate_selector
+from .automatic import Options
 
 MAX_BYTES = 1024 * 1024
 MAX_RECORDS = 1000
@@ -39,10 +40,15 @@ class LabelConflict(ValueError):
 
 
 def validate(data):
-    if not isinstance(data, dict) or set(data) != {"schema", "enabled", "records"}:
+    if not isinstance(data, dict) or set(data) - {"automatic"} != {"schema", "enabled", "records"}:
         raise ValueError("Invalid library")
     if type(data["schema"]) is not int or data["schema"] != 1 or type(data["enabled"]) is not bool:
         raise ValueError("Unsupported library schema")
+    if "automatic" in data:
+        flags = data["automatic"]
+        if (not isinstance(flags, dict) or set(flags) != {"focus", "review", "notify"}
+                or any(type(v) is not bool for v in flags.values())):
+            raise ValueError("Invalid automatic label settings")
     records = data["records"]
     if not isinstance(records, list) or len(records) > MAX_RECORDS:
         raise ValueError("Invalid record count")
@@ -104,6 +110,10 @@ class Library:
     def enabled(self):
         return self.data["enabled"] and not self.readonly
 
+    @property
+    def automatic(self):
+        return Options(**self.data.get("automatic", {}))
+
     def lookup(self, selector):
         return self.index.get(canonical(selector), "") if selector else ""
 
@@ -119,7 +129,7 @@ class Library:
                 candidate["records"].append({"selector": copy.deepcopy(selector), "label": label})
         self._write(candidate)
 
-    def commit_batch(self, enabled, edits, additions=()):
+    def commit_batch(self, enabled, edits, additions=(), automatic=None):
         """Apply Settings' changes to the latest in-process library in one write.
 
         ``enabled`` is None when untouched. Edits map canonical selector keys
@@ -142,7 +152,9 @@ class Library:
             if label is not None:
                 records.append({"selector": record["selector"], "label": label})
         records.extend(copy.deepcopy(additions))
-        candidate = {"schema": 1, "enabled": self.enabled if enabled is None else enabled, "records": records}
+        candidate = dict(self.data, enabled=self.enabled if enabled is None else enabled, records=records)
+        if automatic is not None:
+            candidate["automatic"] = vars(automatic).copy()
         self._write(candidate, self._publish_import if additions else None)
 
     def _publish_import(self, temporary, path):

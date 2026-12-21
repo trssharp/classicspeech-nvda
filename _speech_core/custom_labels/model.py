@@ -145,6 +145,23 @@ def _id(obj, backend, *, allow_absent=False):
     return str(value)
 
 
+def _plain_edit(obj, kind):
+    # Require affirmative native evidence even if NVDA normalized a state error.
+    # Never query a text/value pattern, field contents or selection.
+    if kind == "UIA":
+        import UIAHandler as u
+        read = obj.UIAElement.getCurrentPropertyValueEx
+        return (read(u.UIA_ControlTypePropertyId, True) == u.UIA_EditControlTypeId
+                and read(u.UIA_IsPasswordPropertyId, True) is False)
+    import oleacc
+    if obj.IAccessibleChildID != 0:
+        return False
+    client = obj.IAccessibleObject
+    state = client.accState(0)
+    return (type(state) is int and not state & oleacc.STATE_SYSTEM_PROTECTED
+            and client.accRole(0) == oleacc.ROLE_SYSTEM_TEXT)
+
+
 def capture(obj, *, backend=backend_name, safe=safe_context, native_queries=None):
     """Read selected underlying properties once; fail closed on any provider error."""
     try:
@@ -161,7 +178,9 @@ def capture(obj, *, backend=backend_name, safe=safe_context, native_queries=None
         if kind == "UIA" and obj.UIAFrameworkId not in ("WPF", "WinForm", "Win32", "XAML"):
             return None
         role = role_name(obj)
-        if role in ("DOCUMENT", "EDITABLETEXT", "PASSWORDTEXT", "UNKNOWN"):
+        if role in ("DOCUMENT", "PASSWORDTEXT", "UNKNOWN"):
+            return None
+        if role == "EDITABLETEXT" and not _plain_edit(obj, kind):
             return None
         if kind == "IAccessible":
             from .win32_identity import capture_path

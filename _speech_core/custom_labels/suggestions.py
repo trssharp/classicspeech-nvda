@@ -6,7 +6,10 @@ import unicodedata
 MAX_ITEMS = 24
 MAX_GAP = 36  # screen pixels; intentionally abstain on some scaled layouts
 MIN_LEAD = 6
-TARGET_ROLES = frozenset(("BUTTON", "CHECKBOX", "RADIOBUTTON", "TOGGLEBUTTON", "SPLITBUTTON"))
+TARGET_ROLES = frozenset({
+    "BUTTON", "CHECKBOX", "RADIOBUTTON", "TOGGLEBUTTON", "SPLITBUTTON",
+    "EDITABLETEXT", "COMBOBOX", "LIST", "TREEVIEW", "SLIDER", "SPINBUTTON", "PROGRESSBAR", "TABCONTROL",
+})
 
 
 @dataclass(frozen=True)
@@ -114,12 +117,17 @@ def _reader(target, backend):
     raise ValueError("Unqualified suggestion backend")
 
 
+def candidate(before):
+    """Rank already captured data only; the caller verifies snapshot stability."""
+    return caption(before.explicit) if before.explicit is not None else choose(before.target, before.rows)
+
+
 def suggest(target, selector):
     """Called synchronously from the quick editor's native button handler only."""
     try:
         read = _reader(target, selector["backend"])
         before = read()
-        result = caption(before.explicit) if before.explicit is not None else choose(before.target, before.rows)
+        result = candidate(before)
         if result is not None and read() == before:
             return result
     except Exception:

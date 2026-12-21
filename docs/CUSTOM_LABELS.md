@@ -8,8 +8,13 @@ core changes, global monkeypatches or default gestures are introduced.
 ## Using it
 
 NVDA menu → Preferences → ClassicSpeech → **General Settings...** →
-**Custom Labels** starts with **Enable custom labels**, initially off. The next
-Tab stop is **Search labels**, then **Applications** (All applications first, then
+**Custom Labels** starts with **Enable custom labels**, initially off. This enables
+**Automatically label unnamed controls on focus** and **Automatically label unnamed
+controls during review**. Either makes **Announce when a label is inferred** available.
+All three default off. Apply or OK commits these preferences with the library; export
+excludes them. Object navigation, not line/character review, triggers review inference.
+Names are transient: “Submit, button” or, with notifications, “button, Submit detected”.
+The next Tab stop is **Search labels**, then **Applications** (All applications first, then
 by product name), **Saved labels**, **Edit**, and **Remove**. Search matches saved
 names case-insensitively within the selected application scope. The list names
 the application and role, with container/control details for otherwise identical
@@ -36,7 +41,9 @@ Deferred callbacks become inert after plugin unload.
 
 ### Suggest a name in the quick editor
 
-For some unnamed desktop buttons, check boxes, and radio buttons,
+For reliably identified unnamed desktop buttons, check boxes, radio buttons,
+plain single-line or multiline edit fields, combo boxes, lists, trees, sliders,
+spin buttons, progress bars and tab controls,
 **Suggest name** can help. Open the usual **Label focused control** or **Label
 navigator object** editor and activate **Suggest name** while **Custom name** is
 empty. The button is unavailable when the control already has a native name or
@@ -155,7 +162,7 @@ file contents or loosens the identity rules below.
   twin windows intentionally share identity: this increment cannot tell them
   apart without a stronger portable provider contract, and does not scan other
   top-level windows to claim uniqueness.
-* Chromium/web/unknown frameworks, document/editable/password targets, protected
+* Chromium/web/unknown frameworks, document/password targets, protected
   states and secure/locked contexts are unsupported. No secure-desktop writes.
 
 The stable-ID contract is provider-dependent; a bounded sibling check does not
