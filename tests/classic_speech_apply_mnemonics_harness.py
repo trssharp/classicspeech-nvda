@@ -129,7 +129,7 @@ class ApplyMnemonicTests(unittest.TestCase):
                             ast.literal_eval(label.args[0])))
         # This is the per-control editor, not the settings page.
         self.assertEqual(buttons, [('wx.ID_SAVE', '&Save'), ('wx.ID_CANCEL', 'Cancel'),
-                                   (None, '&Remove'), (None, 'Su&ggest name')])
+                                   (None, '&Remove custom label'), (None, 'Su&ggest name')])
 
     def test_active_fixed_panels_do_not_compete_for_alt_a(self):
         # Includes shared formatting/scheme panel and both ways of opening presets.
