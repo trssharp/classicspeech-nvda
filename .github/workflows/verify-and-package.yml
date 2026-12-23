@@ -33,7 +33,7 @@ jobs:
       - name: Set up Python
         uses: actions/setup-python@v7
         with:
-          python-version: "3.11"
+          python-version: "3.15.3"
 
       - name: Install configobj, which NVDA bundles
         run: python -m pip install "configobj==5.0.9"
