@@ -3,6 +3,7 @@ import ast
 import importlib
 import types
 import unittest
+from nvda_source_ast import parse_nvda
 from unittest.mock import patch
 
 import classic_speech_nvda_master_harness as nvda
@@ -27,7 +28,7 @@ class TitleWindowStateTests(unittest.TestCase):
         def foreground():
             self.lookups.append(self.obj)
             return self.obj
-        tree = ast.parse((nvda.NVDA_SOURCE / 'globalCommands.py').read_text(encoding='utf-8-sig'))
+        tree = parse_nvda((nvda.NVDA_SOURCE / 'globalCommands.py').read_text(encoding='utf-8-sig'))
         cls = next(node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == 'GlobalCommands')
         method = next(node for node in cls.body if isinstance(node, ast.FunctionDef) and node.name == 'script_title')
         method.decorator_list = []

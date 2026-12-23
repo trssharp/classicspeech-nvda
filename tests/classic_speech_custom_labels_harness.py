@@ -3,6 +3,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from nvda_source_ast import parse_nvda
 from unittest.mock import patch
 from types import SimpleNamespace as NS
 ROOT = Path(__file__).resolve().parents[1]
@@ -43,7 +44,7 @@ class Node(baseObject.AutoPropertyObject):
 
 # Load the actual baseline normalization bodies, not look-alike properties.
 import ast
-uia_tree = ast.parse((master / "source/NVDAObjects/UIA/__init__.py").read_text(encoding="utf-8"))
+uia_tree = parse_nvda((master / "source/NVDAObjects/UIA/__init__.py").read_text(encoding="utf-8"))
 uia_class = next(n for n in uia_tree.body if isinstance(n, ast.ClassDef) and n.name == "UIA")
 class ProviderError(Exception): pass
 class Element:

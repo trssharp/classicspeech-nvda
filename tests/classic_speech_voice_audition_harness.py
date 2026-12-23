@@ -3,6 +3,7 @@ from __future__ import annotations
 import copy
 import sys
 import unittest
+from nvda_source_ast import parse_nvda
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -80,7 +81,7 @@ class AuditionTests(AuditionFixture, unittest.TestCase):
         from configobj import ConfigObj
         # Exercise actual reference ConfigManager.save, not an invented save
         # implementation. Only disk I/O and global actions are injected.
-        tree = ast.parse((nvda_harness.NVDA_SOURCE / "config" / "__init__.py").read_text(encoding="utf-8"))
+        tree = parse_nvda((nvda_harness.NVDA_SOURCE / "config" / "__init__.py").read_text(encoding="utf-8"))
         cls = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == "ConfigManager")
         method = next(n for n in cls.body if isinstance(n, ast.FunctionDef) and n.name == "save")
         native = ast.Module(body=[method], type_ignores=[])
@@ -158,7 +159,7 @@ class AuditionTests(AuditionFixture, unittest.TestCase):
         from unittest.mock import Mock
         from configobj import ConfigObj
         self.session.close()
-        tree = ast.parse((nvda_harness.NVDA_SOURCE / "config" / "__init__.py").read_text(encoding="utf-8"))
+        tree = parse_nvda((nvda_harness.NVDA_SOURCE / "config" / "__init__.py").read_text(encoding="utf-8"))
         cls = next(n for n in tree.body if isinstance(n, ast.ClassDef) and n.name == "ConfigManager")
         method = next(n for n in cls.body if isinstance(n, ast.FunctionDef) and n.name == "save")
         env = {"pre_configSave": SimpleNamespace(notify=self.pre.emit),

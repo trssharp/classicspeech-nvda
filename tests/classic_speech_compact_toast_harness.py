@@ -4,6 +4,7 @@ import importlib
 import sys
 import types
 import unittest
+from nvda_source_ast import parse_nvda
 from unittest.mock import Mock, patch
 
 import classic_speech_nvda_master_harness as nvda
@@ -32,7 +33,7 @@ class CompactToastTests(unittest.TestCase):
         )
         for file, names in [('NVDAObjects/behaviors.py', ('Notification',)),
                             ('NVDAObjects/UIA/__init__.py', ('Toast_win8', 'Toast_win10'))]:
-            tree = ast.parse((nvda.NVDA_SOURCE / file).read_text(encoding='utf-8-sig'))
+            tree = parse_nvda((nvda.NVDA_SOURCE / file).read_text(encoding='utf-8-sig'))
             nodes = [n for n in tree.body if isinstance(n, ast.ClassDef) and n.name in names]
             self.assertEqual(len(nodes), len(names))
             exec(compile(ast.Module(body=nodes, type_ignores=[]), file, 'exec'), env)

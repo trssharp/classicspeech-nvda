@@ -16,6 +16,13 @@ def install_base_object(nvda_source):
         "logHandler": SimpleNamespace(log=SimpleNamespace(warning=lambda *args: None)),
     }
     with patch.dict(sys.modules, stubs):
-        spec.loader.exec_module(module)
+        if sys.version_info < (3, 14):
+            # Upstream relies on deferred forward annotations as of Python 3.14.
+            import __future__
+            source = spec.loader.get_source(spec.name)
+            exec(compile(source, spec.origin, "exec", flags=__future__.annotations.compiler_flag,
+                         dont_inherit=True), module.__dict__)
+        else:
+            spec.loader.exec_module(module)
     sys.modules["baseObject"] = module
     return module
