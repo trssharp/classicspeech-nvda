@@ -49,14 +49,11 @@ notes and runtime all come from the pinned dev checkout, not main. The dev-branc
 workflow retains its dev-dispatch guard; do not copy it wholesale over main's
 adapted workflow.
 
-**Rolling-notes alignment:** main's enabled publisher initially writes only a
-build/commit warning. After this rolling-notes feature reaches dev, a separate,
-authorized workflow-only change on main must replace that notes-generation line
-with `python -m scripts.dev_release_notes --version "$version" --commit "$COMMIT"
---output release-assets/notes.md` (one shell line). Keep main's dispatch guards,
-pinned checkout and commit-based artifact names unchanged. Until that follow-up
-lands, the registered main workflow does not include the rolling What's new in
-its GitHub release body. Registration itself is no longer blocked.
+`main` generates release notes with `python -m scripts.dev_release_notes --version
+"$version" --commit "$COMMIT" --output release-assets/notes.md` from the pinned
+`dev` checkout (`b886f4b`), while retaining its dispatch guards and commit-keyed
+artifact names. Every ClassicSpeech workflow runs on Python 3.15.3, matching
+current NVDA master.
 
 For an explicitly approved publication:
 

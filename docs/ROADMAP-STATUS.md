@@ -1,53 +1,48 @@
 # ClassicSpeech current status and documentation index
 
-This document describes the current `main` baseline and indexes the maintained documentation. It is not a release note or authorization to deploy, package, or merge work.
+This document summarizes the active `dev` baseline alongside the published stable `2.0` baseline on `main`, and indexes maintained repository documentation. It is an orientation reference, not a release note or authorization to deploy, package or publish.
 
-Historical files under `docs/plans/` and the versioned RC notes preserve original design, validation, and release rationale. They do not describe the current development baseline and must not be treated as active task lists.
+Historical files under `docs/plans/`, `docs/development/` and versioned RC notes preserve past design and validation evidence; do not treat them as active task lists.
 
-## Current `main` baseline
+## Stable and development baselines
 
-The current automated baseline includes:
+- **Stable baseline (`main`, ClassicSpeech 2.0)**: tracked in [ClassicSpeech 2.0 release notes](RELEASE-2.0.md) and served by GitHub's `releases/latest`.
+- **Active development baseline (`dev`)**: tracked in [rolling development changes](DEVELOPMENT.md) since the shared `2.0` baseline (`09b238f`). Development builds are published only by manual workflow dispatch as GitHub prereleases (`dev-YYYYMMDD.RUN`) and never replace `releases/latest`.
 
-- organized General Settings panels, including the native **Spoken object details** checklist and revised Intermediate defaults;
-- same-synth Voice Profiles and the Preferences → ClassicSpeech entry points;
-- Web / Browse Mode custom Browse and Focus mode messages, preserving native NVDA behavior until a message is configured;
-- Page Summary, Page Ready, heading-continuity, and supported Edge notification controls;
-- unbound Input Gestures entries for General Settings, Web / Browse Mode Settings, Voice Profiles, Speech and Sound Schemes, turning schemes on or off, switching schemes, and opening the user guide;
-- a user guide, `doc/en/readme.html`, that NVDA's Add-on Store Help action opens;
-- conservative Number Processing that preserves combined digit strings such as `5'5`;
-- compatibility coverage for both legacy and current NVDA Braille-input source layouts;
-- 1.02 latency fixes for Windows Explorer and file dialogs (cached focus ancestry and a default-button search limited to focused buttons);
-- **Read edit field contents when focused** (Verbosity, per profile, on by default);
-- the **Mouse** and **Document and web formatting** Voice Profile categories;
-- **Speech and Sound Schemes**: per-item sounds and voices for object roles, states, window classes, document formatting and web elements, with named schemes.
+### Capabilities on `dev`
 
-The 1.02 baseline passed the local harness gate and a wxPython build of the new dialogs. It still requires live NVDA validation of the items listed in `RELEASE-1.02.md`.
+- **General Settings and Token Editor**: organized panels, native **Spoken object details** checklist, per-profile Verbosity defaults (including **Read edit field contents when focused**), independent positive/negative state token renames and mutes, intact token splitting with mixed-case processing, literal `%` preservation, immediate checkbox sync and category-scoped resets.
+- **Custom Labels**: **Label focused control** and **Label navigator object** commands (unbound by default), editor dialog (**Control information**, **Custom name**, **Suggest name**, **Remove custom label**), searchable **General Settings → Custom Labels** library with JSON import/export preview, opt-in temporary focus/review inference and notification, and opt-in positional button identification.
+- **Presentation Presets**: passive, explicitly loaded allowlisted snapshots under **Preferences → ClassicSpeech → Presentation Presets** (and an unbound gesture command), with staged library edits, protected defaults and single-preset JSON import/export.
+- **Voice Profiles**: **Focus and navigation**, **Review and object navigation**, **Mouse**, **Keyboard entry**, **System and notifications**, and **Document and web formatting** (including cross-synthesizer items), live category audition inside the Voice Profiles dialog, inheritance of untouched settings from current NVDA voice settings, trigger-suspension pausing while NVDA menus or settings dialogs are open, and `.classicspeech-voices` import/export.
+- **Speech and Sound Schemes**: folder-backed schemes under `ClassicSpeech\Schemes`, WAV sounds and custom voices for roles, states, unlabeled graphics, custom window classes, document formatting and web elements, NVDA sound overrides via `nvwave.playWaveFile`, `.classicspeech-scheme` import/export, and unbound toggle/next-scheme commands.
+- **Number Processing, titles, notifications and NVDA+E**: opt-in whole-number modes (also applied to recognized `Position` tokens), long-number threshold, supported dates, currency, ordinals and phone numbers while preserving mixed tokens like `5'5`; optional foreground window state on first **NVDA+T**; source-scoped Windows toast prefix/scaffolding cleanup and allowlisted Microsoft Edge (`appModules/msedge.py`) notifications; and **NVDA+E** focused push/split button priority ahead of dialog-default and pixel/Screen Curtain fallback.
+- **Web / Browse Mode, speech history and updates**: custom Browse/Focus mode messages when native audio indication is cleared, Page Summary (**NVDA+Shift+U**), Page Ready and heading continuity; speech history review/copy/dialog (**Shift+F11**, **Shift+F12**, **Control+Shift+F11**, **Control+Shift+F12**, **F12**, **NVDA+Shift+H**); consistent **Alt+A** Apply and list **Enter** acceptance; and **Stable** / **Development** update channel selection in **General Settings → Advanced** backed by `build_info.json`.
 
-## Current boundaries
+Automated verification runs under Python `3.15.3` via `python scripts/verify.py`; automated checks never substitute for live NVDA validation.
 
-- Virtual-buffer mutation, synthetic structural lines, and replacement of NVDA's native Browse Mode presentation are not ClassicSpeech add-on work. The supported add-on API has no buffer write path. Any future proposal requires a separately approved NVDA-core design.
-- Page-ready orientation is distinct from virtual-buffer manipulation. It must remain additive, current-document scoped, and must not change native buffer contents, selection, caret, Quick Nav, braille, Say All, or structural speech.
-- Tooltip behavior is intentionally unchanged. Tooltip timing is not exposed because the current speech routes cannot provide reliable full-token timing.
-- `sequence_merger.py` was removed after a repository-wide dependency audit found no active source, test, packaging, or documentation dependency. Do not reintroduce sequence-merging behavior without a defined requirement and focused coverage.
+## Current architectural boundaries
+
+- **No virtual-buffer mutation**: ClassicSpeech does not modify NVDA virtual buffers, inject synthetic lines or replace native Browse Mode rendering. Page Summary and Page Ready remain additive and current-document scoped.
+- **Settings and NVDA config isolation**: ClassicSpeech stores its settings in `ClassicSpeech/settings.ini`, schemes in `ClassicSpeech/Schemes`, and records any NVDA setting changes through `nvda_settings_backup` without automatically switching the user's active synthesizer or forcing disk saves on OK/Apply.
+- **Source-scoped routing and timing**: tooltip timing remains native; notification cleanup and System Voice routing remain strictly source-scoped; `sequence_merger.py` remains removed unless a new tested requirement justifies it.
 
 ## Documentation map
 
 | Document | Role |
 | --- | --- |
-| `../README.md` | Current user-facing feature, settings-access, safety, and testing overview. |
-| `../doc/en/readme.html` | User guide for every setting and command; NVDA's Add-on Store Help opens it. |
-| `DEVELOPMENT-WORKFLOW.md` | Source, branch, CI, scratchpad, and live-validation procedure. |
-| `VERSIONING.md` | CI artifact and official-release versioning rules. |
-| `RELEASE-1.02.md` | Current release notes, packaged with the add-on. |
-| `plans/2026-09-18-speech-sound-schemes-and-latency.md` | 1.02 design: latency fixes, edit fields, Mouse voice, Speech and Sound Schemes. |
-| `WEB-BUFFER-LOAD-RESEARCH.md` | Historical NVDA lifecycle research and the no-buffer-mutation boundary. |
-| `VOICE-PROFILES-RC-V24.md` | Historical Voice Profiles RC note. |
-| `PAGE-ORIENTATION-RC-V25.md` | Historical Page Orientation RC note. |
-| `EDGE-NOTIFICATIONS-RC-V26.md` | Historical Edge Notifications RC note. |
-| `plans/2026-07-20-web-summary-v0.md` | Historical manual Page Summary design. |
-| `plans/2026-07-21-automatic-page-summary-v1.md` | Historical automatic Page Summary design. |
-| `plans/2026-07-22-page-orientation-presentation-research.md` | Archived virtual-buffer presentation research; not implementable as an add-on. |
-| `plans/2026-07-23-page-load-notifications-v1.md` | Historical Page Ready design. |
-| `plans/2026-07-23-edge-notification-controls.md` | Historical Edge notification-controls design. |
+| [Repository README](../README.md) | `dev`-branch feature, command, safety, update-channel and verification overview. |
+| [English user guide](../doc/en/readme.html) | Complete end-user reference opened by NVDA's Add-on Store **Help** action. |
+| [Rolling development changes](DEVELOPMENT.md) | User-facing `## What's new` log on `dev`, used for dev package changelogs and manual prereleases. |
+| [ClassicSpeech 2.0 release notes](RELEASE-2.0.md) | Current stable `2.0` release notes referenced by `RELEASE_NOTES` in `scripts/package_addon.py`. |
+| [Development workflow](DEVELOPMENT-WORKFLOW.md) | Branching (`main` and `dev`), local `scripts/verify.py`, GitHub Actions, Scratchpad and release rules. |
+| [Versioning guide](VERSIONING.md) | Numeric `YYYYMMDD.RUN` and release versions, `manifest.ini` `0.0.0` placeholder and changelog sync. |
+| [Update channels](UPDATE-CHANNELS.md) | Stable vs `dev` update channel behavior, `build_info.json` provenance and manual prerelease publication. |
+| [Custom Labels guide](CUSTOM_LABELS.md) | Persistent control identity, inference, positional opt-in and user workflows (with [research](CUSTOM_LABELS_RESEARCH.md), [status](CUSTOM_LABELS_STATUS.md) and [test fixture](CUSTOM_LABELS_TEST_APP.md)). |
+| [Presentation Presets reference](PRESENTATION_PRESETS.md) | Allowlisted preset domains, staging semantics and JSON import/export rules. |
+| [Voice Profile live audition](VOICE_PROFILE_LIVE_AUDITION.md) | Dialog-scoped live category audition and native voice restoration boundaries. |
+| [Historical skill migration index](development/nvda-skill/README.md) | Archived engineering notes migrated from development skills (historical evidence, not active policy). |
+| [Web buffer load research](WEB-BUFFER-LOAD-RESEARCH.md) | Historical NVDA virtual-buffer lifecycle findings and the no-buffer-mutation boundary. |
+| Historical RC notes ([V24](VOICE-PROFILES-RC-V24.md), [V25](PAGE-ORIENTATION-RC-V25.md), [V26](EDGE-NOTIFICATIONS-RC-V26.md)) and `docs/plans/` | Archived milestone and design records retained for provenance; not current roadmaps. |
 
-When behavior changes, update this status document, the README, and any relevant release note or add-on metadata together. Historical plans and RC notes should be retained for provenance, not duplicated as competing current roadmaps.
+Update this index, the README, the user guide and the relevant release or development notes together whenever user-facing behavior or workflow policy changes.

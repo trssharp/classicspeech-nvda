@@ -1,4 +1,4 @@
-# Custom Labels — first desktop increment
+# Custom Labels — desktop controls
 
 Custom Labels supplies an accessible name for a reliably identified desktop
 control, whether originally named or unnamed. It does not change roles, states,
