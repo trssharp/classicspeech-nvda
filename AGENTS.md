@@ -42,6 +42,8 @@
 - Do not replace an NVDA accessibility-enhanced control with a raw wx equivalent without explicit approval.
 - Never open a modal dialog (a message box or `ShowModal`) from code that runs inside NVDA's core pump, such as a script or a `queueHandler.queueFunction` callback. NVDA's pump doesn't re-enter, so NVDA freezes and can't even speak the dialog; the Reset All ClassicSpeech Settings confirmation did this. Open it with `wx.CallAfter`, as `GlobalPlugin._outside_nvda_core` does (`tests/classic_speech_settings_removal_harness.py`).
 - `doc/en/readme.html` is the user guide NVDA opens from the Add-on Store's Help action. Update it with every user-facing change; `tests/classic_speech_user_guide_harness.py` checks that it covers every command, default gesture and settings page.
+- Treat documentation as part of the feature, not a later release task. Check the actual UI, defaults, dependencies, commands and gestures against the guide, README, relevant reference pages and rolling dev notes. Keep stable and dev claims separate. Use accessible headings, meaningful links and keyboard examples. Run the guide harness and verify the packaged guide matches the source before release.
+- Every authorized Scratchpad runtime deployment must also back up, deploy and byte-compare `doc/en/readme.html` at `scratchpad/doc/en/readme.html` (and any changed localized guides in their matching folders). Include documentation in rollback and verify the Scratchpad Help path. Never overwrite the installed add-on's guide. Report any mismatch before calling the deployment complete.
 
 ## Validation
 
