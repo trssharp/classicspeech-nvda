@@ -243,6 +243,40 @@ class BridgeContracts(unittest.TestCase):
                     proc.wait(timeout=5)
                     self.assertEqual(user.GetForegroundWindow(), foreground)
 
+    def _nested_button(self, find, obj, work, reopen, client, walker, cache):
+        from unittest.mock import patch
+        from _speech_core.custom_labels import editor
+        button = find("home-action")
+        self.assertEqual(button.CurrentName, "")
+        parent = walker.GetParentElementBuildCache(button, cache)
+        self.assertTrue(client.CompareElements(parent, find("tools")))
+        node = ProviderNode()
+        node.__dict__.update(vars(obj))
+        node.treeInterceptor = None
+        node.backend, node.UIAElement, node.native = "UIA", button, button.CurrentName
+        node.parent = NS(role="GROUPING", backend="UIA", UIAElement=parent)
+        node.appModule = NS(**dict(vars(obj.appModule), productName=None))
+        node.windowClassName = f"HwndWrapper[fixture;;{obj.processID}]"
+        lib = Library(work / "nested")
+        runtime = Runtime(lib, capture=lambda o: capture(o, backend=lambda x: x.backend, safe=lambda: True), safe=lambda: True)
+        if not reopen:
+            lib.commit(None, None, True)
+        with patch.object(editor, "speak_message"):
+            session = editor.EditSession(runtime, node)
+            self.assertEqual([p["id"] for p in session.selector["path"]], ["relation-dialog", "tools"])
+            if reopen:
+                self.assertEqual(session.label, "Home")
+                classes = []
+                runtime.choose(node, classes)
+                self.assertTrue(classes)
+                node.__class__ = type("NestedOverlay", (*classes, ProviderNode), {})
+                node.initOverlayClass()
+            else:
+                self.assertTrue(session.commit("Home"))
+            self.assertEqual(node.name, "Home")
+            self.assertNotIn(str(work.name), lib.path.read_text(encoding="utf-8"))
+            print("Nested WPF button:", "reopened" if reopen else "saved", node.name)
+
     def _exercise_uia_relation(self, pid, hwnd, work, exe, reopen):
         from unittest.mock import patch
         import comtypes.client as com
@@ -287,6 +321,7 @@ class BridgeContracts(unittest.TestCase):
             with patch.object(u, "handler", handler, create=True), patch.dict(sys.modules, {"UIAHandler": u}):
                 lib = Library(work / "labels")
                 runtime = Runtime(lib, capture=lambda o: capture(o, backend=lambda x: x.backend, safe=lambda: True), safe=lambda: True)
+                self._nested_button(find, obj, work, reopen, client, walker, cache)
                 session = editor.EditSession(runtime, obj)
                 runtime.dialog = dialog = object()
                 reader = UIAReader(obj)
@@ -372,7 +407,10 @@ class BridgeContracts(unittest.TestCase):
         ia2 = NS(IAccessible2=type("NotUsedByWinForms", (), {}))
         with patch.object(sys, "path", [reference, *sys.path]), patch.object(comtypes.client, "gen_dir", None):
             comtypes.client.GetModule("oleacc.dll")
-            with patch.dict(sys.modules, {"comInterfaces.IAccessible2Lib": ia2}):
+            # Importing all of winUser starts NVDA's global state on older test
+            # interpreters. oleacc only needs these two Win32 message constants.
+            win_user = NS(WM_GETOBJECT=0x003D, SMTO_ABORTIFHUNG=0x0002)
+            with patch.dict(sys.modules, {"comInterfaces.IAccessible2Lib": ia2, "winUser": win_user}):
                 import oleacc
                 lib = Library(work / "suggestion-labels")
                 runtime = Runtime(lib, capture=capture_actual, safe=lambda: True)

@@ -66,7 +66,7 @@ class Runtime:
         if self._capturing or not self.alive or not self.library.apps:
             return
         try:
-            if app_identity(obj) not in self.library.apps:
+            if app_identity(obj, allow_local=True) not in self.library.apps:
                 return
             # Only the app fast-path runs on the raw API object. Capture in
             # initOverlayClass after NVDA has assigned and initialized overlays.

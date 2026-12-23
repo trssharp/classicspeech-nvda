@@ -1,6 +1,6 @@
 """Bounded, deliberately narrow desktop identities; never used by name getters.
 
-UIA uses immediate stable-ID dialogs. Win32 uses bounded native container paths.
+UIA uses stable-ID dialogs or verified WPF button paths. Win32 uses bounded native container paths.
 Sibling checks reject repeated IDs; this is not an application-wide tree scan.
 """
 from __future__ import annotations
@@ -29,7 +29,7 @@ def protected(obj):
     return any(getattr(s, "name", str(s)) in ("PROTECTED", "PASSWORD_EDIT") for s in obj.states)
 
 
-def app_identity(obj):
+def app_identity(obj, *, allow_local=False):
     module = obj.appModule
     name = module.appName.casefold()
     path = os.path.normcase(os.path.normpath(module.appPath))
@@ -38,7 +38,11 @@ def app_identity(obj):
     # NVDA AppModule.productName comes from executable version info or package
     # metadata (appModuleHandler._setProductInfo), not the installation directory.
     # Missing/generic metadata cannot safely distinguish same-named executables.
-    product = _text(module.productName).strip().casefold()
+    raw = module.productName
+    if allow_local and (raw is None or raw == ""):
+        from .wpf_identity import local_app
+        return local_app(name, path)
+    product = _text(raw).strip().casefold()
     identity = name + "|" + product
     _validate_app(identity)
     return identity
@@ -102,11 +106,13 @@ def _uia_id(element, property_id, *, allow_absent=False):
 
 def _uia_unique(obj, parent, identifier, parent_id):
     handler, property_id = _uia_adapter()
+    return unique_elements(obj.UIAElement, parent.UIAElement, identifier, parent_id, handler, property_id)
+
+
+def unique_elements(target, container, identifier, parent_id, handler, property_id):
     walker = handler.baseTreeWalker
     request = handler.baseCacheRequest
     same = handler.clientObject.CompareElements
-    target = obj.UIAElement
-    container = parent.UIAElement
     if not same(walker.GetParentElementBuildCache(target, request), container):
         return False
     child = walker.GetFirstChildElementBuildCache(container, request)
@@ -114,7 +120,7 @@ def _uia_unique(obj, parent, identifier, parent_id):
     for _ in range(MAX_SIBLINGS):
         if not child:
             break
-        # Verify every link belongs to the selected immediate dialog, including
+        # Verify every link belongs to the selected immediate container, including
         # target membership. Runtime COM identity is checked, never persisted.
         if not same(walker.GetParentElementBuildCache(child, request), container):
             return False
@@ -167,7 +173,6 @@ def capture(obj, *, backend=backend_name, safe=safe_context, native_queries=None
     try:
         if obj is None or not safe() or protected(obj):
             return None
-        app = app_identity(obj)
         kind = backend(obj)
         if kind not in ("UIA", "IAccessible"):
             return None
@@ -178,6 +183,8 @@ def capture(obj, *, backend=backend_name, safe=safe_context, native_queries=None
         if kind == "UIA" and obj.UIAFrameworkId not in ("WPF", "WinForm", "Win32", "XAML"):
             return None
         role = role_name(obj)
+        wpf = kind == "UIA" and role == "BUTTON" and obj.UIAFrameworkId == "WPF"
+        app = app_identity(obj, allow_local=wpf)
         if role in ("DOCUMENT", "PASSWORDTEXT", "UNKNOWN"):
             return None
         if role == "EDITABLETEXT" and not _plain_edit(obj, kind):
@@ -188,7 +195,13 @@ def capture(obj, *, backend=backend_name, safe=safe_context, native_queries=None
             return {"version": 2, "app": app, "backend": kind, "role": _text(role),
                     "id": identifier, "class": cls, "path": path}
         identifier = _id(obj, kind)
+        if wpf and "|@path:" in app:
+            from .wpf_identity import capture_button
+            return capture_button(obj, app, identifier)
         parent = obj.parent
+        if wpf and parent is not None and backend(parent) == kind and role_name(parent) != "DIALOG":
+            from .wpf_identity import capture_button
+            return capture_button(obj, app, identifier)
         if parent is None or backend(parent) != kind or role_name(parent) != "DIALOG" or app_identity(parent) != app:
             return None
         parent_id = _id(parent, kind)
@@ -207,6 +220,9 @@ def capture(obj, *, backend=backend_name, safe=safe_context, native_queries=None
 
 
 def validate_selector(value):
+    if isinstance(value, dict) and type(value.get("version")) is int and value["version"] == 4:
+        from .wpf_identity import validate
+        return validate(value)
     if isinstance(value, dict) and type(value.get("version")) is int and value["version"] == 3:
         from .position import validate
         return validate(value)

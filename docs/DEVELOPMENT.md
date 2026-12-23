@@ -10,6 +10,11 @@ Development builds are experimental, not stable releases.
 
 ### Custom Labels
 
+- Manually name more WPF buttons inside groups and toolbars when the window,
+  containers and button have reliable IDs. For programs without product names,
+  these labels depend on the installation path. Older builds may open a library
+  containing these new labels read-only.
+
 - With description fallback enabled, some Windows desktop buttons named only
   with an icon can now say “Home, button” using the description NVDA already
   speaks. This temporary label works without saving a name.

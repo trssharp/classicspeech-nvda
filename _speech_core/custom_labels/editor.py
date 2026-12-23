@@ -216,7 +216,10 @@ def show_editor(session):
             outer = wx.BoxSizer(wx.VERTICAL)
             helper = gui.guiHelper.BoxSizerHelper(self, orientation=wx.VERTICAL)
             selector = session.selector
-            info = _("Application: {app}\nNative role: {role}").format(app=selector["app"], role=selector["role"])
+            app = selector["app"]
+            if "|@path:" in app:
+                app = _("{app} (this installation path)").format(app=app.split("|", 1)[0])
+            info = _("Application: {app}\nNative role: {role}").format(app=app, role=selector["role"])
             if selector.get("version") == 3:
                 info += _("\nPosition {slot} of {count}. This label follows the position, not the action.").format(
                     slot=selector["slot"], count=len(selector["layout"]))

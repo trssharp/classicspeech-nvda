@@ -127,7 +127,12 @@ file contents or loosens the identity rules below.
 ## Conservative supported scope
 
 * Desktop UIA: native provider type, framework WPF/WinForm/Win32/XAML, stable
-  AutomationId on both control and its immediate dialog parent.
+  AutomationId on both control and its immediate dialog parent (version 1).
+* Version 4 also accepts WPF push buttons under a Window through up to three
+  GroupBox, ToolBar or Pane containers. Require an ID for every segment, raw
+  same-process WPF ownership, matching window root and unique sibling IDs for
+  each selected child. No caption, window title, HWND or generated HWND class
+  participates. Reused ID paths with changed meanings cannot be distinguished.
 * Native Win32/IAccessible: OBJID_CLIENT / CHILDID_SELF for the exact native
   event HWND, with a positive 16-bit target control ID. Native container paths
   (GroupBox, Panel and other child windows) are supported generically, not by
@@ -140,7 +145,12 @@ file contents or loosens the identity rules below.
   inspected transiently for that check, never saved or displayed. Product name
   must be nonempty, non-generic executable/package metadata supplied by NVDA's
   AppModule (`productName`), not a caption or installation directory. Missing
-  metadata and common shared hosts are rejected. No application allowlist.
+  metadata rejects portable matching. Common shared hosts are always rejected.
+* Only version 4 permits an absent product name with a verified executable
+  basename and SHA-256 of the normalized absolute installation path. Exports
+  include this fingerprint; it can match another machine with the same path.
+  It is not authentication or a secret. Moving the program breaks the match.
+  Prior builds may treat a library containing these records as read-only.
 * Relocating an executable with the same product identity keeps its labels.
   Same executable names with different product metadata remain distinct. This
   is a provider metadata contract, **not proof of globally unique or authentic

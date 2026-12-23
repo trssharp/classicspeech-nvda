@@ -149,6 +149,66 @@ class LabelsTests(unittest.TestCase):
         self.lib = Library(Path(self.temp.name))
         self.obj = Node()
         self.capture = lambda o: capture(o, backend=lambda x: x.backend, safe=lambda: True)
+    def wpf_target(self):
+        self.enterContext(patch.dict(vars(uia_handler), UIA_WindowControlTypeId=1, UIA_GroupControlTypeId=2,
+                          UIA_ButtonControlTypeId=3, UIA_ToolBarControlTypeId=4, UIA_PaneControlTypeId=5))
+        button = self.obj
+        button.treeInterceptor = None
+        button.appModule = NS(appName="example", appPath=fixture_exe("Local"), productName=None)
+        button.UIAAutomationId = "GlobalHomeControl"
+        button.native = "\ue80f"
+        root = NS(UIAAutomationId="tablet", parent=None, firstChild=button.parent)
+        group = button.parent
+        group.role, group.parent = "GROUPING", root
+        root.UIAElement = Element(root)
+        for owner, kind, name in ((root, 1, "Window"), (group, 2, "GroupBox"), (button, 3, "Button")):
+            element = owner.UIAElement
+            if owner is button:
+                self.enterContext(patch.object(Node, "UIAElement", element))
+            element.CurrentProcessId, element.CurrentFrameworkId = 12, "WPF"
+            element.CurrentControlType, element.CurrentClassName = kind, name
+        self.enterContext(patch.object(handler.clientObject, "ElementFromHandle", lambda hwnd: root.UIAElement, create=True))
+        return root, group, button
+
+    def test_wpf_installation_scope_and_revalidation(self):
+        from _speech_core.custom_labels import editor, model
+        root, group, button = self.wpf_target()
+        runtime = Runtime(self.lib, capture=self.capture, safe=lambda: True)
+        session = editor.EditSession(runtime, button)
+        original = session.selector
+        self.assertEqual(original["version"], 4)
+        self.assertNotIn("Local", str(original))
+        self.assertEqual(original, model.validate_selector(original))
+        for kw in (dict(app="example|@path:bad"), dict(path=[]), dict(role="EDITABLETEXT"), dict(id="")):
+            with self.assertRaises(ValueError):
+                model.validate_selector(dict(original, **kw))
+        for owner, field, value in ((button.appModule, "appPath", fixture_exe("Other")),
+                                    (group, "UIAAutomationId", "another"), (root, "UIAAutomationId", "newWindow"),
+                                    (button, "UIAAutomationId", "anotherButton")):
+            with patch.object(owner, field, value), patch.object(editor, "speak_message"):
+                self.assertNotEqual(original, self.capture(button))
+                self.assertFalse(session.commit("Home"))
+                self.assertFalse(self.lib.path.exists())
+        button.appModule.productName = "Example Product"
+        self.assertEqual(self.capture(button)["app"], "example|example product")
+
+    def test_wpf_rejects_ambiguous_paths_and_provider_errors(self):
+        root, group, button = self.wpf_target()
+        self.assertTrue(self.capture(button))
+        for obj in (button, group):
+            twin = NS(parent=obj.parent, UIAAutomationId=obj.UIAAutomationId)
+            twin.UIAElement = Element(twin)
+            with patch.object(obj, "next", twin, create=True):
+                self.assertIsNone(self.capture(button))
+        for owner, field, value in ((root, "UIAAutomationId", ""), (group, "UIAAutomationId", ""),
+                                    (button, "UIAAutomationId", ""), (group, "next_error", True),
+                                    (group.UIAElement, "CurrentProcessId", 999), (button, "states", {"PROTECTED"}),
+                                    (button, "treeInterceptor", object()), (button, "UIAFrameworkId", "Chrome"),
+                                    (button, "role", "EDITABLETEXT"), (button.appModule, "appPath", "example.exe")):
+            with patch.object(owner, field, value, create=True):
+                self.assertIsNone(self.capture(button))
+        self.assertFalse(self.lib.path.exists())
+
     def test_portable_identity_relocation_and_distinct_product(self):
         first = self.capture(self.obj)
         self.assertIsNotNone(first)

@@ -56,6 +56,12 @@ static class UiaFixture {
         PasswordBox secret = new PasswordBox { Width = 120, Height = 25 };
         AutomationProperties.SetAutomationId(secret, "protected");
         Canvas.SetLeft(secret, 20); Canvas.SetTop(secret, 205); panel.Children.Add(secret);
+        GroupBox group = new GroupBox { Width = 110, Height = 50 };
+        AutomationProperties.SetAutomationId(group, "tools");
+        UnnamedUiaButton nested = new UnnamedUiaButton();
+        AutomationProperties.SetAutomationId(nested, "home-action");
+        group.Content = nested;
+        Canvas.SetLeft(group, 280); Canvas.SetTop(group, 200); panel.Children.Add(group);
         window.Loaded += delegate { File.WriteAllText(args[0], new WindowInteropHelper(window).Handle.ToInt64().ToString()); };
         app.Run(window);
     }

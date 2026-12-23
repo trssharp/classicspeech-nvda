@@ -21,7 +21,13 @@ def _role_name(role):
 
 def _app_names(identities):
     # Stored product metadata is case-folded, so original casing is unavailable.
-    names = {app: app.split("|", 1)[1].title() for app in identities}
+    names = {}
+    for app in sorted(identities):
+        executable, product = app.split("|", 1)
+        if product.startswith("@path:"):
+            names[app] = _("{app} (installation {key})").format(app=executable, key=product[6:12])
+        else:
+            names[app] = product.title()
     counts = Counter(name.casefold() for name in names.values())
     return {
         app: (_("{product} ({executable}.exe)").format(product=name, executable=app.split("|", 1)[0])
