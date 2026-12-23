@@ -1480,7 +1480,8 @@ class NVDAMasterFullSynthOverlayContractTests(unittest.TestCase):
 		self.assertIn("isinstance(command, ConfigProfileTriggerCommand)", manager)
 		self.assertIn("handlePostConfigProfileSwitch(resetSpeechIfNeeded=False)", manager)
 		self.assertIn("while queue.pendingSequences and isinstance(", manager)
-		self.assertIn("if conf[\"synth\"] != _curSynth.name", synth_handler)
+		# NVDA may check output-device changes before comparing the synth.
+		self.assertRegex(synth_handler, r'(?m)^\s*(?:if|or) conf\["synth"\] != _curSynth\.name\b')
 		self.assertIn("_curSynth.loadSettings(onlyChanged=True)", synth_handler)
 
 
