@@ -27,6 +27,15 @@ class NativeQueries:
         self.process = bind("GetWindowThreadProcessId", w.DWORD, w.HWND, c.POINTER(w.DWORD))
         self.style = bind("GetWindowLongW", w.LONG, w.HWND, c.c_int)
 
+    def bounds(self, hwnd):
+        from ctypes import wintypes as w
+        rect = w.RECT()
+        func = self.c.WINFUNCTYPE(w.BOOL, w.HWND, self.c.POINTER(w.RECT))(
+            ("GetWindowRect", self.c.WinDLL("user32")))
+        if not func(hwnd, self.c.byref(rect)):
+            raise ValueError("Unavailable native bounds")
+        return rect.left, rect.top, rect.right - rect.left, rect.bottom - rect.top
+
     def read(self, hwnd):
         c = self.c
         from ctypes import wintypes as w

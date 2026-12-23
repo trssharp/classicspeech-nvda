@@ -24,6 +24,10 @@ def _read_target(runtime, target):
     if protected(target):
         raise Ineligible(_("This protected control cannot be labeled."))
     selector = runtime.capture(target)
+    if not selector and runtime.library.enabled and runtime.library.automatic.positional:
+        from .position import for_editor
+        if not native_name(target):
+            selector = for_editor(runtime, target)
     if not selector:
         return "", None
     name = native_name(target)
@@ -41,7 +45,8 @@ def _check_writable(runtime):
 
 
 class EditSession:
-    def __init__(self, runtime, target):
+    def __init__(self, runtime, target, source="focus"):
+        self.source = source
         self.runtime = runtime
         self.generation = runtime.generation
         self.target = target
@@ -83,22 +88,62 @@ class EditSession:
 
     @property
     def can_suggest(self):
-        return not self.prefill and self.selector["role"] in TARGET_ROLES
+        return self.selector["role"] in TARGET_ROLES
+
+    def _details(self):
+        # Opening the editor must not introduce an unbounded provider wait.
+        from .arrival_provider import collect, describe
+        description = describe(self.target, review=self.source == "review")
+        if description:
+            options = self.runtime.library.automatic
+            app = self.selector["app"] if self.selector.get("version") == 3 else None
+            pair = self.runtime.arrivals.worker.run(lambda: collect(description, options, app, context=True), 0.15)
+            if isinstance(pair, tuple) and pair[0] == pair[1]:
+                return pair[0]
+
+    def _verified(self):
+        def ready():
+            return (self.valid() and self.runtime.dialog is None and self.can_suggest
+                    and not self.runtime.library.lookup(self.selector))
+        try:
+            if ready() and not self._check_target():
+                _check_writable(self.runtime)
+                snapshot = self._details()
+                if snapshot and ready() and not self._check_target() and ready():
+                    _check_writable(self.runtime)
+                    return snapshot
+        except Exception:
+            pass
+        return None
+
+    def opening_fields(self):
+        """Use one bounded, verified snapshot for both fields."""
+        from .context import surroundings
+        from .suggestions import candidate
+        library = self.runtime.library
+        options = library.automatic
+        snapshot = self._verified() if not self.prefill and self.can_suggest else None
+        if not snapshot:
+            return "", self.prefill
+        name = self.prefill
+        if library.enabled and library.automatic == options and getattr(options, self.source):
+            name = candidate(snapshot) or (snapshot.description if options.descriptions else "") or ""
+        return surroundings(snapshot), name
 
     def suggest(self, dialog):
         def eligible():
             if dialog is None or self.runtime.dialog is not dialog or not self.valid() or not self.can_suggest:
                 return False
             _check_writable(self.runtime)
-            if self.runtime.library.lookup(self.selector) or self._check_target():
+            if self._check_target() != self.native:
                 return False
             _check_writable(self.runtime)
             return (self.runtime.dialog is dialog and self.valid()
-                    and not self.runtime.library.lookup(self.selector))
+                    and self.runtime.library.lookup(self.selector) == self.label)
 
         try:
             if eligible():
-                result = suggest_name(self.target, self.selector)
+                result = suggest_name(self.target, self.selector, self.native)
                 if eligible():
                     return result
         except Exception:
@@ -129,7 +174,8 @@ class EditSession:
         self.label = library.lookup(self.selector)
         # Attachment failure after saving is not a failed disk transaction.
         try:
-            self.runtime.attach_existing(self.target, self.selector)
+            if self.selector.get("version") != 3:
+                self.runtime.attach_existing(self.target, self.selector)
         except Exception:
             speak_message(_("Custom Labels saved. Recreate the control to use the saved label."))
             return True
@@ -137,13 +183,13 @@ class EditSession:
         return True
 
 
-def request_editor(plugin, target):
+def request_editor(plugin, target, source="focus"):
     runtime = getattr(plugin, "_customLabelRuntime", None)
     if runtime is None or not runtime.alive or not runtime.safe():
         speak_message(_("Custom Labels is unavailable in this context."))
         return
     try:
-        session = EditSession(runtime, target)
+        session = EditSession(runtime, target, source)
         _check_writable(runtime)
     except Ineligible as error:
         speak_message(str(error))
@@ -171,8 +217,19 @@ def show_editor(session):
             helper = gui.guiHelper.BoxSizerHelper(self, orientation=wx.VERTICAL)
             selector = session.selector
             info = _("Application: {app}\nNative role: {role}").format(app=selector["app"], role=selector["role"])
-            helper.addItem(wx.StaticText(self, label=info))
-            self.custom = helper.addLabeledControl(_("&Custom name:"), wx.TextCtrl, value=session.prefill)
+            if selector.get("version") == 3:
+                info += _("\nPosition {slot} of {count}. This label follows the position, not the action.").format(
+                    slot=selector["slot"], count=len(selector["layout"]))
+            context, name = session.opening_fields()
+            if context:
+                info += "\n" + context
+            self.information = helper.addLabeledControl(
+                _("Control information (Alt+X):"), wx.TextCtrl, value=info,
+                style=wx.TE_READONLY | wx.TE_MULTILINE, size=self.FromDIP((440, 140)))
+            self.infoCommand = wx.NewIdRef()
+            self.SetAcceleratorTable(wx.AcceleratorTable([(wx.ACCEL_ALT, ord("X"), int(self.infoCommand))]))
+            self.Bind(wx.EVT_MENU, lambda event: self.information.SetFocus(), id=int(self.infoCommand))
+            self.custom = helper.addLabeledControl(_("&Custom name:"), wx.TextCtrl, value=name)
             # Translators: Button in the Custom Labels quick editor; fills an empty name field.
             suggest = helper.addItem(wx.Button(self, label=_("Su&ggest name")))
             suggest.Enable(session.can_suggest)
@@ -182,10 +239,13 @@ def show_editor(session):
             save = wx.Button(self, wx.ID_SAVE, label=_("&Save"))
             cancel = wx.Button(self, wx.ID_CANCEL, label=_("Cancel"))
             buttons.AddButton(save)
-            remove = wx.Button(self, label=_("&Remove"))
+            remove = wx.Button(self, label=_("&Remove custom label"))
             remove.Enable(bool(session.label))
             buttons.Add(remove, 0, wx.LEFT | wx.RIGHT, 5)
             remove.Bind(wx.EVT_BUTTON, lambda event: self.persist(remove=True))
+            # wx's stock cancellation can bypass a Python EndModal override.
+            self.Bind(wx.EVT_BUTTON, self._cancel, id=wx.ID_CANCEL)
+            self.Bind(wx.EVT_CLOSE, self._cancel)
             buttons.AddButton(cancel)
             buttons.Realize()
             helper.addItem(buttons)
@@ -193,11 +253,32 @@ def show_editor(session):
             self.SetSizerAndFit(outer)
             save.SetDefault()
             save.Bind(wx.EVT_BUTTON, lambda event: self.persist())
-            self.custom.SetFocus()
             self.custom.SelectAll()
+            self.information.SetInsertionPoint(0)
+            self.information.SetFocus()
+
+        _returningFocus = False
+
+        def _cancel(self, event):
+            if self.IsModal():
+                self._finish(wx.ID_CANCEL)
+            else:
+                event.Skip()
+
+        def _finish(self, retCode):
+            # Native dismissal can restore application focus inside EndModal,
+            # before ShowModal returns. Retain ownership until normal cleanup.
+            if self._returningFocus:
+                return
+            self._returningFocus = True
+            try:
+                return self.EndModal(retCode)
+            except Exception:
+                self._returningFocus = False
+                raise
 
         def _active(self):
-            return (session.runtime.dialog is self and not self.IsBeingDeleted()
+            return (not self._returningFocus and session.runtime.dialog is self and not self.IsBeingDeleted()
                     and self.IsModal() and session.valid())
 
         def on_suggest(self, event):
@@ -227,7 +308,7 @@ def show_editor(session):
 
         def persist(self, *, remove=False):
             if session.commit(self.custom.GetValue(), remove=remove):
-                self.EndModal(wx.ID_OK)
+                self._finish(wx.ID_OK)
 
     gui.mainFrame.prePopup()
     dialog = None

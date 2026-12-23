@@ -114,6 +114,9 @@ class FixtureForm : Form {
         UnnamedButton split = new UnnamedButton(); split.ProviderSplitRole = true;
         Add(a, new Label(), 112, "More tasks", 34, 168, 72, 24);
         Add(a, split, 106, "", 25, 198, 90, 30); split.TabStop = false; // provider-role probe only
+        UnnamedButton described = new UnnamedButton();
+        described.AccessibleDescription = "Pause task";
+        Add(a, described, 107, "", 210, 198, 90, 30);
         Add(b, new UnnamedButton(), 101, "", 25, 10, 90, 30);
         Add(b, new Label(), 210, "Stop task", 34, 45, 72, 24);
         Add(b, new Label(), 211, "Left", 65, 110, 50, 30);

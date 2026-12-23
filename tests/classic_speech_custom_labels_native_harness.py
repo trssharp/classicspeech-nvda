@@ -92,6 +92,41 @@ class NativeContracts(unittest.TestCase):
                 self.obj.IAccessibleObject = NS(accRole=lambda _: role, accState=lambda _: state)
                 self.assertEqual(bool(self.capture()), allowed)
 
+    def test_positional_guards_move_reorder_overlap_and_weak_parent(self):
+        from _speech_core.custom_labels.position import identify
+        from _speech_core.custom_labels.model import validate_selector
+        q = self.q
+        self.obj.windowClassName = "Button"
+        q.rows[3] = q.rows[4] = ("Button", 101, 2, 42, True)
+        rects = {2: (100, 100, 300, 80), 3: (110, 110, 80, 25), 4: (210, 110, 80, 25)}
+        q.bounds = rects.__getitem__
+        def read():
+            return identify(self.obj, "example|example product", q)
+        self.assertIsNone(self.capture())
+        first = read()
+        self.assertEqual(first["slot"], 1)
+        self.assertEqual(validate_selector(first), first)
+        with self.assertRaises(ValueError):
+            validate_selector(dict(first, slot=0))
+        for key, (x, y, w, h) in rects.copy().items():
+            rects[key] = x + 75, y - 25, w, h
+        self.assertEqual(read(), first)
+        q.children[2].reverse()
+        self.assertNotEqual(read(), first)
+        q.children[2].reverse()
+        rects[3], rects[4] = rects[4], rects[3]
+        self.assertNotEqual(read(), first)
+        rects[2] = (175, 75, 350, 80)
+        self.assertNotEqual(read(), first)
+        previous = rects[4]
+        rects[4] = rects[3]
+        with self.assertRaises(ValueError):
+            read()
+        rects[4] = previous
+        self.change(2, 1, 0)
+        with self.assertRaises(ValueError):
+            read()
+
     def test_zero_root_group_path_and_no_normalized_relations(self):
         class NoRelations(ProviderNode):
             @property
@@ -306,7 +341,10 @@ class BridgeContracts(unittest.TestCase):
                         persistent = editor.EditSession(saved_runtime, control)
                         if reopen:
                             self.assertEqual(persistent.prefill, key + " saved")
-                            self.assertFalse(persistent.can_suggest)
+                            self.assertTrue(persistent.can_suggest)
+                            saved_runtime.dialog = dialog
+                            self.assertEqual(persistent.suggest(dialog), key + " caption")
+                            self.assertEqual(saved.lookup(persistent.selector), key + " saved")
                         else:
                             with patch.object(saved_runtime, "attach_existing"), patch.object(editor, "speak_message") as say:
                                 self.assertTrue(persistent.commit(key + " saved"))
@@ -351,9 +389,10 @@ class BridgeContracts(unittest.TestCase):
                         client = NS(accRole=lambda _: role, accState=lambda _: state, accName=lambda _: "")
                         probe.client = lambda hwnd: client
                         self.assertEqual(probe.target_ok(probe.target), state == 0)
+                self.exercise_positions(work, rows, find, capture_actual, oleacc)
                 actual = []
                 for parent, identifier, expected in ((100, 101, "Start task"), (100, 102, "Enable alerts"),
-                                                     (100, 106, "More tasks"),
+                                                     (100, 106, "More tasks"), (100, 107, None),
                                                      (200, 101, "Stop task"), (200, 103, None), (200, 104, None)):
                     with self.subTest(suggestion=(parent, identifier)):
                         obj = find(parent, identifier)
@@ -362,9 +401,10 @@ class BridgeContracts(unittest.TestCase):
                         runtime.dialog = dialog = object()
                         self.assertIsNone(session.suggest(dialog), "A truly hidden control must abstain")
 
-                        def hidden_geometry_replay(target, backend):
+                        def hidden_geometry_replay(target, backend, manual_name):
                             self.assertEqual(backend, "IAccessible")
                             reader = MSAAReader(target)
+                            reader.manual_name = manual_name
                             # Bypass *only* HWND visibility in this pass. COM
                             # role/state/name/rect/relation and the HWND tree are live.
                             self.assertFalse(reader.visible(target.windowHandle))
@@ -378,6 +418,7 @@ class BridgeContracts(unittest.TestCase):
                         self.assertEqual(external["labeled_by"], "80070057")
                         with patch.object(suggestions, "_reader", side_effect=hidden_geometry_replay):
                             result = session.suggest(dialog)
+
                         self.assertEqual(result, expected)
                         if identifier in (101, 102):
                             # Model NVDA's accNavigate construction without focus-event
@@ -411,6 +452,74 @@ class BridgeContracts(unittest.TestCase):
                         self.assertFalse(lib.path.exists())
                         runtime.dialog = None
                 print(f"MSAA suggestion qualification (hidden, visibility bypass for geometry only): {actual}", flush=True)
+
+    def exercise_positions(self, work, rows, find, capture_actual, oleacc):
+        from unittest.mock import patch
+        from _speech_core.custom_labels import editor
+        import importlib
+        arrival_provider = importlib.import_module("_speech_core.custom_labels.arrival_provider")
+        from _speech_core.custom_labels.automatic import Options
+        from _speech_core.custom_labels.arrivals import Arrivals
+        from _speech_core.custom_labels.suggestion_providers import MSAAReader
+        class Hidden(MSAAReader):
+            def __init__(self, target):
+                super().__init__(target)
+                self.visible = lambda hwnd: True
+        lib = Library(work / "manual-slots")
+        runtime = Runtime(lib, capture=capture_actual, safe=lambda: True)
+        control = find(300, 0)
+        control.IAccessibleObject = oleacc.AccessibleObjectFromWindow(control.windowHandle, -4)
+        control.treeInterceptor = None
+        control._speakObjectPropertiesCache = dict(role="BUTTON", name="", states=set())
+        api = NS(getNavigatorObject=lambda: control, getFocusObject=lambda: control)
+        speech = NS(getObjectSpeech=lambda obj, reason: ["button"])
+        modules = {"api": api, "speech": speech, "controlTypes": NS(Role={"BUTTON": NS(displayString="button")})}
+        arrivals = Arrivals(runtime)
+        arrivals.install(speech)
+        runtime.arrivals = arrivals
+        self.addCleanup(arrivals.close)
+        with patch.dict(sys.modules, modules), patch.object(arrival_provider, "MSAAReader", Hidden), \
+                patch.object(arrival_provider, "backend_name", return_value="IAccessible"), \
+                patch.object(editor, "speak_message"):
+            def review():
+                arrivals.navigator(control, False)
+                return speech.getObjectSpeech(control, NS(name="FOCUS"))
+            # Only the provider test deadline differs from production.
+            run = arrivals.worker.run
+            arrivals.worker.run = lambda job, *args: run(job, 1)
+            original = control
+            control = find(100, 107)
+            control.IAccessibleObject = oleacc.AccessibleObjectFromWindow(control.windowHandle, -4)
+            control.treeInterceptor = None
+            control._speakObjectPropertiesCache = dict(role="BUTTON", name="", states=set())
+            lib.commit_batch(True, {}, automatic=Options(review=True, descriptions=True))
+            self.assertEqual(review(), ["Pause task", "button"])
+            info, name = editor.EditSession(runtime, control, "review").opening_fields()
+            self.assertEqual(name, "Pause task")
+            self.assertIn("Group: Container A", info)
+            self.assertIn("Description: Pause task", info)
+            self.assertFalse(editor.EditSession(runtime, control, "focus").opening_fields()[1])
+            control = find(200, 103)
+            control.IAccessibleObject = oleacc.AccessibleObjectFromWindow(control.windowHandle, -4)
+            info, name = editor.EditSession(runtime, control, "review").opening_fields()
+            self.assertFalse(name)
+            self.assertIn("Left: Left", info)
+            self.assertIn("Right: Right", info)
+            control = original
+            lib.commit_batch(True, {}, automatic=Options(review=True, numbers=True))
+            self.assertEqual(review(), ["button 3"])
+            with self.assertRaises(editor.Ineligible):
+                editor.EditSession(runtime, control)
+            lib.commit_batch(True, {}, automatic=Options(positional=True))
+            session = editor.EditSession(runtime, control)
+            self.assertEqual(session.selector["slot"], 3)
+            if not session.label:
+                self.assertTrue(session.commit("My third button"))
+            self.assertEqual(review(), ["My third button", "button"])
+            self.assertEqual(speech.getObjectSpeech(control, NS(name="FOCUS")), ["My third button", "button"])
+            lib.commit_batch(True, {}, automatic=Options())
+            self.assertEqual(review(), ["button"])
+            self.assertFalse(session.commit("Changed while disabled"))
 
     def native_connection(self):
         module = runner()
@@ -459,6 +568,19 @@ class BridgeContracts(unittest.TestCase):
                     return next(o for o, r in zip(objects, rows) if r["parent_id"] == parent and r["id"] == identifier)
                 capture_actual = lambda o: capture(o, backend=lambda x: x.backend, safe=lambda: True)
                 self.qualify_suggestions(rows, find, capture_actual, work)
+                from _speech_core.custom_labels.position import identify
+                from _speech_core.custom_labels.model import app_identity
+                positions = Library(work / "position-test")
+                for o, row in zip(objects, rows):
+                    if row["parent_id"] != 300 or row["role"] != 43:
+                        continue
+                    selector = identify(o, app_identity(o))
+                    name = "Position " + str(selector["slot"])
+                    if not variant:
+                        positions.commit(selector, name, True)
+                    else:
+                        self.assertEqual(positions.lookup(selector), name)
+                self.assertEqual(len(positions.data["records"]), 3)
                 targets = [find(100, 101), find(200, 101), find(100, 102)]
                 current = [capture_actual(o) for o in targets]
                 self.assertTrue(all(current), "Production capture rejected actual grouped MSAA controls: " + repr(current))

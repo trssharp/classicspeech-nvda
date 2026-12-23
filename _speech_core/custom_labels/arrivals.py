@@ -94,7 +94,8 @@ class Arrivals:
 
     def navigator(self, obj, is_focus):
         self.pending = None
-        if not is_focus and self.runtime.library.enabled and self.runtime.library.automatic.review:
+        options = self.runtime.library.automatic
+        if not is_focus and self.runtime.library.enabled and (options.review or options.positional):
             self.pending = (obj, monotonic())
 
     def read(self, obj):
@@ -107,7 +108,20 @@ class Arrivals:
             self.outcome = "unsupported-target"
             return None
         self.backend = description[0]
-        pair = self.worker.run(lambda: collect(description))
+        options = self.runtime.library.automatic
+        only_saved = not getattr(options, self.source)
+        app = None
+        if self.backend == "IAccessible" and (options.positional or options.numbers):
+            from .model import app_identity, role_name
+            if role_name(obj) == "BUTTON":
+                try:
+                    app = app_identity(obj)
+                except Exception:
+                    pass
+        if only_saved and app not in self.runtime.library.position_apps:
+            self.outcome = "no-positional-record"
+            return None
+        pair = self.worker.run(lambda: collect(description, options, app, only_saved))
         if isinstance(pair, Rejected):
             self.outcome = pair.args[0]
             return None
@@ -118,10 +132,10 @@ class Arrivals:
         import api
         runtime = self.runtime
         options = runtime.library.automatic
-        if reason not in ("FOCUS", "QUERY", None) or not (options.focus or options.review):
+        if reason not in ("FOCUS", "QUERY", None) or not (options.focus or options.review or options.positional):
             return sequence
         pending, self.pending = self.pending, None
-        if reason == "QUERY" and options.review and _reporting_navigator():
+        if reason == "QUERY" and (options.review or options.positional) and _reporting_navigator():
             source, current = "review", lambda: api.getNavigatorObject()
         elif pending and pending[0] is obj and monotonic() - pending[1] < 0.3:
             source, current = "review", lambda: api.getNavigatorObject()
@@ -129,7 +143,7 @@ class Arrivals:
             source, current = "focus", lambda: api.getFocusObject()
         else:
             return sequence
-        if not getattr(options, source):
+        if not getattr(options, source) and not (options.positional and runtime.library.position_apps):
             return sequence
         self.source = source
         started = monotonic()
@@ -164,14 +178,16 @@ class Arrivals:
             role = getattr(role, "name", role)
             states = props["states"]
             protected = any(getattr(s, "name", s) in ("PROTECTED", "PASSWORD_EDIT") for s in states)
-            return dict(enabled=runtime.alive and runtime.library.enabled and runtime.dialog is None,
+            dialog = runtime.dialog
+            allow = dialog is None or (source == "focus" and getattr(dialog, "_returningFocus", False) is True)
+            return dict(enabled=runtime.alive and runtime.library.enabled and allow,
                         safe=runtime.safe(), protected=protected, role=role, native=props["name"],
                         saved=None, options=runtime.library.automatic)
         initial = state()
         ticket = self.visit.begin(obj, source, **initial)
         if ticket is None:
             if not initial["enabled"] or not initial["safe"] or initial["protected"]:
-                self.outcome = "restricted"
+                self.outcome = "editor-open" if runtime.dialog is not None and not initial["enabled"] else "restricted"
             elif initial["native"]:
                 self.outcome = "already-named"
             else:
@@ -180,10 +196,18 @@ class Arrivals:
         pair = self.read(obj)
         if not pair:
             return sequence
-        result = self.visit.consume(ticket, current(), *pair, **state())
+        positional = None
+        if pair[0].position and initial["options"].positional:
+            positional = runtime.library.lookup(pair[0].position)
+        result = self.visit.consume(ticket, current(), *pair, positional_label=positional, **state())
         if not result:
             self.outcome = "snapshot-changed" if pair[0] != pair[1] else "stale-or-ineligible"
             return sequence
+        if result.number:
+            from .context import numbered
+            output = numbered(sequence, result.number, initial["role"])
+            self.outcome = "numbered" if output is not sequence else "no-role-token"
+            return output
         if result.label in sequence:
             self.outcome = "already-spoken"
             return sequence

@@ -399,6 +399,9 @@ class LabelsTests(unittest.TestCase):
         class Dialog:
             __init__ = Mock(return_value=None)
             SetSizerAndFit = Mock()
+            FromDIP = staticmethod(lambda size: size)
+            Bind = Mock()
+            SetAcceleratorTable = Mock()
             Destroy = Mock()
             def ShowModal(self):
                 self_test.assertIs(runtime.dialog, self)
@@ -411,7 +414,8 @@ class LabelsTests(unittest.TestCase):
         buttons = {}
         def button(*args, **kwargs):
             return buttons.setdefault(kwargs["label"], Mock())
-        wx = NS(Dialog=Dialog, VERTICAL=1, ALL=2, EXPAND=4, LEFT=8, RIGHT=16,
+        wx = NS(TE_READONLY=32, TE_MULTILINE=64, NewIdRef=lambda: 42, ACCEL_ALT=1, EVT_MENU=5, EVT_CLOSE=6, AcceleratorTable=Mock(),
+                Dialog=Dialog, VERTICAL=1, ALL=2, EXPAND=4, LEFT=8, RIGHT=16,
                 ID_SAVE=1, ID_CANCEL=2, EVT_BUTTON=3, BoxSizer=Mock(),
                 CheckBox=Mock(), StaticText=Mock(), TextCtrl=Mock(),
                 StdDialogButtonSizer=Mock(), Button=Mock(side_effect=button))
@@ -419,17 +423,18 @@ class LabelsTests(unittest.TestCase):
         gui = NS(mainFrame=Mock(), guiHelper=gui_helper)
         with patch.dict(sys.modules, {"wx": wx, "gui": gui, "gui.guiHelper": gui_helper}):
             callbacks.pop()()
-            helper.addLabeledControl.assert_called_once_with("&Custom name:", wx.TextCtrl, value="Current saved name")
+            helper.addLabeledControl.assert_called_with("&Custom name:", wx.TextCtrl, value="Current saved name")
             helper.addLabeledControl.return_value.SetFocus.assert_called_once_with()
             helper.addLabeledControl.return_value.SelectAll.assert_called_once_with()
             wx.CheckBox.assert_not_called()
             self.assertEqual([call.kwargs["label"] for call in wx.Button.call_args_list],
-                             ["Su&ggest name", "&Save", "Cancel", "&Remove"])
-            # The suggest action neither changes the default nor offers to replace a saved name.
-            buttons["Su&ggest name"].Enable.assert_called_once_with(False)
+                             ["Su&ggest name", "&Save", "Cancel", "&Remove custom label"])
+            # Manual suggestion remains reachable even with a saved name.
+            buttons["Su&ggest name"].Enable.assert_called_once_with(True)
             buttons["Su&ggest name"].SetDefault.assert_not_called()
             buttons["&Save"].SetDefault.assert_called_once_with()
-            self.assertEqual(helper.addLabeledControl.call_count, 1)
+            self.assertEqual(helper.addLabeledControl.call_count, 2)
+            buttons["&Remove custom label"].Enable.assert_called_once_with(True)
         self.assertEqual(len(seen), 1)
         self.assertIsNone(runtime.dialog)
         self.assertEqual(self.lib.lookup(self.capture(self.obj)), "Current saved name")

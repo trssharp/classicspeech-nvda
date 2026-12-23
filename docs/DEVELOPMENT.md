@@ -17,10 +17,23 @@ Development builds are experimental, not stable releases.
 - Use **Custom Labels** in ClassicSpeech General Settings to search, edit, remove,
   import or export saved labels. Import previews changes without overwriting
   existing labels.
-- For eligible unnamed controls, **Suggest name** checks for a Windows label link
-  first, then for nearby accessible text that clearly belongs to the control.
-  Ambiguous clues are left alone. Suggestions are editable and aren't saved until
-  you choose **Save**.
+- Optionally label unnamed desktop controls on focus or during object review.
+  Choose each separately, and optionally announce inferred names as detected.
+  These temporary names are not saved. Returning from the label editor lets
+  ClassicSpeech check the current caption again.
+- Open the editor in **Control information**. Review nearby captions, position
+  and descriptions, press Tab to edit **Custom name**, or Alt+X to return to the
+  information. Clear the name and press Alt+G for **Suggest name**, even if the
+  control already has a name. Cancel keeps the original. Save a blank name or
+  use **Remove custom label** to remove a saved name.
+- **Suggest name** checks Windows label links before nearby accessible text.
+  Ambiguous clues are left for you to review. No screenshots or OCR are used.
+- Optional fallbacks use short descriptions or number unidentified controls.
+  Numbers indicate layout position, not Tab order or the control's action.
+- **Allow positional control identification** lets you save names for some
+  native buttons with missing or duplicate IDs. Use it only in stable groups:
+  if actions swap without a layout change, a name can follow the wrong action.
+  Back up your labels before trying this feature with older builds.
 
 ### Voice Profiles and Token Editor fixes — December 4
 

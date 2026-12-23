@@ -60,27 +60,67 @@ class NativeQuickEditor(unittest.TestCase):
         errors = []
         modal_codes = []
         original = wx.Dialog
-        for save_result in (False, True):
+        for save_result, saved in ((False, False), (True, False), (False, True)):
+            if saved:
+                case.target.native = "btnSubmit"
+                case.session = editor.EditSession(case.runtime, case.target)
             class ProbeDialog(original):
+                def EndModal(dialog, code):
+                    # Windows may restore focus before the nested modal pump unwinds.
+                    if case.runtime.dialog is not dialog or getattr(dialog, "_returningFocus", False) is not True:
+                        errors.append(AssertionError("focus restoration still gated at EndModal"))
+                    return super().EndModal(code)
+
                 def ShowModal(dialog):
                     def during_modal():
                         try:
                             self.assertTrue(dialog.IsModal())
-                            field = next(c for c in dialog.GetChildren() if isinstance(c, wx.TextCtrl))
+                            info, field = [c for c in dialog.GetChildren() if isinstance(c, wx.TextCtrl)]
+                            self.assertTrue(info.IsMultiLine())
+                            self.assertFalse(info.IsEditable())
+                            self.assertIn("\nPosition 2 of 3", info.GetValue())
+                            self.assertTrue(info.HasFocus())
+                            self.assertTrue(info.Navigate())
+                            self.assertTrue(field.HasFocus())
                             suggest = next(c for c in dialog.GetChildren() if c.GetLabel() == "Su&ggest name")
+                            remove = next(c for c in dialog.GetChildren() if c.GetLabel() == "&Remove custom label")
+                            self.assertEqual(remove.IsEnabled(), saved)
+                            self.assertTrue(suggest.IsEnabled())
+                            if saved:
+                                self.assertEqual(field.GetValue(), "Reviewed name")
+                                self.assertTrue(field.Navigate())
+                                self.assertTrue(suggest.HasFocus())
+                                click(suggest)
+                                lookup.assert_not_called()
+                                say.assert_called_once_with("Clear Custom name before requesting a suggestion.")
+                                say.reset_mock()
+                                field.SetFocus()  # End the focused button’s temporary default.
+                                field.ChangeValue("")
                             save = dialog.FindWindowById(wx.ID_SAVE, dialog)
                             cancel = dialog.FindWindowById(wx.ID_CANCEL, dialog)
-                            self.assertEqual([x for x in dialog.GetChildren() if x in (field, suggest, save, cancel)],
-                                             [field, suggest, save, cancel])
+                            self.assertEqual([x for x in dialog.GetChildren() if x in (info, field, suggest, save, cancel, remove)],
+                                             [info, field, suggest, save, cancel, remove])
                             self.assertEqual(dialog.GetDefaultItem(), save)
                             click(suggest)
                             self.assertEqual(field.GetValue(), "Suggested task")
                             self.assertEqual(field.GetSelection(), (0, len("Suggested task")))
-                            self.assertFalse(case.lib.path.exists())
-                            field.ChangeValue("Reviewed name")
+                            self.assertEqual(case.lib.path.exists(), saved)
+                            field.ChangeValue("Unsaved draft" if saved else "Reviewed name")
+                            event = wx.CommandEvent(wx.EVT_MENU.typeId, int(dialog.infoCommand))
+                            dialog.GetEventHandler().ProcessEvent(event)
+                            self.assertTrue(info.HasFocus())
+                            say.assert_called_once_with("Suggested name: Suggested task")
+                            self.assertEqual(field.GetValue(), "Unsaved draft" if saved else "Reviewed name")
                             # Activate the registered toolkit default, or the
                             # stock Cancel command. No OS input or key routing.
-                            click(dialog.GetDefaultItem() if save_result else cancel)
+                            if saved:
+                                # Dispatch wx's Escape hook in-process on the private desktop.
+                                key = wx.KeyEvent(wx.wxEVT_CHAR_HOOK)
+                                key.KeyCode = wx.WXK_ESCAPE
+                                key.SetEventObject(info)
+                                dialog.GetEventHandler().ProcessEvent(key)
+                            else:
+                                click(dialog.GetDefaultItem() if save_result else cancel)
                         except BaseException as error:
                             errors.append(error)
                             if dialog.IsModal():
@@ -97,6 +137,7 @@ class NativeQuickEditor(unittest.TestCase):
                         code = super().ShowModal()
                     finally:
                         deadline.Stop()
+                    self.assertTrue(dialog._returningFocus)
                     modal_codes.append(code)
                     return code
 
@@ -110,22 +151,23 @@ class NativeQuickEditor(unittest.TestCase):
                 with patch.dict(sys.modules, {"gui": gui, "gui.guiHelper": gui_helper}), \
                         patch.object(wx, "Dialog", ProbeDialog), \
                         patch.object(editor, "suggest_name", return_value="Suggested task") as lookup, \
-                        patch.object(editor, "speak_message"):
+                        patch.object(case.session, "opening_fields", return_value=("Position 2 of 3", case.session.prefill)), \
+                        patch.object(editor, "speak_message") as say:
                     editor.show_editor(case.session)
                 if errors:
                     raise errors[0]
                 lookup.assert_called_once()
                 self.assertIsNone(case.runtime.dialog)
-                self.assertEqual(case.lib.path.exists(), save_result)
+                self.assertEqual(case.lib.path.exists(), save_result or saved)
                 main_frame.prePopup.assert_called_once()
                 main_frame.postPopup.assert_called_once()
             finally:
                 frame.Destroy()
                 app.ProcessPendingEvents()
 
-        self.assertEqual(modal_codes, [wx.ID_CANCEL, wx.ID_OK])
+        self.assertEqual(modal_codes, [wx.ID_CANCEL, wx.ID_OK, wx.ID_CANCEL])
         self.assertEqual(Library(case.lib.path.parent).lookup(case.session.selector), "Reviewed name")
-        print(f"wx {wx.version()}: real modal, toolkit default Save, stock Cancel, selection and isolated store; no OS input", flush=True)
+        print(f"wx {wx.version()}: real modal, toolkit default Save, Cancel, Escape hook, selection and isolated store; no OS input", flush=True)
 
 
 if __name__ == "__main__":

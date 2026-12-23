@@ -146,7 +146,7 @@ class CustomLabelsSettingsTests(unittest.TestCase):
     def test_automatic_dependencies_apply_cancel_ok_and_quick_edit(self):
         d = self.open_settings()
         p = d.customLabelsPanel
-        boxes = (p.focusBox, p.reviewBox, p.notifyBox)
+        boxes = (p.focusBox, p.reviewBox, p.notifyBox, p.descriptionBox, p.positionBox, p.numberBox)
         self.assertFalse(any(box.GetValue() or box.IsEnabled() for box in boxes))
         def check(box, value):
             box.SetValue(value)
@@ -157,6 +157,9 @@ class CustomLabelsSettingsTests(unittest.TestCase):
         check(p.focusBox, True)
         self.assertTrue(p.notifyBox.IsEnabled())
         check(p.notifyBox, True)
+        for option in (p.positionBox, p.descriptionBox, p.numberBox):
+            self.assertTrue(option.IsEnabled())
+            check(option, True)
         self.assertTrue(d.onApply(None))
         self.lib.commit(self.selector, "Saved", True)
         check(p.focusBox, False)
@@ -165,13 +168,13 @@ class CustomLabelsSettingsTests(unittest.TestCase):
         self.assertTrue(p.notifyBox.IsEnabled())
         d.onCancel(None)
         fresh = lambda: self.store.Library(self.lib.path.parent).automatic
-        self.assertEqual(vars(fresh()), dict(focus=True, review=False, notify=True))
+        self.assertEqual(vars(fresh()), dict(focus=True, review=False, notify=True, descriptions=True, positional=True, numbers=True))
         d = self.open_settings()
         p = d.customLabelsPanel
         check(p.reviewBox, True)
         check(p.notifyBox, False)
         d.onOK(None)
-        self.assertEqual(vars(fresh()), dict(focus=True, review=True, notify=False))
+        self.assertEqual(vars(fresh()), dict(focus=True, review=True, notify=False, descriptions=True, positional=True, numbers=True))
         d = self.open_settings()
         check(d.customLabelsPanel.focusBox, False)
         d.onClose(Mock())
@@ -656,13 +659,13 @@ if NATIVE:
             self_result = self
             window = open_native()
             panel = window.customLabelsPanel
-            fields = [panel.enabledBox, panel.focusBox, panel.reviewBox, panel.notifyBox, panel.searchBox, panel.appList, panel.labelsList, panel.editBtn,
+            fields = [panel.enabledBox, panel.focusBox, panel.reviewBox, panel.notifyBox, panel.descriptionBox, panel.positionBox, panel.numberBox, panel.searchBox, panel.appList, panel.labelsList, panel.editBtn,
                       panel.removeBtn, panel.importBtn, panel.exportBtn]
             self.assertEqual([child for child in panel.GetChildren() if child in fields], fields)
-            self.assertEqual([child.GetName() for child in fields[4:7]], ["Search labels", "Applications", "Saved labels"])
+            self.assertEqual([child.GetName() for child in fields[7:10]], ["Search labels", "Applications", "Saved labels"])
             self.assertEqual(panel.appList.GetItems(), ["All applications", "Another Product", "Example Product"])
             self.assertFalse(panel.notifyBox.IsEnabled())
-            for option in (panel.focusBox, panel.reviewBox, panel.notifyBox):
+            for option in (panel.focusBox, panel.reviewBox, panel.notifyBox, panel.descriptionBox, panel.positionBox, panel.numberBox):
                 self.assertTrue(option.IsEnabled())
                 option.SetValue(True)
                 emit(option, wx.EVT_CHECKBOX)

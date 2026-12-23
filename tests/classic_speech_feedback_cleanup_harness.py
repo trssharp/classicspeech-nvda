@@ -212,6 +212,14 @@ class FeedbackNavigatorBypassCleanupTests(unittest.TestCase):
         scriptHandler.getCurrentScript = lambda: script_navigatorObject_next
         plugin.processor.should_bypass_literal_review = lambda _sequence: True
         try:
+            literal = ["literal review text"]
+            self.assertEqual(plugin._filterSpeechSequence(literal), literal)
+            original = module.wrap_review_literal_sequence
+            self.addCleanup(setattr, module, "wrap_review_literal_sequence", original)
+            module.wrap_review_literal_sequence = lambda items: ["review profile", *items]
+            self.assertEqual(plugin._filterSpeechSequence(["button"]), ["review profile", "button"])
+            self.assertEqual(plugin._filterSpeechSequence(["button 2"]), ["review profile", "button 2"])
+            scriptHandler.getCurrentScript = lambda: None
             sequence = ["literal review text"]
             result = plugin._filterSpeechSequence(sequence)
             self.assertIs(result, sequence)

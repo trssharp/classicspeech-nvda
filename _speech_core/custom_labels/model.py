@@ -207,6 +207,9 @@ def capture(obj, *, backend=backend_name, safe=safe_context, native_queries=None
 
 
 def validate_selector(value):
+    if isinstance(value, dict) and type(value.get("version")) is int and value["version"] == 3:
+        from .position import validate
+        return validate(value)
     if isinstance(value, dict) and type(value.get("version")) is int and value["version"] == 2:
         from .win32_identity import MAX_DEPTH, stable_id, stable_class
         if set(value) != {"version", "app", "backend", "role", "id", "class", "path"} or value["backend"] != "IAccessible":

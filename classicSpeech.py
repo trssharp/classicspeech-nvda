@@ -1521,13 +1521,13 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
                 self._clear_hotkey_carryover()
                 output = (
                     wrap_review_literal_sequence(speechSequence)
-                    if isReviewCursorLiteral
+                    if isReviewCursorLiteral or isObjectNavigation
                     else speechSequence
                 )
                 self._record_history(rawHistorySequence, output)
                 self._debug_log(
-                    "review cursor literal sequence uses Review profile"
-                    if isReviewCursorLiteral
+                    "literal review or object navigation uses Review profile"
+                    if isReviewCursorLiteral or isObjectNavigation
                     else (
                         "bypass: literal review/caret text after text processing "
                         f"(script={self._current_speech_script_name()}): {speechSequence}"
@@ -1721,7 +1721,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
     )
     def script_labelNavigatorObject(self, gesture):
         from ._speech_core.custom_labels.editor import request_editor
-        request_editor(self, api.getNavigatorObject())
+        request_editor(self, api.getNavigatorObject(), source="review")
 
     def _outside_nvda_core(self, function):
         """Run ``function`` from wx's event loop, never inside NVDA's core queue.

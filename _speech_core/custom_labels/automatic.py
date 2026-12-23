@@ -16,12 +16,16 @@ class Options:
     focus: bool = False
     review: bool = False
     notify: bool = False
+    descriptions: bool = False
+    positional: bool = False
+    numbers: bool = False
 
 
 @dataclass(frozen=True)
 class Presentation:
     label: str
     notify: bool
+    number: int = 0
 
     def properties(self, props):
         """Use a speech-only copy, never NVDA's cached object properties."""
@@ -39,7 +43,8 @@ class Presentation:
 def _eligible(source, *, options, enabled, safe, protected, role, native, saved):
     return (enabled and safe and not protected and role in TARGET_ROLES
             and native in (None, "") and saved in (None, "")
-            and ((source == "focus" and options.focus) or (source == "review" and options.review)))
+            and ((source == "focus" and options.focus) or (source == "review" and options.review)
+                 or (options.positional and role == "BUTTON" and source in ("focus", "review"))))
 
 
 class Visit:
@@ -58,7 +63,7 @@ class Visit:
         self._pending = (ticket, obj, source, state["role"], state["options"])
         return ticket
 
-    def consume(self, ticket, current, before, after, **state):
+    def consume(self, ticket, current, before, after, *, positional_label=None, **state):
         """Recheck current eligibility and two independently captured snapshots."""
         pending = self._pending
         if pending is None or ticket is not pending[0]:
@@ -71,9 +76,23 @@ class Visit:
         try:
             if before is None or before != after:
                 return None
+            if positional_label and options.positional and before.position:
+                return Presentation(positional_label, False)
+            if not getattr(options, source):
+                return None
             label = candidate(before)
             if label:
                 return Presentation(label, options.notify)
+            if options.descriptions and before.description:
+                from .suggestions import caption
+                description = caption(before.description)
+                if description:
+                    return Presentation(description, options.notify)
+            if options.numbers:
+                from .context import ordinal
+                position = ordinal(before)
+                if position:
+                    return Presentation("", False, position)
         except Exception:
             # Do not log potentially sensitive provider data.
             pass

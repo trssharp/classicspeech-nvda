@@ -76,7 +76,22 @@ Try explicit native label relationships before spatial guessing: current NVDA ex
 
 Keep geometry in the suggestion algorithm, never in durable control identity; moved windows must not retarget a saved name. Keep the manual label, inferred candidate and candidate provenance distinct. Preserve native names and manual labels; initially require confirmation before persisting a suggestion. Abstain on ambiguous candidates, and revalidate asynchronous results against the original control/request before presenting or saving them. OCR reads text, not an icon's semantic action. Qualify locale/RTL, scaling, occlusion, wrong groups and competing labels; establish protected-context, Screen Curtain and capture-privacy policy before adding screenshot/OCR behavior.
 
-### Suggestion implementation and evidence
+### Optional non-visual fallbacks
+
+A left-aligned caption above a wider field needs two more rows with matching
+control dimensions, column and vertical gap. Only geometry corroborates the
+pattern. Ambiguity and intervening controls veto it. Description and numbering
+are separate opt-ins, not persistent name getters. Context is requested manually.
+
+Positional records are a deliberate exception to stable child ID requirements,
+not a relaxation of the overlay. Require a stable parent path and a homogeneous
+native button-class group, bounded to 2–24 non-overlapping rectangles. Compare
+parent size, local rectangles, sibling order and IDs. Check native client role,
+state, name and the layout again before use. Never claim action equivalence.
+Tests use hidden WinForms providers with HWND visibility bypassed and a relaxed
+worker deadline, not audible NVDA timing evidence. No graphics or OCR.
+
+## Suggestion implementation and evidence
 
 [IBM's 1995 Screen Reader/2 accessibility guidance, §1.3.1](https://www.os2site.com/sw/mmedia/misc/ibmscreenreader_2.txt)
 recommended placing static prompts immediately above or to the left of the

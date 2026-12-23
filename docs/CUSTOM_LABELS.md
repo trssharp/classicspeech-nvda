@@ -14,6 +14,16 @@ controls during review**. Either makes **Announce when a label is inferred** ava
 All three default off. Apply or OK commits these preferences with the library; export
 excludes them. Object navigation, not line/character review, triggers review inference.
 Names are transient: “Submit, button” or, with notifications, “button, Submit detected”.
+Three additional options start off. **Use control descriptions when no label is available**
+tries short button-family help after captions. **Number unidentified controls**
+uses the visible eligible control position within the immediate parent, from top
+then left, not tab order. Both follow the automatic focus/review switches.
+**Allow positional control identification** independently allows speech-only saved
+names for unnamed native push buttons with missing or duplicate IDs in stable
+button groups. The editor warns that a name follows a position, not the action.
+A changed group layout stops matching; swapped actions with identical geometry
+and IDs cannot be detected. Turn the option off to ignore these names.
+
 The next Tab stop is **Search labels**, then **Applications** (All applications first, then
 by product name), **Saved labels**, **Edit**, and **Remove**. Search matches saved
 names case-insensitively within the selected application scope. The list names
@@ -30,27 +40,36 @@ in NVDA Input Gestures. Each checks its target without writing and speaks a
 reason rather than opening an editor if the target isn't eligible.
 
 The editor retains the original target across dialog focus changes. Focus starts
-in **Custom name**, with the stored custom name selected even while labels are
-disabled, or the current native name selected if there is no stored name. Save
-and Remove recheck the target and preserve the latest global enable setting.
-Remove or saving an empty or whitespace-only field deletes the record and restores
-the current native name; Cancel changes nothing. If the visible record changes
+in **Control information**, a read-only multiline field. Tab once to **Custom name**.
+The saved or native name is selected for editing, even when labels are disabled.
+Save and **Remove custom label** recheck the target and preserve the global setting.
+Removing a label or saving a blank or whitespace-only field deletes the record and restores
+the current native name; Cancel changes nothing. When focus returns during
+editor dismissal, the normal focus lookup runs again. No inferred name is
+retained for the lifetime of a window. If the visible record changes
 while the dialog is open, reopen the editor rather than overwriting it. Failures
 speak through ClassicSpeech message priority and leave the library unchanged.
 Deferred callbacks become inert after plugin unload.
 
 ### Suggest a name in the quick editor
 
-For reliably identified unnamed desktop buttons, check boxes, radio buttons,
+For reliably identified desktop buttons, check boxes, radio buttons,
 plain single-line or multiline edit fields, combo boxes, lists, trees, sliders,
 spin buttons, progress bars and tab controls,
 **Suggest name** can help. Open the usual **Label focused control** or **Label
 navigator object** editor and activate **Suggest name** while **Custom name** is
-empty. The button is unavailable when the control already has a native name or
-saved custom name. It never replaces anything you have typed. If ClassicSpeech
+empty. For an existing native or saved name, clear the field first, then press
+Alt+G. Clearing the field alone does not remove a saved label. Cancel keeps the
+original; saving a blank field removes a saved label. If ClassicSpeech
 finds a reliable candidate, it speaks it and returns focus to **Custom name**
 with the suggestion selected, ready to edit. Otherwise it leaves the field
 unchanged. Choose **Save** to keep the result or **Cancel** to discard it.
+
+If automatic labeling is enabled for the invoked command, a fresh suggestion may
+already be selected. Alt+X returns to **Control information** without changing
+what you typed. The editor uses one bounded lookup for context and prefill. On
+eligible unnamed controls it includes available group, position, neighbors,
+nearby captions and short descriptions. Ambiguous captions are clues, not names.
 
 ClassicSpeech tries an explicit provider `LabeledBy`/labeled-by relationship
 first, but only accepts safe static text in the control's immediate container
@@ -62,7 +81,7 @@ named controls count). An intervening item, ambiguity, observed provider changes
 or broken access leads to no suggestion, not a second guess. There is no OCR,
 screen capture, background scan, or network use. It does not read values or
 document fields or log candidates. A caption becomes a custom name only if you
-save it; no text, rectangles, or transient provider IDs become matching criteria.
+save it. Captions never become matching criteria.
 
 See [implementation and evidence](CUSTOM_LABELS_RESEARCH.md#suggestion-implementation-and-evidence)
 for provider bounds and qualification limits.
@@ -205,7 +224,10 @@ write occurs for an unchanged candidate. A failed replacement changes neither
 runtime nor the file, and Apply can be retried.
 
 No PIDs,
-HWNDs, runtime IDs, coordinates, values or text dumps are serialized. Native name
+HWNDs, runtime IDs, absolute screen coordinates, values or text dumps are serialized.
+Version 3 positional records and their exports include group dimensions, relative
+rectangles, sibling order and IDs. Older builds may reject the extended library;
+back up before switching versions. Native name
 is not an identity field and is editable prefill only; the text is stored only
 if explicitly saved as the custom name.
 
@@ -232,7 +254,7 @@ before identity traversal. The name-only overlay uses NVDA AutoPropertyType with
 changes. With no applicable override, the next native getter is called directly
 so remove, disable and unload restore the current native name. No disk or parent
 traversal occurs in the getter. Changes take effect for existing overlay objects.
-The first saved target receives an instance-only overlay composition, matching
+Except for speech-only positional names, the first saved target receives an instance-only overlay composition, matching
 NVDA's dynamic class approach; `obj.name` is never assigned. Other already-existing
 objects that took the no-label-app fast path acquire overlays when reconstructed.
 

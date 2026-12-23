@@ -63,7 +63,12 @@ class CustomLabelsPanel(wx.Panel):
         self.focusBox = wx.CheckBox(self, label=_("Automatically label unnamed controls on &focus"))
         self.reviewBox = wx.CheckBox(self, label=_("Automatically label unnamed controls during &review"))
         self.notifyBox = wx.CheckBox(self, label=_("Announce when a label is &inferred"))
-        for box in (self.focusBox, self.reviewBox, self.notifyBox):
+        self.descriptionBox = wx.CheckBox(self, label=_("Use control &descriptions when no label is available"))
+        self.positionBox = wx.CheckBox(self, label=_("Allow &positional control identification"))
+        self.numberBox = wx.CheckBox(self, label=_("&Number unidentified controls"))
+        self._options = (self.focusBox, self.reviewBox, self.notifyBox, self.descriptionBox,
+                         self.positionBox, self.numberBox)
+        for box in self._options:
             layout.Add(box, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM | wx.EXPAND, 8)
         self.searchBox, _search_caption = self._labeled(layout, _("Search labels"), wx.TextCtrl)
         self.appList, _app_caption = self._labeled(
@@ -92,7 +97,7 @@ class CustomLabelsPanel(wx.Panel):
         self.SetSizer(layout)
         self._rebase()
 
-        for box in (self.enabledBox, self.focusBox, self.reviewBox, self.notifyBox):
+        for box in (self.enabledBox, *self._options):
             box.Bind(wx.EVT_CHECKBOX, self._on_option)
         self.searchBox.Bind(wx.EVT_TEXT, self._on_search)
         self.appList.Bind(wx.EVT_LISTBOX, lambda event: self._rebuild_labels())
@@ -146,6 +151,9 @@ class CustomLabelsPanel(wx.Panel):
         self.focusBox.SetValue(self._automatic.focus)
         self.reviewBox.SetValue(self._automatic.review)
         self.notifyBox.SetValue(self._automatic.notify)
+        self.descriptionBox.SetValue(self._automatic.descriptions)
+        self.positionBox.SetValue(self._automatic.positional)
+        self.numberBox.SetValue(self._automatic.numbers)
         self._records = {canonical(r["selector"]): r for r in library.data["records"]} if library else {}
         self._edits = {}
         self._imports = {}
@@ -181,6 +189,8 @@ class CustomLabelsPanel(wx.Panel):
                 title = _("{name} — {app}, {role}").format(
                     name=label, app=self._app_display[selector["app"]], role=_role_name(selector["role"]),
                 )
+                if selector.get("version") == 3:
+                    title += _(", position {slot}").format(slot=selector["slot"])
                 rows.append((label.casefold(), title, key))
         rows.sort(key=lambda row: (row[0], row[1].casefold(), row[2]))
         duplicates = Counter(title.casefold() for _folded, title, _key in rows)
@@ -231,7 +241,9 @@ class CustomLabelsPanel(wx.Panel):
         active = not reason and self.enabledBox.GetValue()
         self.focusBox.Enable(active)
         self.reviewBox.Enable(active)
-        self.notifyBox.Enable(active and (self.focusBox.GetValue() or self.reviewBox.GetValue()))
+        self.positionBox.Enable(active)
+        for box in (self.notifyBox, self.descriptionBox, self.numberBox):
+            box.Enable(active and (self.focusBox.GetValue() or self.reviewBox.GetValue()))
         self.editBtn.Enable(can_edit)
         self.removeBtn.Enable(can_edit)
         self.importBtn.Enable(not reason)
@@ -399,7 +411,7 @@ class CustomLabelsPanel(wx.Panel):
                  if key not in self._imports}
         additions = [dict(record, label=self._edits.get(key, record["label"]))
                      for key, record in self._imports.items() if self._edits.get(key, record["label"]) is not None]
-        automatic = Options(self.focusBox.GetValue(), self.reviewBox.GetValue(), self.notifyBox.GetValue())
+        automatic = Options(*(box.GetValue() for box in self._options))
         if automatic == self._automatic:
             automatic = None
         if enabled is None and not edits and not additions and automatic is None:

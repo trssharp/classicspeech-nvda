@@ -4,7 +4,7 @@ import math
 from time import monotonic
 
 from .model import _uia_adapter
-from .suggestions import MAX_ITEMS, Item, Snapshot, _pair, caption
+from .suggestions import MAX_ITEMS, Item, Snapshot, _pair, _above, caption
 from .win32_identity import NativeQueries, stable_class
 
 _SCAN_SECONDS = 0.35
@@ -37,6 +37,15 @@ def _unnamed(name):
 
 
 class Reader:
+    # Only the explicit editor request may accept an already named target.
+    manual_name = ""
+
+    def _target_name_ok(self, target):
+        name = self.name(target)
+        if self.manual_name:
+            return isinstance(name, str) and name == self.manual_name
+        return _unnamed(name)
+
     def __init__(self):
         self.deadline = monotonic() + _SCAN_SECONDS
 
@@ -45,7 +54,21 @@ class Reader:
             raise TimeoutError("Suggestion scan budget expired")
 
     def snapshot(self):
-        return _snapshot(self)
+        from dataclasses import replace
+        from .suggestions import candidate
+        snap = _snapshot(self)
+        if getattr(self, "descriptions", False) and not candidate(snap):
+            try:
+                description = caption(self.description(self.target))
+                if description and len(description) <= 120:
+                    snap = replace(snap, description=description)
+            except Exception:
+                pass
+        if getattr(self, "context", False) and snap.rows:
+            group = caption(self.group(self.parent(self.target)))
+            snap = replace(snap, neighbors=tuple(self.neighbors), group=group if group and len(group) <= 80 else None)
+        self.check_budget()
+        return snap
 
 
 def _snapshot(provider):
@@ -72,6 +95,7 @@ def _snapshot(provider):
     if not _inside(target_rect, container_rect):
         raise ValueError("Clipped target")
     rows = []
+    provider.neighbors = []
     seen = set()
     child = provider.first(container)
     while child:
@@ -88,8 +112,14 @@ def _snapshot(provider):
         rect = provider.rect(child) if kind != "hidden" else None
         # Only request a name for eligible, locally aligned static text.
         text = None
-        if kind == "text" and _inside(rect, container_rect) and _pair(target_rect, rect):
+        if kind == "text" and _inside(rect, container_rect) and (_pair(target_rect, rect) or _above(target_rect, rect)):
             text = caption(provider.name(child))
+        if getattr(provider, "context", False) and kind == "control" and rect:
+            # Only named non-input buttons. Never request text, values or selections.
+            if key != target_key and provider.action(child) and _inside(rect, container_rect):
+                name = caption(provider.name(child))
+                if name and len(name) <= 80:
+                    provider.neighbors.append((key, name))
         rows.append(Item(key, kind, rect, text))
         child = provider.next(child)
     if not any(row == Item(target_key, "control", target_rect) for row in rows):
@@ -169,7 +199,7 @@ class UIAReader(Reader):
         u = self.u
         return (self._owner(target) and self.raw(target, u.UIA_ControlTypePropertyId) in self.types
                 and self.kind(target) == "control" and self._flag(target, u.UIA_IsEnabledPropertyId)
-                and _unnamed(self.name(target)))
+                and self._target_name_ok(target))
 
     def container_ok(self, container):
         return self._owner(container) and not self._flag(container, self.u.UIA_IsOffscreenPropertyId)
@@ -180,6 +210,19 @@ class UIAReader(Reader):
         if value is None or value == self.handler.reservedNotSupportedValue:
             return None
         return value.QueryInterface(u.IUIAutomationElement)
+
+    def group(self, element):
+        u = self.u
+        if (self.raw(element, u.UIA_ControlTypePropertyId) == u.UIA_GroupControlTypeId
+                and not self._flag(element, u.UIA_IsPasswordPropertyId)):
+            return self.name(element)
+
+    def action(self, element):
+        return self.raw(element, self.u.UIA_ControlTypePropertyId) in self.types[:4]
+
+    def description(self, element):
+        if self.action(element):
+            return element.getCurrentPropertyValueEx(self.u.UIA_HelpTextPropertyId, True)
 
     def name(self, element):
         return self.raw(element, self.u.UIA_NamePropertyId)
@@ -278,7 +321,7 @@ class MSAAReader(Reader):
         role, state = self._properties(target)
         return (role == getattr(self, "expected_role", role) and role in self.types
                 and not state & (self.ole.STATE_SYSTEM_UNAVAILABLE | self.ole.STATE_SYSTEM_PROTECTED)
-                and self.kind(target) == "control" and _unnamed(self.name(target)))
+                and self.kind(target) == "control" and self._target_name_ok(target))
 
     def container_ok(self, container):
         return bool(self.visible(container))
@@ -316,6 +359,19 @@ class MSAAReader(Reader):
         # Only Reader.snapshot can read a caption, after checking exact native
         # parent/process membership and the actual OBJID_CLIENT role/state.
         return hwnd
+
+    def group(self, hwnd):
+        role, state = self._properties(hwnd)
+        if role == self.ole.ROLE_SYSTEM_GROUPING and not state & self.ole.STATE_SYSTEM_PROTECTED:
+            return self.name(hwnd)
+
+    def action(self, hwnd):
+        role, state = self._properties(hwnd)
+        return role in self.types[:4] and not state & self.ole.STATE_SYSTEM_PROTECTED
+
+    def description(self, hwnd):
+        if self.action(hwnd):
+            return self.client(hwnd).accDescription(0)
 
     def name(self, hwnd):
         return self.client(hwnd).accName(0)

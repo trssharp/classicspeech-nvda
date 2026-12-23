@@ -184,6 +184,16 @@ class UiaProvider(unittest.TestCase):
         with patch.object(suggestions, "_reader", return_value=self.reader.snapshot):
             return suggestions.suggest(self.target, {"backend": "UIA"})
 
+    def test_named_provider_requires_exact_manual_name_and_safe_target(self):
+        self.target.props["Name"] = "btnSubmit"
+        selector = {"backend": "UIA"}
+        with patch("_speech_core.custom_labels.suggestion_providers.UIAReader", return_value=self.reader):
+            self.assertIsNone(suggestions.suggest(self.target, selector))
+            self.assertIsNone(suggestions.suggest(self.target, selector, "changed"))
+            self.assertEqual(suggestions.suggest(self.target, selector, "btnSubmit"), "Proceed")
+            self.target.props["IsPassword"] = True
+            self.assertIsNone(suggestions.suggest(self.target, selector, "btnSubmit"))
+
     def test_more_desktop_targets_and_never_values(self):
         for native, role in (("Edit", "EDITABLETEXT"), ("ComboBox", "COMBOBOX"), ("List", "LIST"),
                              ("Tree", "TREEVIEW"), ("Slider", "SLIDER"), ("Spinner", "SPINBUTTON"),
@@ -278,6 +288,26 @@ class ConnectedSpeech(EditorFixture):
     def speak(self):
         return self.speech.getObjectSpeech(self.target, self.reason)
 
+    def test_focus_return_before_modal_unwinds_rechecks_the_current_caption(self):
+        self.lib.commit_batch(True, {}, automatic=self.options(focus=True, review=True, notify=True))
+        self.assertEqual(self.speak(), self.native + ["Proceed detected"])
+        self.runtime.dialog = NS(_returningFocus=False)
+        self.assertIs(self.speak(), self.native)
+        self.assertEqual(self.arrivals.outcome, "editor-open")
+        self.arrivals.read.assert_called_once()
+        self.runtime.dialog._returningFocus = True
+        self.arrivals.navigator(self.target, False)
+        self.assertIs(self.speak(), self.native)
+        changed = suggestions.Snapshot(12, 4, "Pause", (), 27)
+        self.arrivals.read.return_value = (changed, changed)
+        self.assertEqual(self.speak(), self.native + ["Pause detected"])
+        self.target.states = {"PROTECTED"}
+        self.assertIs(self.speak(), self.native)
+        self.target.states = set()
+        self.target.native = "Saved name"
+        self.assertIs(self.speak(), self.native)
+        self.assertEqual(self.arrivals.read.call_count, 2)
+
     def test_public_current_object_query_only_and_restore(self):
         from _speech_core.custom_labels.arrivals import Arrivals
         self.arrivals.close()
@@ -320,6 +350,35 @@ class ConnectedSpeech(EditorFixture):
                 with patch.object(target, field, value), self.assertRaisesRegex(provider.Rejected, why):
                     provider.describe(target, review=True)
 
+    def test_description_then_number_without_changing_native_cache(self):
+        self.lib.commit_batch(True, {}, automatic=self.options(focus=True, numbers=True, descriptions=True))
+        self.enterContext(patch.dict(sys.modules, {"controlTypes": NS(Role={"BUTTON": NS(displayString="button")})}))
+        self.native = [self.marker, "button"]
+        rows = (item(1, box(200, 30)), item(2, box(20, 30)), item(3, box(110, 30)))
+        plain = suggestions.Snapshot(3, 8, None, rows)
+        self.arrivals.read.return_value = (plain, plain)
+        self.assertEqual(self.speak(), [self.marker, "button 2"])
+        self.runtime.dialog = NS(_returningFocus=True)
+        self.assertEqual(self.speak(), [self.marker, "button 2"])
+        described = suggestions.Snapshot(3, 8, None, rows, description="Pause playback")
+        self.arrivals.read.return_value = (described, described)
+        self.assertEqual(self.speak(), [self.marker, "Pause playback", "button"])
+        self.arrivals.read.return_value = (plain, described)
+        self.assertIs(self.speak(), self.native)
+        self.assertEqual(self.target._speakObjectPropertiesCache["name"], "")
+
+    def test_ambiguous_clues_report_direction_but_never_choose_by_guess(self):
+        from _speech_core.custom_labels.context import surroundings
+        rows = (item(1, box(90, 30)), item(2, box(20, 30), kind="text", text="Back"),
+                item(3, box(160, 30), kind="text", text="Forward"),
+                item(4, box(240, 30), kind="protected-control", text="Secret"))
+        snapshot = suggestions.Snapshot(1, 7, None, rows)
+        self.assertIsNone(suggestions.candidate(snapshot))
+        report = surroundings(snapshot)
+        self.assertIn("Left: Back", report)
+        self.assertIn("Right: Forward", report)
+        self.assertNotIn("Secret", report)
+
     def test_focus_review_following_and_unload(self):
         self.assertIs(self.speak(), self.native)
         self.arrivals.read.assert_not_called()
@@ -352,6 +411,7 @@ class ConnectedSpeech(EditorFixture):
     def test_msaa_client_reuse_is_scoped_to_one_snapshot_even_on_failure(self):
         from _speech_core.custom_labels import suggestion_providers as providers
         reader = object.__new__(providers.MSAAReader)
+        providers.Reader.__init__(reader)
         factory = reader.client = Mock(side_effect=lambda hwnd: object())
         def scan(provider):
             client = provider.client(12)
@@ -401,14 +461,60 @@ class ConnectedSpeech(EditorFixture):
 
 
 class EditorTransaction(EditorFixture):
+    def test_context_and_prefill_never_commit(self):
+        from _speech_core.custom_labels.automatic import Options
+        rows = (item(1, box(0, 0)), item(2, box(100, 0)), item(3, box(200, 0)))
+        snap = suggestions.Snapshot(2, 4, None, rows, description="Pause", group="Playback",
+                                    neighbors=((1, "Previous"), (3, "Next")))
+        reader = Mock()
+        reader.snapshot.return_value = snap
+        with patch.object(suggestions, "_reader", return_value=reader.snapshot):
+            with patch.object(self.session, "_details", return_value=snap):
+                self.assertFalse(self.session.opening_fields()[0])
+                self.runtime.dialog = None
+                report, name = self.session.opening_fields()
+                self.assertFalse(name)
+                for part in ("Group: Playback", "Position 2 of 3", "Previous", "Next", "Description: Pause"):
+                    self.assertIn(part, report)
+                self.assertIn("\nPosition 2 of 3", report)
+                self.lib.commit_batch(True, {}, automatic=Options(focus=True, descriptions=True))
+                self.assertEqual(self.session.opening_fields(), (report, "Pause"))
+                self.assertFalse(self.lib.lookup(self.session.selector))
+                self.runtime.close()
+                self.assertFalse(any(self.session.opening_fields()))
+
+    def test_repeated_left_aligned_fields_only(self):
+        rows = []
+        for i in range(3):
+            rows.extend([item(i, box(10, 80*i+24, 220)),
+                         item(i+4, box(10, 80*i, 60, 20), kind="text", text="Prompt " + str(i))])
+        self.assertEqual(suggestions.choose(1, rows), "Prompt 1")
+        self.assertIsNone(suggestions.choose(1, rows[:4]))
+        self.assertIsNone(suggestions.choose(1, rows + [item(9, box(10, 80, 60, 20), kind="text", text="Other")]))
+
     def test_suggest_is_read_only_until_explicit_save(self):
         with patch.object(editor, "suggest_name", return_value="Start task") as lookup, patch.object(editor, "speak_message"):
             self.assertEqual(self.session.suggest(self.dialog), "Start task")
-            lookup.assert_called_once_with(self.target, self.session.selector)
+            lookup.assert_called_once_with(self.target, self.session.selector, "")
             self.assertFalse(self.lib.path.exists())
             self.assertEqual(self.lib.lookup(self.session.selector), "")
             self.assertTrue(self.session.commit("Edited by user"))
         self.assertEqual(Library(self.lib.path.parent).lookup(self.session.selector), "Edited by user")
+
+    def test_manual_suggestion_preserves_saved_name_and_rechecks_record(self):
+        self.target.native = "btnSubmit"
+        self.lib.commit(self.session.selector, "Original", True)
+        session = editor.EditSession(self.runtime, self.target)
+        self.assertTrue(session.can_suggest)
+        with patch.object(session, "_details") as scan:
+            self.assertEqual(session.opening_fields(), ("", "Original"))
+            scan.assert_not_called()
+        with patch.object(editor, "suggest_name", return_value="Submit") as lookup:
+            self.assertEqual(session.suggest(self.dialog), "Submit")
+            lookup.assert_called_once_with(self.target, session.selector, "btnSubmit")
+            self.assertEqual(Library(self.lib.path.parent).lookup(session.selector), "Original")
+            lookup.side_effect = lambda *args: self.lib.commit(session.selector, "New", True) or "Submit"
+            self.assertIsNone(session.suggest(self.dialog))
 
     def test_no_scan_at_all_for_native_override_or_disposed_editor(self):
         with patch.object(editor, "suggest_name") as lookup:
@@ -445,6 +551,9 @@ class ModalEditor(EditorFixture):
             def __init__(self, *args, **kwargs):
                 self.modal = True
 
+            FromDIP = staticmethod(lambda size: size)
+            Bind = Mock()
+            SetAcceleratorTable = Mock()
             IsModal = lambda self: self.modal
             IsBeingDeleted = lambda self: False
             SetSizerAndFit = Mock()
@@ -467,7 +576,8 @@ class ModalEditor(EditorFixture):
         helper.addLabeledControl.return_value = custom
         gui_helper = NS(BoxSizerHelper=lambda *a, **kw: helper)
         gui = NS(mainFrame=Mock(), guiHelper=gui_helper)
-        wx = NS(Dialog=Dialog, Button=button, IsMainThread=lambda: True, BoxSizer=Mock(),
+        wx = NS(TE_READONLY=32, TE_MULTILINE=64, NewIdRef=lambda: 42, ACCEL_ALT=1, EVT_MENU=5, EVT_CLOSE=6, AcceleratorTable=Mock(),
+                Dialog=Dialog, Button=button, IsMainThread=lambda: True, BoxSizer=Mock(),
                 StdDialogButtonSizer=Mock(), StaticText=Mock(), TextCtrl=Mock(),
                 ID_SAVE=1, ID_CANCEL=2, ID_OK=3, EVT_BUTTON=4, VERTICAL=1, ALL=2, EXPAND=4, LEFT=8, RIGHT=16)
         self.runtime.dialog = None

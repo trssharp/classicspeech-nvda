@@ -27,6 +27,10 @@ class Snapshot:
     explicit: str | None
     rows: tuple[Item, ...]
     relation: object = None
+    description: str | None = None
+    position: dict | None = None
+    neighbors: tuple = ()
+    group: str | None = None
 
 
 def caption(value):
@@ -91,6 +95,42 @@ def _rank(origin, choices):
     return hits[0]
 
 
+def _above(field, prompt):
+    if not field or not prompt:
+        return False
+    x, y, w, h = field
+    a, b, width, height = prompt
+    return abs(x - a) <= 3 and width <= w and 0 <= y - b - height <= 12
+
+
+def _column(target, controls, rows):
+    # A short, left-aligned caption above a wide field needs two corroborating
+    # rows. Peer geometry suffices; never read their text to prove the pattern.
+    if not target.rect:
+        return None
+    x, y, w, h = target.rect
+    evidence = {}
+    texts = [r for r in rows if r.kind == "text" and r.rect]
+    for field in controls:
+        if field.kind != "control" or not field.rect or (field.rect[0], *field.rect[2:]) != (x, w, h):
+            continue
+        matches = [r for r in texts if _above(field.rect, r.rect)]
+        if len(matches) != 1:
+            continue
+        clue = matches[0]
+        bottom = _edges(clue.rect)[3]
+        if any(other is not field and (_above(other.rect, clue.rect) or _pair(other.rect, clue.rect))
+               for other in controls):
+            continue
+        if _clear(field, clue, (x, bottom, x + w, field.rect[1]), rows):
+            evidence[field.key] = (field.rect[1] - bottom, clue)
+    if target.key in evidence:
+        gap, clue = evidence[target.key]
+        if sum(g == gap for g, _ in evidence.values()) >= 3:
+            return caption(clue.text)
+    return None
+
+
 def choose(target_key, rows):
     if len(rows) > MAX_ITEMS or len({row.key for row in rows}) != len(rows):
         return None
@@ -100,7 +140,9 @@ def choose(target_key, rows):
         return None
     first = _rank(target, (row for row in rows if row.kind == "text" and caption(row.text)))
     if first is None:
-        return None
+        if any(row.kind == "text" and _pair(target.rect, row.rect) for row in rows):
+            return None
+        return _column(target, controls, rows)
     (_, corridor), clue = first
     owner = _rank(clue, controls)
     if owner is None or owner[1] is not target or not _clear(target, clue, corridor, rows):
@@ -108,13 +150,16 @@ def choose(target_key, rows):
     return caption(clue.text)
 
 
-def _reader(target, backend):
+def _reader(target, backend, manual_name=""):
     from .suggestion_providers import MSAAReader, UIAReader
     if backend == "UIA":
-        return UIAReader(target).snapshot
-    if backend == "IAccessible":
-        return MSAAReader(target).snapshot
-    raise ValueError("Unqualified suggestion backend")
+        reader = UIAReader(target)
+    elif backend == "IAccessible":
+        reader = MSAAReader(target)
+    else:
+        raise ValueError("Unqualified suggestion backend")
+    reader.manual_name = manual_name
+    return reader.snapshot
 
 
 def candidate(before):
@@ -122,10 +167,10 @@ def candidate(before):
     return caption(before.explicit) if before.explicit is not None else choose(before.target, before.rows)
 
 
-def suggest(target, selector):
+def suggest(target, selector, manual_name=""):
     """Called synchronously from the quick editor's native button handler only."""
     try:
-        read = _reader(target, selector["backend"])
+        read = _reader(target, selector["backend"], manual_name)
         before = read()
         result = candidate(before)
         if result is not None and read() == before:

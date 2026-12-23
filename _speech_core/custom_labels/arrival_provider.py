@@ -92,7 +92,8 @@ def _uia(target, key, control_type):
     return None
 
 
-def _snapshots(description):
+def _snapshots(description, options=None, position_app=None, only_saved=False, *, context=False):
+    position = None
     kind, hwnd, pid, key, detail, *review_role = description
     target = SimpleNamespace(windowHandle=hwnd, processID=pid)
     if kind == "UIA":
@@ -106,7 +107,16 @@ def _snapshots(description):
         try:
             capture_path(target)
         except ValueError:
-            raise Rejected("msaa-native-path") from None
+            if not position_app:
+                raise Rejected("msaa-native-path") from None
+            from .position import identify
+            try:
+                position = identify(target, position_app)
+            except ValueError:
+                raise Rejected("msaa-unsafe-layout") from None
+            review_role = ["BUTTON"]
+        if only_saved and not position:
+            return None
         target.IAccessibleObject = oleacc.AccessibleObjectFromWindow(hwnd, -4)
         if review_role:
             expected = getattr(oleacc, "ROLE_SYSTEM_" + _REVIEW_CLASSES[review_role[0]][1])
@@ -120,18 +130,26 @@ def _snapshots(description):
     else:
         return None
     if reader is not None:
+        reader.context = context
+        reader.descriptions = context or bool(options and options.descriptions and not only_saved)
         before = reader.snapshot()
-        if candidate(before):
-            return before, reader.snapshot()
+        if context or position or candidate(before) or before.description or (options and options.numbers):
+            after = reader.snapshot()
+            if position:
+                from dataclasses import replace
+                if identify(target, position_app) != position:
+                    raise Rejected("msaa-layout-changed")
+                before, after = (replace(s, position=position) for s in (before, after))
+            return before, after
     return None
 
 
-def collect(description):
+def collect(description, options=None, position_app=None, only_saved=False, *, context=False):
     import comtypes
     comtypes.CoInitializeEx(comtypes.COINIT_MULTITHREADED)
     try:
         try:
-            return _snapshots(description)
+            return _snapshots(description, options, position_app, only_saved, context=context)
         except Rejected as error:
             return Rejected(error.args[0])
         except Exception:

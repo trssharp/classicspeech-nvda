@@ -46,7 +46,7 @@ def validate(data):
         raise ValueError("Unsupported library schema")
     if "automatic" in data:
         flags = data["automatic"]
-        if (not isinstance(flags, dict) or set(flags) != {"focus", "review", "notify"}
+        if (not isinstance(flags, dict) or set(flags) not in ({"focus", "review", "notify"}, set(vars(Options())))
                 or any(type(v) is not bool for v in flags.values())):
             raise ValueError("Invalid automatic label settings")
     records = data["records"]
@@ -104,7 +104,8 @@ class Library:
 
     def _reindex(self):
         self.index = {canonical(r["selector"]): r["label"] for r in self.data["records"]}
-        self.apps = {r["selector"]["app"] for r in self.data["records"]}
+        self.apps = {r["selector"]["app"] for r in self.data["records"] if r["selector"]["version"] != 3}
+        self.position_apps = {r["selector"]["app"] for r in self.data["records"] if r["selector"]["version"] == 3}
 
     @property
     def enabled(self):
