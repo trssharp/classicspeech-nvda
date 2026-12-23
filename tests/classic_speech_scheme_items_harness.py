@@ -54,9 +54,11 @@ def _install_real_control_types():
 	for name in [n for n in sys.modules if n == "controlTypes" or n.startswith("controlTypes.")]:
 		del sys.modules[name]
 	source = str(nvda_harness.NVDA_SOURCE)
-	if source not in sys.path:
-		sys.path.insert(0, source)
-	import controlTypes
+	# Only load the real control vocabulary. Do not leak the reference source
+	# into later plugin imports (e.g. the Windows-only NVDAObjects package).
+	from unittest.mock import patch
+	with patch.object(sys, "path", [source, *sys.path]):
+		import controlTypes
 
 	return nvda_harness, controlTypes
 
