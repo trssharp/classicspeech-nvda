@@ -40,6 +40,35 @@ class Presentation:
         return [*sequence, _("{label} detected").format(label=self.label)]
 
 
+def spoken_button_description(sequence, name, description, notify):
+    """Reorder only a complete button announcement, not text or command fragments."""
+    import unicodedata
+    from .suggestions import caption
+    if name is not None and (not isinstance(name, str) or len(name) > 4
+                             or not all(unicodedata.category(ch) == "Co" for ch in name)):
+        return None
+    if (not description or caption(description) != description or len(description) > 64
+            or len(description.split()) > 8 or not any(c.isalpha() for c in description)
+            or any(not (c.isalpha() or c in " '-’" or unicodedata.category(c).startswith("M"))
+                   for c in description)):
+        return None
+    from controlTypes import Role
+    role = Role["BUTTON"].displayString
+    if description.casefold() == role.casefold():
+        return None
+    # Confirm the localized role and cached description are actually spoken.
+    # Do not move speech across a language, voice or cancellation command.
+    start = next((i for i, item in enumerate(sequence) if isinstance(item, str)), None)
+    expected = [name, role, description] if name else [role, description]
+    if start is None or list(sequence[start:start + len(expected)]) != expected:
+        return None
+    tail = sequence[start + len(expected):]
+    if any(isinstance(item, str) for item in tail):
+        return None
+    words = Presentation(description, True).complete([role]) if notify else [description, role]
+    return [*sequence[:start], *words, *tail]
+
+
 def _eligible(source, *, options, enabled, safe, protected, role, native, saved):
     return (enabled and safe and not protected and role in TARGET_ROLES
             and native in (None, "") and saved in (None, "")

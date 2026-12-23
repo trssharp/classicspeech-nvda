@@ -15,7 +15,11 @@ All three default off. Apply or OK commits these preferences with the library; e
 excludes them. Object navigation, not line/character review, triggers review inference.
 Names are transient: “Submit, button” or, with notifications, “button, Submit detected”.
 Three additional options start off. **Use control descriptions when no label is available**
-tries short button-family help after captions. **Number unidentified controls**
+tries short button-family help. On WPF push buttons with a blank or private-use-only
+name, a short description already spoken after the role can move before it without
+a second provider lookup. This requires a matching, uninterrupted native speech
+sequence. Numbers, sentence punctuation and long messages are not promoted by
+this rule. It does not create an application identity or a saved label. **Number unidentified controls**
 uses the visible eligible control position within the immediate parent, from top
 then left, not tab order. Both follow the automatic focus/review switches.
 **Allow positional control identification** independently allows speech-only saved

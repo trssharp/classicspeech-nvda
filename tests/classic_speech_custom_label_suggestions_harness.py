@@ -282,11 +282,67 @@ class ConnectedSpeech(EditorFixture):
         self.addCleanup(self.arrivals.close)
 
     def original(self, obj, reason):
-        obj._speakObjectPropertiesCache = dict(name=obj.native, role=obj.role, states=obj.states)
+        obj._speakObjectPropertiesCache = dict(name=obj.native, role=obj.role, states=obj.states,
+                                               description=getattr(obj, "spokenDescription", None))
         return self.native
 
     def speak(self):
         return self.speech.getObjectSpeech(self.target, self.reason)
+
+    def wpf_button(self, name="\ue80f", description="Home", **options):
+        self.lib.commit_batch(True, {}, automatic=self.options(**options))
+        self.target = NS(role="BUTTON", states=set(), treeInterceptor=None, UIAElement=NS(cachedFrameworkID="WPF"))
+        self.target.native = name
+        self.target.spokenDescription = description
+        self.end = object()
+        self.native = [self.marker, *([name] if name else []), "button", description, self.end]
+        self.enterContext(patch.dict(sys.modules, {"controlTypes": NS(Role={"BUTTON": NS(displayString="button")})}))
+        self.enterContext(patch("_speech_core.custom_labels.model.backend_name", return_value="UIA"))
+
+    def test_wpf_icon_uses_only_spoken_description_on_focus(self):
+        self.wpf_button(focus=True, descriptions=True)
+        self.assertEqual(self.speak(), [self.marker, "Home", "button", self.end])
+        self.assertEqual(self.target._speakObjectPropertiesCache["name"], "\ue80f")
+        self.assertEqual(self.native[1], "\ue80f")
+        self.assertFalse(self.lib.path.exists() and self.lib.lookup(self.session.selector))
+        self.arrivals.read.assert_not_called()
+
+    def test_wpf_description_review_rechecks_and_preserves_commands(self):
+        self.wpf_button(review=True, descriptions=True, notify=True)
+        self.assertIs(self.speak(), self.native)
+        self.arrivals.navigator(self.target, False)
+        self.assertEqual(self.speak(), [self.marker, "button", "Home detected", self.end])
+        self.target.spokenDescription = self.native[3] = "Pause SOP automation"
+        self.arrivals.navigator(self.target, False)
+        self.assertEqual(self.speak(), [self.marker, "button", "Pause SOP automation detected", self.end])
+
+    def test_wpf_blank_and_status_descriptions(self):
+        self.wpf_button("", "Airline pilot career", focus=True, descriptions=True)
+        self.arrivals.read.return_value = None
+        self.assertEqual(self.speak(), [self.marker, "Airline pilot career", "button", self.end])
+        for status in ("Email · 17 unread messages", "MSFS is not running or SimConnect is unavailable.",
+                       "Speech is off — click here", "button", "a" * 100, "Home\nNext"):
+            self.target.spokenDescription = self.native[2] = status
+            self.assertIs(self.speak(), self.native)
+
+    def test_wpf_icon_requires_opt_in_and_exact_current_safe_speech(self):
+        self.wpf_button(focus=True)
+        self.assertIs(self.speak(), self.native)
+        self.lib.commit_batch(True, {}, automatic=self.options(focus=True, descriptions=True))
+        for attr, value in (("states", {"PROTECTED"}), ("treeInterceptor", object()),
+                            ("_customLabels", (self.runtime, self.session.selector)),
+                            ("UIAElement", NS(cachedFrameworkID="Chrome")), ("spokenDescription", "Changed")):
+            with patch.object(self.target, attr, value, create=True):
+                self.assertIs(self.speak(), self.native)
+        for name in ("\ue80f Home", "★", "btnSubmit"):
+            self.target.native = self.native[1] = name
+            self.assertIs(self.speak(), self.native)
+        self.target.native = self.native[1] = "\ue80f"
+        self.native.insert(3, "Home")
+        self.assertIs(self.speak(), self.native)
+        self.native.pop(3)
+        self.native.pop(3)
+        self.assertIs(self.speak(), self.native)
 
     def test_focus_return_before_modal_unwinds_rechecks_the_current_caption(self):
         self.lib.commit_batch(True, {}, automatic=self.options(focus=True, review=True, notify=True))

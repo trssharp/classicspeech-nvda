@@ -10,6 +10,10 @@ Development builds are experimental, not stable releases.
 
 ### Custom Labels
 
+- With description fallback enabled, some Windows desktop buttons named only
+  with an icon can now say “Home, button” using the description NVDA already
+  speaks. This temporary label works without saving a name.
+
 - Give a desktop control a name, or replace an unhelpful name, without changing
   its role, state or action. Assign **Label focused control** or **Label navigator
   object** in NVDA's Input Gestures dialog. ClassicSpeech saves a label only when

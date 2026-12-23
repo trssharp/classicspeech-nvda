@@ -184,6 +184,23 @@ class Arrivals:
                         safe=runtime.safe(), protected=protected, role=role, native=props["name"],
                         saved=None, options=runtime.library.automatic)
         initial = state()
+        options = initial["options"]
+        if (initial["enabled"] and initial["safe"] and not initial["protected"]
+                and initial["role"] == "BUTTON" and options.descriptions and getattr(options, source)
+                and not getattr(obj, "_customLabels", None)):
+            from .automatic import spoken_button_description
+            from .model import backend_name
+            props = obj._speakObjectPropertiesCache
+            if (props.get("description") and backend_name(obj) == "UIA"
+                    and obj.UIAElement.cachedFrameworkID == "WPF"):
+                description = props["description"]
+                output = spoken_button_description(sequence, initial["native"], description, options.notify)
+                if output is not None:
+                    if (current() is not obj or obj.treeInterceptor is not None or state() != initial
+                            or obj._speakObjectPropertiesCache.get("description") != description):
+                        return sequence
+                    self.backend, self.outcome = "UIA", "spoken-description"
+                    return output
         ticket = self.visit.begin(obj, source, **initial)
         if ticket is None:
             if not initial["enabled"] or not initial["safe"] or initial["protected"]:
