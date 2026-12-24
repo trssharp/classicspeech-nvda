@@ -34,7 +34,13 @@ class DevelopmentDeliveryTests(unittest.TestCase):
         before, publish = text.split("  publish:", 1)
         self.assertNotIn("contents: write", before)
         self.assertIn("contents: write", publish)
-        self.assertIn("github.ref == 'refs/heads/dev'", before)
+        # The default branch hosts the publisher, but only the pinned dev tree ships.
+        for job in (before, publish):
+            self.assertIn("github.ref == 'refs/heads/main'", job)
+            self.assertIn("git/ref/heads/dev --jq .object.sha", job)
+        self.assertIn("ref: ${{ steps.identity.outputs.commit }}", before)
+        self.assertIn('test "$(git rev-parse HEAD)" = "$EXPECTED"', before)
+        self.assertIn('"ref=refs/tags/dev-$VERSION" -f "sha=$COMMIT"', publish)
         self.assertIn("github.repository == 'trssharp/classicspeech-nvda'", before)
         self.assertIn("github.event_name == 'workflow_dispatch'", before)
         self.assertIn("needs: verify", publish)

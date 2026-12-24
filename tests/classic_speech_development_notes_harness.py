@@ -41,7 +41,7 @@ class DevelopmentNotesTests(unittest.TestCase):
         stable = package.release_whats_new((ROOT / "docs" / package.RELEASE_NOTES).read_text(encoding="utf-8"))
         with tempfile.TemporaryDirectory() as folder:
             dist = Path(folder)
-            for channel, version, expected in (("dev", "20260928.901", dev), ("stable", "2.0", stable),
+            for channel, version, expected in (("dev", "20260928.901", dev), ("stable", package.release_notes_version(package.RELEASE_NOTES), stable),
                                                ("auto", "20260928.902", stable)):
                 args = SimpleNamespace(version=version, label="", sync_changelog=False, channel=channel, commit="a" * 40)
                 with mock.patch.object(package, "DIST", dist), mock.patch.object(package, "_parse_args", return_value=args):

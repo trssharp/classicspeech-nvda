@@ -4,7 +4,10 @@
 
 - Active repository: `classicspeech-nvda`.
 - Project roadmap/spec: `../spec.docx`.
-- New work belongs in this repository, on a focused Git branch from `main`.
+- Start feature branches from current `dev` and merge them into `dev`, not `main`.
+- Start urgent stable fixes and stable translation updates from `main`. After every stable change, including release and CI changes, promptly bring `main` back into `dev`. Fast-forward when possible; otherwise merge `main` on a temporary integration branch from `dev`, review conflicts, verify and merge back into `dev`. Preserve both histories; do not substitute file copies, squash merges or cherry-picks for branch synchronization.
+- Before cutting a stable branch, fetch both tips and require `git merge-base --is-ancestor origin/main origin/dev` to succeed. Cut the release from verified `dev`, prepare versioned notes and the synchronized manifest, and use a PR with a merge commit into `main`. Verify required checks and the merged tree. After synchronization confirm `main` is an ancestor of `dev` again.
+- Keep development publication manual and pinned to verified `dev`. Build stable assets from the verified `main` commit, verify the downloaded package and checksum, then stage a draft for manual review. Require Tim's explicit publication approval before making a release public. No branch policy grants permission to push or publish.
 - Do not create independent repository copies, branch-named source folders, or a new `vNN` source folder for ordinary feature work. The historical/versioned folders outside this repository are reference material, not active workspaces.
 - Use a separate managed Git worktree only when explicitly needed for a long-lived parallel experiment or comparison.
 - After a pull request is merged, remove its temporary worktree and delete its unneeded local branch. Run `git worktree list` first so an active worktree is never removed accidentally.

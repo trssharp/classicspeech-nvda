@@ -18,27 +18,33 @@ concurrency:
 
 jobs:
   verify:
-    if: github.event_name == 'workflow_dispatch' && github.repository == 'trssharp/classicspeech-nvda' && github.ref == 'refs/heads/dev'
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'trssharp/classicspeech-nvda' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.build.outputs.version }}
       commit: ${{ steps.identity.outputs.commit }}
     steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ github.sha }}
-          persist-credentials: false
-      - name: Pin and verify the trusted dev head
+      # The workflow lives on main; all verification/build scripts come from
+      # the explicitly pinned dev checkout, never from main.
+      - name: Validate and pin the trusted dev head
         id: identity
         env:
           EXPECTED: ${{ inputs.commit }}
-          EVENT_SHA: ${{ github.sha }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: trssharp/classicspeech-nvda
         run: |
           [[ "$EXPECTED" =~ ^[0-9a-f]{40}$ ]]
-          test "$EXPECTED" = "$EVENT_SHA"
-          test "$(git rev-parse HEAD)" = "$EXPECTED"
-          test "$(git ls-remote origin refs/heads/dev | cut -f1)" = "$EXPECTED"
+          test "$(gh api repos/$GH_REPO/git/ref/heads/dev --jq .object.sha)" = "$EXPECTED"
           echo "commit=$EXPECTED" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v7
+        with:
+          repository: trssharp/classicspeech-nvda
+          ref: ${{ steps.identity.outputs.commit }}
+          persist-credentials: false
+      - name: Confirm exact source checkout
+        env:
+          EXPECTED: ${{ steps.identity.outputs.commit }}
+        run: test "$(git rev-parse HEAD)" = "$EXPECTED"
       - uses: actions/checkout@v7
         with:
           repository: nvaccess/nvda
@@ -66,21 +72,21 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v7
         with:
-          name: dev-release-${{ github.sha }}
+          name: dev-release-${{ steps.identity.outputs.commit }}
           path: release-assets/*
           if-no-files-found: error
           retention-days: 7
 
   publish:
     needs: verify
-    if: github.event_name == 'workflow_dispatch' && github.repository == 'trssharp/classicspeech-nvda' && github.ref == 'refs/heads/dev'
+    if: github.event_name == 'workflow_dispatch' && github.repository == 'trssharp/classicspeech-nvda' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
       - uses: actions/download-artifact@v8
         with:
-          name: dev-release-${{ github.sha }}
+          name: dev-release-${{ needs.verify.outputs.commit }}
           path: release-assets
       - name: Publish immutable public prerelease, never latest
         env:
