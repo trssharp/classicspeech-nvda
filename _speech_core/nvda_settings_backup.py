@@ -547,8 +547,26 @@ def remove_classic_speech_data(conf=None):
 	folder = data_folder()
 	if not folder or not os.path.isdir(folder) or not _may_write_files():
 		return None
-	shutil.rmtree(folder, ignore_errors=True)
-	return folder if os.path.exists(folder) else None
+	# Personal labels are not settings and survive reset and ordinary uninstall.
+	# This module is also loaded standalone by installTasks: no add-on imports.
+	failed = False
+	for name in os.listdir(folder):
+		if name.casefold() == "labels":
+			continue
+		path = os.path.join(folder, name)
+		try:
+			if os.path.isdir(path) and not os.path.islink(path):
+				shutil.rmtree(path)
+			else:
+				os.remove(path)
+		except OSError:
+			failed = True
+	if not os.listdir(folder):
+		try:
+			os.rmdir(folder)
+		except OSError:
+			failed = True
+	return folder if failed else None
 
 
 def save_nvda_configuration(conf=None):

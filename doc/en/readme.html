@@ -20,7 +20,7 @@ li { margin: .25em 0; }
 <body>
 <main>
 <h1>ClassicSpeech User Guide</h1>
-<p><strong>What's new in stable 2.02:</strong> Updated the Spanish translation contributed by Luis Carlos (luiscarlos2000), with minor translation corrections. Speech processing and other stable 2.01 behavior are unchanged.</p>
+<p><strong>New in ClassicSpeech 2.5:</strong> Name desktop controls in Custom Labels, save and share Presentation Presets, and hear Voice Profile changes as you edit. For the full list, choose What's new for ClassicSpeech in NVDA's Add-on Store on NVDA 2026.1 or later.</p>
 <p>ClassicSpeech is an NVDA add-on that lets you choose what NVDA says about controls and objects, and in what order. It also adds voice profiles, JAWS-style speech and sound schemes, web page tools, a speech history, and optional text and number processing.</p>
 <p>This guide describes every ClassicSpeech setting and command. Setting names are written exactly as NVDA speaks them in the dialogs.</p>
 
@@ -41,9 +41,11 @@ li { margin: .25em 0; }
 <li><a href="#key-labels">Key Labels</a></li>
 <li><a href="#hotkeys">Hotkeys</a></li>
 <li><a href="#misc">Misc</a></li>
+<li><a href="#custom-labels">Custom Labels</a></li>
 <li><a href="#advanced">Advanced</a></li>
 </ol>
 </li>
+<li><a href="#presentation-presets">Presentation Presets</a></li>
 <li><a href="#web-browse-mode-settings">Web / Browse Mode Settings</a>
 <ol>
 <li><a href="#browse-mode">Browse Mode</a></li>
@@ -85,10 +87,11 @@ li { margin: .25em 0; }
 <p>This guide is in English. If a translation for your NVDA language is added later, NVDA opens it instead.</p>
 
 <h2 id="getting-started">Getting started</h2>
-<p>ClassicSpeech starts working when NVDA restarts after installation. It supports NVDA 2025.1 through 2026.2.</p>
-<p>Its settings are in the NVDA menu: press <kbd>NVDA+N</kbd>, then choose Preferences, then ClassicSpeech. The ClassicSpeech submenu has six items:</p>
+<p>ClassicSpeech starts working when NVDA restarts after installation. It supports NVDA 2025.1 through 2026.3.3.</p>
+<p>Its settings are in the NVDA menu: press <kbd>NVDA+N</kbd>, then choose Preferences, then ClassicSpeech. The ClassicSpeech submenu has seven items:</p>
 <ul>
-<li><strong>General Settings...</strong>: how much ClassicSpeech says about objects, token order and timing, text and number processing, menus, key names, shortcut keys, and other speech options. See <a href="#general-settings">General Settings</a>.</li>
+<li><strong>General Settings...</strong>: how much ClassicSpeech says about objects, token order and timing, text and number processing, menus, key names, shortcut keys, custom labels, and other speech options. See <a href="#general-settings">General Settings</a>.</li>
+<li><strong>Presentation Presets...</strong>: save, load and manage named presentation settings across General and Web / Browse Mode. See <a href="#presentation-presets">Presentation Presets</a>.</li>
 <li><strong>Web / Browse Mode Settings...</strong>: browse mode, web element reporting, Page Summary and Microsoft Edge notifications. See <a href="#web-browse-mode-settings">Web / Browse Mode Settings</a>.</li>
 <li><strong>Voice Profiles...</strong>: different voice settings for different kinds of speech. See <a href="#voice-profiles">Voice Profiles</a>.</li>
 <li><strong>Speech and Sound Schemes...</strong>: sounds and voices for object types, states, formatting and web elements, and sounds to play instead of NVDA's own. See <a href="#speech-and-sound-schemes">Speech and Sound Schemes</a>.</li>
@@ -106,24 +109,25 @@ li { margin: .25em 0; }
 
 <h3 id="how-settings-dialogs-work">How the settings dialogs work</h3>
 <ul>
-<li>The General Settings and Web / Browse Mode Settings dialogs start with a <strong>Categories</strong> list. Choose a category with the arrow keys, then press <kbd>Tab</kbd> to reach its options.</li>
+<li>The General Settings and Web / Browse Mode Settings dialogs start with a <strong>Categories</strong> list. Choose a category with the arrow keys, then press <kbd>Tab</kbd> to reach its options. While focus is in this list, <kbd>Enter</kbd> or numeric keypad <kbd>Enter</kbd> saves your changes and closes the dialog, just like <strong>OK</strong>. Space and navigation keys keep their normal list behavior; keys in buttons and settings controls are unchanged.</li>
 <li>In those two dialogs, most changes take effect as soon as you make them, so you can hear the difference before you save.</li>
-<li><strong>OK</strong> saves your changes and closes the dialog. <strong>Apply</strong> saves them and leaves the dialog open.</li>
+<li><strong>OK</strong> saves your changes and closes the dialog. <strong>Apply</strong> saves them and leaves the dialog open. In General Settings, Web / Browse Mode Settings, Voice Profiles, Presentation Presets, and Speech and Sound Schemes, <kbd>Alt+A</kbd> activates Apply when that button is shown and enabled. It does not close the dialog or force NVDA to save its configuration to disk.</li>
 <li><strong>Cancel</strong>, <kbd>Escape</kbd>, or closing the window puts back the settings you had when you opened the dialog, or when you last pressed Apply.</li>
 <li>Reset buttons work immediately, and Cancel does not undo them, so ClassicSpeech asks you to confirm first.</li>
 </ul>
-<p>ClassicSpeech keeps its own settings in its own file, not in NVDA's configuration file, so they stay the same when an NVDA configuration profile is active. They are saved whenever NVDA saves its configuration, for example when you press <kbd>NVDA+Control+C</kbd> or when NVDA exits, and <kbd>NVDA+Control+R</kbd> (Revert to saved configuration) reloads them. See <a href="#settings-storage">Where ClassicSpeech keeps its settings</a>.</p>
+<p>ClassicSpeech keeps its own settings in its own file, not in NVDA's configuration file, so they stay the same when an NVDA configuration profile is active. Settings in <strong>settings.ini</strong> are written when NVDA saves its configuration, for example when you press <kbd>NVDA+Control+C</kbd> or when NVDA exits, and <kbd>NVDA+Control+R</kbd> (Revert to saved configuration) reloads them. Custom Labels and Speech and Sound Schemes save directly to their own files when you confirm changes in their dialogs. See <a href="#settings-storage">Where ClassicSpeech keeps its settings</a>.</p>
 <p>Some pages also show options that belong to NVDA itself, such as Document Reading / Proofing and Browse Mode. NVDA saves those in its own configuration, as usual. Before ClassicSpeech changes one of NVDA's settings for the first time, it records the value NVDA had, so resetting or removing ClassicSpeech can put it back.</p>
 
 <h2 id="general-settings">General Settings</h2>
-<p>Open this dialog from the NVDA menu: Preferences, then ClassicSpeech, then General Settings. The dialog is called ClassicSpeech Settings, and its Categories list has eleven pages, described below in order.</p>
-<p>Next to the OK button there is a reset button whose name depends on the page: <strong>Reset Profile Now</strong> on Verbosity, <strong>Reset Tokens to Defaults Now</strong> on Token Editor, and <strong>Reset Key Labels to Defaults Now</strong> on Key Labels. Other pages have no reset button.</p>
+<p>Open this dialog from the NVDA menu: Preferences, then ClassicSpeech, then <strong>General Settings...</strong> (or assign a shortcut to <strong>Opens ClassicSpeech settings</strong> in NVDA's Input Gestures dialog under <strong>ClassicSpeech</strong>). If <a href="#presentation-presets">Presentation Presets</a> is already open, choosing General Settings brings Presentation Presets to the front instead. The dialog is called <strong>ClassicSpeech Settings</strong>, and its <strong>Categories</strong> list has twelve pages, described below in order.</p>
+<p>In the bottom button row, <strong>Apply</strong> (<kbd>Alt+A</kbd>) stays disabled until you change a setting, and Tab order is the page's reset button (when shown), <strong>OK</strong>, <strong>Cancel</strong>, then <strong>Apply</strong>. Three pages show a reset button at the left of that row: <strong>Reset Profile Now</strong> on Verbosity, <strong>Reset Tokens to Defaults Now</strong> on Token Editor, and <strong>Reset Key Labels to Defaults Now</strong> on Key Labels. Other pages have no reset button.</p>
+<p>Every reset confirmation defaults to <strong>No</strong>, and choosing No changes nothing. A confirmed reset takes effect immediately for that category and is not undone by Cancel. It does not accept unrelated pending changes: use Apply or OK to accept those, or Cancel to discard them.</p>
 
 <h3 id="verbosity">Verbosity</h3>
 <p>Choose how much ClassicSpeech says about each object. A verbosity profile is a named set of these choices.</p>
 <ul>
-<li><strong>Active profile</strong>: Beginner, Intermediate or Advanced. The profile you choose becomes active, and the rest of this page changes that profile. Default: Beginner.</li>
-<li><strong>Spoken object details</strong>: a checklist of Name, Role, State, Description and Tooltip. Checked details are spoken. Press <kbd>Space</kbd> to check or clear one.</li>
+<li><strong>Active profile</strong>: Beginner, Intermediate or Advanced. Choosing a profile previews it right away, and the rest of this page edits that profile. Unapplied edits you make to other profiles during the same dialog session are kept and saved together when you choose Apply or OK, without creating overrides for profiles you did not edit. Default: Beginner.</li>
+<li><strong>Spoken object details</strong>: a checklist of Name, Role, State, Description and Tooltip (Tooltip is off by default in all three profiles). Checked details are spoken. Press <kbd>Space</kbd> to check or clear one. Object values remain spoken (subject to <strong>Read edit field contents when focused</strong>), positions are controlled per profile by <strong>Position announcements</strong>, and keyboard shortcuts are controlled globally on the <a href="#hotkeys">Hotkeys</a> page.</li>
 <li><strong>Position announcements</strong>: whether to say where an item is in its list or group, such as "3 of 10".
 <ul>
 <li>Off.</li>
@@ -131,7 +135,7 @@ li { margin: .25em 0; }
 <li>Announce on every move.</li>
 </ul>
 </li>
-<li><strong>Read edit field contents when focused</strong>: when checked, moving to an edit field speaks its current line, or "blank" when it is empty, as NVDA does. Clear it to hear only selected text. Default: checked for every profile.</li>
+<li><strong>Read edit field contents when focused</strong> (<kbd>Alt+C</kbd>): when checked, moving focus to an edit field, editable combo box or document speaks its current line, or "blank" when it is empty, as NVDA does. Clear it to suppress unselected line and "blank" value announcements and hear only selected text. Focus-time "selected" state chatter is suppressed on those editable controls either way. Default: checked for every profile.</li>
 </ul>
 <table>
 <caption>Verbosity profile defaults</caption>
@@ -144,43 +148,45 @@ li { margin: .25em 0; }
 <tr><th scope="row">Advanced</th><td>Name, State</td><td>Off</td></tr>
 </tbody>
 </table>
-<p><strong>Reset Profile Now</strong> returns the selected profile to these defaults.</p>
+<p>Saving General Settings also updates NVDA's <strong>Report object descriptions</strong>, <strong>Report tooltips</strong> and <strong>Report object position information</strong> options to match the active profile. <strong>Reset Profile Now</strong> returns only the currently selected profile to the defaults above.</p>
 
 <h3 id="token-editor">Token Editor</h3>
-<p>ClassicSpeech speaks an object as a series of tokens: its name, role, value, state, position, description and hotkey. The Token Editor applies to every verbosity profile.</p>
+<p>ClassicSpeech speaks an object as a series of tokens: its name, role, value, state, position, description and hotkey (plus tooltip after those tokens when <strong>Tooltip</strong> is enabled on Verbosity). The Token Editor applies to every verbosity profile.</p>
 <ul>
-<li><strong>Spoken token sequence</strong>: the order tokens are spoken in. Select a token and press <kbd>Control+Up Arrow</kbd> or <kbd>Control+Down Arrow</kbd> to move it. Default order: Name, Role, Value, State, Position, Description, Hotkey.</li>
-<li><strong>Roles</strong> and <strong>States</strong>: every role word, such as "button" or "check box", and every state word, such as "checked" or "expanded", that NVDA can speak. In either list:
+<li><strong>Spoken token sequence</strong>: the order the seven main tokens are spoken in. Select a token and press <kbd>Control+Up Arrow</kbd> or <kbd>Control+Down Arrow</kbd> to move it. Default order: Name, Role, Value, State, Position, Description, Hotkey.</li>
+<li><strong>Roles</strong> and <strong>States</strong>: every role word, such as "button" or "check box", and every state word, such as "checked" or "expanded", that NVDA can speak. Each row reports whether the label is "spoken" or "muted" and any "renamed to" text, so muting a label never silences its row in the list. In either list:
 <ul>
 <li><kbd>Space</kbd> mutes or unmutes the word. A checked item is spoken; a cleared item is muted.</li>
-<li><kbd>F2</kbd> renames it, for example "btn" instead of "button".</li>
+<li><kbd>F2</kbd> renames it, for example "btn" instead of "button". Leaving the rename field blank also clears an existing rename.</li>
 <li><kbd>Delete</kbd> removes the rename.</li>
 <li><kbd>Shift+F10</kbd> or the <kbd>Applications</kbd> key opens a menu with the same actions.</li>
 </ul>
 </li>
 </ul>
+<p>Renames and mutes belong to individual labels. Changing "checked" does not change "not checked"; edit that separate row if you want to change it too. The same independence applies to "sorted" and "not sorted". Editable combo boxes use the separate <strong>edit combo</strong> role row so they can be renamed or muted independently of <strong>combo box</strong>, and combo box focus announcements omit redundant "collapsed" and "expanded" state chatter while <kbd>Alt+Down Arrow</kbd> and <kbd>Alt+Up Arrow</kbd> state changes still speak. Removing a rename does not unmute the item.</p>
+<p>Replacement text is literal, including percent signs and text such as <code>%(missing)s</code>; it is not a configuration-variable reference. Native roles that share a spoken label, such as the two frame roles, use the same editor row, with the focused object's role determining the underlying identity.</p>
 <p><strong>Reset Tokens to Defaults Now</strong> clears every rename and mute and restores the default order.</p>
 
 <h3 id="speech-timing">Speech Timing</h3>
 <p>Set the short silences ClassicSpeech places between tokens.</p>
 <ul>
-<li><strong>Global pause</strong>: the pause between tokens. Choose Off, or 80 to 1000 milliseconds. Default: 80 ms.</li>
-<li><strong>Pause placement</strong>: Before each token or After each token. Default: Before each token.</li>
-<li><strong>Name pause</strong>, <strong>Role pause</strong>, <strong>Value pause</strong>, <strong>State pause</strong>, <strong>Position pause</strong>, <strong>Description pause</strong> and <strong>Hotkey pause</strong>: a different pause for one token. Choose Use global, Off, or a length. Default: Use global.</li>
-<li><strong>Pause after final spoken token</strong>: also pause after the last token. Default: checked.</li>
+<li><strong>Global pause</strong>: the default pause length for tokens. Choose Off, 80 ms, or 100 ms to 1000 ms in 100 ms steps (custom saved or preset values up to 2000 ms are also kept when loaded). Default: 80 ms.</li>
+<li><strong>Pause placement</strong>: Before each token (inserts each token's pause before it, except before the first spoken token so speech starts without delay) or After each token (inserts each token's pause after it between tokens). Default: Before each token.</li>
+<li><strong>Name pause</strong>, <strong>Role pause</strong>, <strong>Value pause</strong>, <strong>State pause</strong>, <strong>Position pause</strong>, <strong>Description pause</strong> and <strong>Hotkey pause</strong>: override the pause for one token. Choose Use global, Off (no pause for that token even when Global pause is on), 80 ms, or 100 ms to 1000 ms in 100 ms steps. Default: Use global for every token.</li>
+<li><strong>Pause after final spoken token</strong>: append the last spoken token's pause at the end of the sequence in either placement mode (unless that token's pause is Off). Default: checked.</li>
 </ul>
 
 <h3 id="text-processing">Text Processing</h3>
 <p>These options change text before it reaches your synthesizer.</p>
 <ul>
-<li><strong>Announce new lines during Say All</strong>: speak a message at each line break while NVDA reads continuously. <strong>New line message</strong> sets the words. Default: off, with the message "new line".</li>
-<li><strong>Split mixed-case words, such as SayAll into Say All</strong>. Default: off.</li>
-<li><strong>Suppress dashes inside words, such as sister-in-law</strong>: read the parts as separate words without saying "dash". Default: off.</li>
-<li><strong>Spell alphanumeric data</strong>: spell words that mix letters and digits, such as a part number.
+<li><strong>Announce new lines during Say All</strong>: speak a message at each line break while NVDA reads continuously. <strong>New line message</strong> remains editable even while this checkbox is cleared, and leaving it blank falls back to "new line". Default: off, with the message "new line".</li>
+<li><strong>Split mixed-case words, such as SayAll into Say All</strong>: insert a space at lowercase-or-digit to uppercase boundaries while leaving all-caps acronyms such as NVDA and HTTP intact. Default: off. This applies to text content, not recognized role and state labels or keyboard shortcuts. For example, NVDA's submenu state remains recognizable so a Token Editor rename such as "pulldown" can be applied. Configured replacement labels are spoken as entered.</li>
+<li><strong>Suppress dashes inside words, such as sister-in-law</strong>: replace hyphens between letters with spaces without saying "dash", while leaving dates, phone numbers and letter-digit codes such as 03-16-00, 1-800-444-4443 and A-123 intact. Default: off.</li>
+<li><strong>Spell alphanumeric data</strong>: spell plain alphanumeric tokens that contain both letters and digits, such as a part number (keyboard shortcuts such as Ctrl+1 or F2 are left untouched).
 <ul>
 <li>Off (default).</li>
-<li>Spell mixed letters and numbers.</li>
-<li>Spell mixed letters and numbers phonetically, with words such as "Alpha" and "Bravo" for the letters.</li>
+<li>Spell mixed letters and numbers: speak each letter and digit (zero through nine) separately.</li>
+<li>Spell mixed letters and numbers phonetically: use NATO words (Alpha through Zulu, with "X ray" for X) for letters and digit words for numbers.</li>
 </ul>
 </li>
 <li><strong>List item state reporting</strong>: whether you hear "selected" and "not selected" as you move to list items, tree view items, menu items, and table rows and cells. When you select or unselect the item you're on, for example with <kbd>Control+Space</kbd> in a list of files, you always hear its name and "selected" or "not selected", whatever this option says.
@@ -192,58 +198,59 @@ li { margin: .25em 0; }
 <li>Say both.</li>
 </ul>
 </li>
-<li><strong>Repeated characters</strong>: how a run of the same punctuation mark is read, such as a line of dashes.
+<li><strong>Repeated characters</strong>: how a run of repeated non-alphanumeric punctuation or symbols is read, such as a line of dashes (repeated letters and digits are never altered).
 <ul>
 <li>NVDA native: leave it to NVDA and your synthesizer.</li>
-<li>3 repeated characters: read at most three of them. This is the default.</li>
-<li>4 repeated characters, 5 repeated characters and 6 repeated characters: say each symbol by name, up to that many times.</li>
-<li>All repeated characters: say every symbol by name.</li>
-<li>Count repeated characters and spaces: say how many there are, such as "5 dashes" or "4 spaces". This helps you follow indentation.</li>
+<li>3 repeated characters: shorten runs of four or more identical punctuation marks to three raw characters. This is the default.</li>
+<li>4 repeated characters, 5 repeated characters and 6 repeated characters: for runs of four or more identical punctuation marks, speak each symbol by name up to that limit (runs of two or three stay native).</li>
+<li>All repeated characters: for runs of two or more identical punctuation marks, speak every symbol by name.</li>
+<li>Count repeated characters and spaces: for runs of two or more identical punctuation marks or spaces, say how many there are, such as "5 dashes" or "4 spaces". This helps you follow indentation.</li>
 </ul>
 </li>
 </ul>
 
 <h3 id="number-processing">Number Processing</h3>
-<p>Number Processing leaves numbers to NVDA and your synthesizer until you change it. It changes only standalone numbers and the dates, prices, ordinals and phone numbers described below. Times, codes and text that mixes numbers and letters stay unchanged.</p>
+<p>Number Processing leaves numbers to NVDA and your synthesizer until you change it. It changes only standalone whole numbers (up to 18 digits, without leading zeros such as 007) and the phone numbers, U.S. dollar amounts, ordinals and numeric dates described below. Moving character by character leaves standalone numbers native, and times (such as 3:30), measurements or ratios (such as 5'5), decimals, percentages and mixed letter-number codes stay unchanged.</p>
 <ul>
 <li><strong>Number processing</strong>: how standalone whole numbers are read, with or without commas. Using 1234 as the example:
 <ul>
 <li>NVDA native: your synthesizer decides. This is the default.</li>
 <li>Single digits: "one two three four".</li>
-<li>Pairs: "twelve thirty four".</li>
-<li>Full numbers: "one thousand two hundred thirty four".</li>
+<li>Pairs: "twelve thirty four" (odd-length numbers speak the leading digit first, as in "one twenty three" for 123, and zero-leading pairs say "oh", as in "nineteen oh five" for 1905).</li>
+<li>Full numbers: "one thousand two hundred thirty four" (up to quadrillions).</li>
 </ul>
 </li>
-<li><strong>Speak single digits if number contains</strong>: read long numbers one digit at a time, whatever Number processing is set to. Choose NVDA native (default), Five or more digits, Six or more digits, Seven or more digits, or Eight or more digits.</li>
-<li><strong>Phone number processing</strong>: NVDA native (default), or Grouped digits, which reads common U.S. phone numbers in groups. For example, 555-1212 becomes "five five five, one two one two".</li>
-<li><strong>Use friendly toll-free prefixes</strong>: with Grouped digits, say 1-800 as "one eight hundred". Default: checked.</li>
-<li><strong>Currency processing</strong>: NVDA native (default), or Dollars and cents: $5.25 becomes "five dollars and twenty five cents".</li>
-<li><strong>Ordinal processing</strong>: NVDA native (default), or Ordinals as words: 22nd becomes "twenty second".</li>
-<li><strong>Numeric date processing</strong>:
+<li>Recognized Position announcements such as "1 of 1900" also use the Number processing choice: Single digits says "one of one nine zero zero", Pairs says "one of nineteen oh zero", and Full numbers says "one of one thousand nine hundred". NVDA native leaves them unchanged. This applies only after the existing Position announcements each/first/off choice; it does not change position wording inside names or document text. Unknown position layouts stay unchanged. The long-number threshold, phone, currency, ordinal and date options do not apply to Position tokens.</li>
+<li><strong>Speak single digits if number contains</strong>: read standalone whole numbers at or above this digit count one digit at a time, whatever Number processing is set to. Choose NVDA native (default), Five or more digits, Six or more digits, Seven or more digits, or Eight or more digits.</li>
+<li><strong>Phone number processing</strong>: NVDA native (default), or Grouped digits, which reads 7-digit, 10-digit and <code>1-</code> U.S. phone numbers written with parentheses, hyphens, periods, spaces, or 10 unbroken digits in groups. For example, 555-1212 becomes "five five five, one two one two".</li>
+<li><strong>Use friendly toll-free prefixes</strong>: when Grouped digits is active, speak toll-free area codes (800, 888, 877, 866, 855, 844 and 833) as words, such as "one eight hundred" for 1-800 or "eight eighty eight" for 888. Default: checked.</li>
+<li><strong>Currency processing</strong>: NVDA native (default), or Dollars and cents: U.S. dollar amounts such as $5.25 become "five dollars and twenty five cents" (other currency symbols such as €, £ and ¥ stay native).</li>
+<li><strong>Ordinal processing</strong>: NVDA native (default), or Ordinals as words: valid English ordinals such as 22nd become "twenty second" (mismatched suffixes such as 2th stay unchanged).</li>
+<li><strong>Numeric date processing</strong>: reads valid calendar dates separated by slashes or hyphens (two-digit years 00–68 map to 2000–2068 and 69–99 map to 1969–1999). reads valid calendar dates separated by slashes or hyphens (two-digit years 00–68 map to 2000–2068 and 69–99 map to 1969–1999).
 <ul>
 <li>NVDA native (default).</li>
-<li>Some: read complete dates. For example, 9/18/2026 becomes "September eighteenth, twenty twenty six".</li>
-<li>Full: also read dates without a year, such as 9/18.</li>
+<li>Some: read complete three-part dates. For example, 9/18/2026 becomes "September eighteenth, twenty twenty six".</li>
+<li>Full: also read valid month-and-day dates without a year, such as 9/18 (including 2/29).</li>
 </ul>
 </li>
-<li><strong>Numeric date format</strong>: the order of the parts in a numeric date: Month day year (default), Day month year, or Year month day.</li>
-<li><strong>Recognize ISO year-first dates</strong>: also read strict year-first dates such as 2026-09-05, whatever the date format. Default: checked.</li>
-<li><strong>Use Windows locale for date format</strong>: use the date order from your Windows regional settings. If Windows uses an order ClassicSpeech doesn't support, Numeric date format is used. Default: off.</li>
+<li><strong>Numeric date format</strong>: the order of the parts in a numeric date when Numeric date processing is Some or Full: Month day year (default), Day month year, or Year month day.</li>
+<li><strong>Recognize ISO year-first dates</strong>: when Numeric date processing is Some or Full, also read four-digit year-first dates such as 2026-09-05 regardless of Numeric date format. Default: checked.</li>
+<li><strong>Use Windows locale for date format</strong>: when checked, derive the date part order from your Windows short-date regional setting instead of Numeric date format; if Windows uses an unsupported order, Numeric date format is used. Default: off.</li>
 </ul>
 
 <h3 id="document-reading-proofing">Document Reading / Proofing</h3>
 <p>This page shows options from NVDA's own Document Formatting settings, so you can change them without leaving ClassicSpeech. Changing them here is the same as changing them in NVDA's Document Formatting settings.</p>
 <ul>
-<li><strong>Font</strong> group: Font name, Font size, Font attributes (Off, Speech, Braille, or Speech and braille), Superscripts and subscripts, Emphasis, Highlighted (marked) text, Style, Colors, and Report transparent color values, which is available when Colors is checked.</li>
-<li><strong>Document information</strong> group: Comments, Bookmarks, Editor revisions, and Spelling or grammar errors, a checklist of the ways NVDA reports them.</li>
-<li><strong>Pages and spacing</strong> group: Pages, Line numbers, Line indentation reporting (Off, Speech, Tones, or Both Speech and Tones), Ignore blank lines for line indentation reporting, Paragraph indentation, Line spacing and Alignment.</li>
-<li><strong>Table information</strong> group: Tables, Headers (Off, Rows and columns, Rows, or Columns), Cell coordinates, and Cell borders (Off, Styles, or Both Colors and Styles).</li>
-<li><strong>Advanced</strong> group: Report formatting changes after the cursor (can cause a lag).</li>
+<li><strong>Font</strong> group: <strong>Highlighted (marked) text</strong> defaults to checked; <strong>Font name</strong>, <strong>Font size</strong>, <strong>Superscripts and subscripts</strong>, <strong>Emphasis</strong>, <strong>Style</strong>, <strong>Colors</strong>, and <strong>Report transparent color values</strong> (enabled only when Colors is checked) default to off; <strong>Font attributes</strong> offers Off (default), Speech, Braille, or Speech and braille.</li>
+<li><strong>Document information</strong> group: <strong>Comments</strong>, <strong>Bookmarks</strong> and <strong>Editor revisions</strong> default to checked; <strong>Spelling or grammar errors</strong> is a checklist of Speech (checked by default), Sound (off) and Braille (off).</li>
+<li><strong>Pages and spacing</strong> group: <strong>Pages</strong> defaults to checked; <strong>Line indentation reporting</strong> offers Off (default), Speech, Tones, or Both Speech and Tones; <strong>Line numbers</strong>, <strong>Ignore blank lines for line indentation reporting</strong> (enabled only when Line indentation reporting is not Off), <strong>Paragraph indentation</strong>, <strong>Line spacing</strong> and <strong>Text alignment</strong> default to off.</li>
+<li><strong>Table information</strong> group: <strong>Tables</strong> and <strong>Cell coordinates</strong> default to checked; <strong>Headers</strong> offers Off, Rows and columns (default), Rows, or Columns; <strong>Cell borders</strong> offers Off (default), Styles, or Both Colors and Styles.</li>
+<li><strong>Advanced</strong> group: <strong>Report formatting changes after the cursor (can cause a lag)</strong> defaults to off.</li>
 </ul>
 <p>To give formatting its own voice or sound, use the <a href="#formatting-voices">Document and web formatting</a> voice profile or <a href="#speech-and-sound-schemes">Speech and Sound Schemes</a>.</p>
 
 <h3 id="menus">Menus</h3>
-<p>Choose what ClassicSpeech says when menus open and close. Each announcement has a checkbox and an edit field for its words.</p>
+<p>Choose what ClassicSpeech says when menus open and close. Each announcement has a checkbox and an edit field that is enabled while its checkbox is checked; clearing a message field restores its default words. Self-naming root popup menus (the NVDA menu and Context menus) omit the generic Menu open message prefix.</p>
 <ul>
 <li><strong>Announce menu open</strong>, with <strong>Menu open message</strong>. Default: checked, "Entering menu".</li>
 <li><strong>Announce menu close</strong>, with <strong>Menu close message</strong>. Default: checked, "Leaving menu".</li>
@@ -252,14 +259,14 @@ li { margin: .25em 0; }
 </ul>
 
 <h3 id="key-labels">Key Labels</h3>
-<p>Change how keys are spoken when NVDA echoes what you type or announces keys you press. NVDA's input help, <kbd>NVDA+1</kbd>, is not affected.</p>
-<p>The <strong>Key labels</strong> list has every key NVDA can name, plus letters, digits and punctuation keys. It works like the Token Editor lists: <kbd>Space</kbd> mutes or unmutes a key, <kbd>F2</kbd> renames it, <kbd>Delete</kbd> removes the rename, and <kbd>Shift+F10</kbd> opens a menu with the same actions.</p>
+<p>Change how keys are spoken when NVDA announces command keys or echoes physical keys you type while the ClassicSpeech speech hook is enabled. Ordinary character and word reading in documents and NVDA's input help (<kbd>NVDA+1</kbd>) are not affected.</p>
+<p>The <strong>Key labels</strong> list includes digits 0–9, separate rows for capital letters (A–Z) and lowercase letters (a–z) so shifted or uppercase typed echo can be renamed or muted independently while keeping NVDA's capital pitch change, US-layout punctuation keys, and every named key in NVDA. Each row reports whether it is "spoken" or "muted" and any rename: <kbd>Space</kbd> mutes or unmutes a key, <kbd>F2</kbd> renames it (leaving the field blank clears the rename), <kbd>Delete</kbd> removes the rename, and <kbd>Shift+F10</kbd> or the <kbd>Applications</kbd> key opens a menu with the same actions.</p>
 <p><strong>Reset Key Labels to Defaults Now</strong> clears every rename and mute.</p>
 
 <h3 id="hotkeys">Hotkeys</h3>
-<p>Choose where ClassicSpeech speaks keyboard shortcuts and how they sound. These settings apply to every verbosity profile. The current object command, <kbd>NVDA+Tab</kbd>, always includes a shortcut when NVDA provides one.</p>
+<p>Choose where ClassicSpeech speaks keyboard shortcuts and how they sound. These settings apply to every verbosity profile. When <kbd>NVDA+Tab</kbd> uses ClassicSpeech's object announcement, it ignores <strong>Speak hotkeys in</strong> so shortcuts can still be reported outside menus and dialogs, while still honoring <strong>Which shortcuts to speak</strong> and <strong>Shortcut formatting</strong>.</p>
 <ul>
-<li><strong>Speak hotkeys in</strong>: a list of checkboxes, Menus and Dialogs. Check both, check one, or clear both to turn shortcut speech off. Arrow to a line and press <kbd>Space</kbd> to change it, the same way NVDA's Document Formatting page offers Spelling or grammar errors. Default: both checked.</li>
+<li><strong>Speak hotkeys in</strong> (<kbd>Alt+I</kbd>): a list of checkboxes, Menus and Dialogs. Check both, check one, or clear both to turn automatic shortcut speech off (which also disables the remaining controls on this page and turns off NVDA's <strong>Report shortcut keys</strong> setting). Arrow to a line and press <kbd>Space</kbd> to change it, the same way NVDA's Document Formatting page offers Spelling or grammar errors. Default: both checked.</li>
 <li><strong>Shortcut formatting</strong>:
 <ul>
 <li>Native shortcut as is, such as "Ctrl+S". This is the default.</li>
@@ -267,13 +274,14 @@ li { margin: .25em 0; }
 <li>Abbreviated without plus, such as "Ctrl S".</li>
 </ul>
 </li>
-<li><strong>Which shortcuts to speak</strong>: a list of checkboxes, Access keys (the underlined letters you use with <kbd>Alt</kbd>) and Command shortcuts (such as <kbd>Control+S</kbd>). Clearing both speaks no shortcut at all. Default: both checked.</li>
+<li><strong>Which shortcuts to speak</strong> (<kbd>Alt+S</kbd>): a list of checkboxes, Access keys (the underlined letters you use with <kbd>Alt</kbd>) and Command shortcuts (such as <kbd>Control+S</kbd>). Clearing both speaks no shortcut at all. Default: both checked.</li>
 <li><strong>For simple dialog Alt shortcuts, speak only the access key letter</strong>: in dialogs, say "N" instead of "Alt+N". Default: off.</li>
 </ul>
 
 <h3 id="misc">Misc</h3>
 <ul>
-<li><strong>Announce default button in dialogs</strong>: add "default" when focus reaches a dialog's default button, as in "OK, default, button", or "Open, default, split button" in a file dialog. The default button is the one <kbd>Enter</kbd> presses after you change something in another control of the dialog; see <a href="#default-button">Default button: NVDA+E</a>. A button that counts as the default only while it has focus is not announced as the default. Default: off.</li>
+<li><strong>Announce default button in dialogs</strong>: add "default" when focus reaches a dialog's default button, as in "OK, default, button", or "Open, default, split button" in a file dialog. The default button is the one <kbd>Enter</kbd> presses after you change something in another control of the dialog; see <a href="#default-button">Default button: NVDA+E</a>. A button that counts as the default only while it has focus is not announced as the default. Requires the ClassicSpeech speech hook. Default: off.</li>
+<li><strong>Include window state when reporting the title</strong>: append "normal", "maximized" or "minimized" when you press NVDA's title command (<kbd>NVDA+T</kbd>) once while the ClassicSpeech speech hook is enabled. Default: off. It describes the same foreground window as the title; if its state cannot be read, only the native title is reported. Pressing twice still spells only the title, and pressing three times still copies only the title. Automatic window-focus announcements are unchanged.</li>
 <li><strong>Guess object position information when unavailable</strong>: NVDA's own setting. It estimates positions such as "3 of 10" when an application doesn't report them. Default: off.</li>
 <li><strong>Insert+Tab reports</strong>: what the <kbd>NVDA+Tab</kbd> command reports.
 <ul>
@@ -283,56 +291,113 @@ li { margin: .25em 0; }
 </ul>
 </li>
 <li><strong>Object navigation processing</strong>: when checked, ClassicSpeech applies your verbosity settings to NVDA's object navigation commands. When cleared, those commands speak as NVDA does, in the Review and object navigation voice. Default: off.</li>
-<li><strong>Prevent automatic speech interruptions</strong>: when checked, speech that NVDA starts on its own, for example when focus or the active window changes, waits for current speech to finish instead of cutting it off. Default: off.</li>
-<li><strong>Give ClassicSpeech messages priority over NVDA speech</strong>: when checked, the messages ClassicSpeech speaks itself are spoken right away, ahead of NVDA's speech, and NVDA's own speech can't cut them off. For example, the speech hook loaded message is no longer cut off when NVDA reports the focus after it starts. Speech NVDA had started continues after the message, and speech NVDA starts while the message plays waits for it. Pressing a key still stops a message, as it stops any speech; so does a key on a braille display or a touch gesture. Default: off.
+<li><strong>Prevent automatic speech interruptions</strong>: when checked and the ClassicSpeech speech hook is enabled, speech that NVDA starts on its own, for example when focus or the active window changes, waits for current speech to finish instead of cutting it off. Default: off.</li>
+<li><strong>Give ClassicSpeech messages priority over NVDA speech</strong>: when checked, the messages ClassicSpeech speaks itself are spoken right away, ahead of NVDA's speech, and NVDA's own speech can't cut them off (even if the speech hook is cleared). For example, the speech hook loaded message is no longer cut off when NVDA reports the focus after it starts. Speech NVDA had started continues after the message, and speech NVDA starts while the message plays waits for it. Pressing a key still stops a message, as it stops any speech; so does a key on a braille display or a touch gesture. Default: off.
 <ul>
-<li>The messages are: the speech hook loaded message, Page ready and page summaries, the speech history, the default button, speech and sound scheme, update and user guide messages, and your own browse mode, focus mode and Microsoft Edge notification messages.</li>
+<li>The messages are: the speech hook loaded message, Page ready and page summaries, speech history, default button, Presentation Presets, Custom Labels, speech and sound scheme, update and user guide messages, and your own browse mode, focus mode and Microsoft Edge notification messages.</li>
 <li>The object ClassicSpeech speaks for <kbd>NVDA+Tab</kbd> is not a message, and speaks as before.</li>
 </ul>
 </li>
 <li><strong>Speech interrupt for typed characters</strong> and <strong>Speech interrupt for Enter key</strong>: NVDA's own keyboard settings, shown here for convenience. Default: both checked.</li>
 </ul>
 
+<h3 id="custom-labels">Custom Labels</h3>
+<p>Custom Labels lets you name an unnamed desktop control or replace an unhelpful native name. Native roles, states, values, navigation and actions remain unchanged. With no matching enabled custom name, NVDA uses the application's current name.</p>
+<p>To turn custom labels on or off, open NVDA menu, Preferences, ClassicSpeech, <strong>General Settings...</strong>. Select <strong>Custom Labels</strong> in the Categories list, then press <kbd>Tab</kbd> to reach <strong>Enable custom labels</strong>. The change takes effect when you choose <strong>Apply</strong> or <strong>OK</strong>; <strong>Cancel</strong> or closing the window discards an unapplied change. The feature is off by default. You can save individual names while it is off.</p>
+<p>After enabling custom labels, choose <strong>Automatically label unnamed controls on focus</strong> or <strong>Automatically label unnamed controls during review</strong>, or both. Review applies when object navigation lands on a control, not when reading characters or lines. <strong>Announce when a label is inferred</strong> becomes available with either option. All three start off. Normally you hear “Submit, button.” With the announcement checked, you hear “button, Submit detected.” An inferred name is temporary and can be wrong. Use the label editor to save a name. Slow or ambiguous lookups leave speech unchanged.</p>
+<p>Three more options start off. With automatic labeling on for focus or review, <strong>Use control descriptions when no label is available</strong> tries short app-provided help for buttons and similar controls. <strong>Number unidentified controls</strong> can say “button 3” when there is no name. This is the position among eligible controls in the current group, top to bottom then left to right, not Tab order or an action.</p>
+<p>Some Windows desktop buttons have an icon instead of a readable name. With <strong>Use control descriptions when no label is available</strong> checked, ClassicSpeech can use a short description NVDA already speaks for a WPF button. For example, “button, Home” can become “Home, button” or, with inferred announcements, “button, Home detected.” This works even if the label editor cannot save a name. It does not identify a button with no accessible text. If you hear only “button,” check that your active verbosity profile reports descriptions.</p>
+<p><strong>Allow positional control identification</strong> lets you save a name for an unnamed native Windows button with a missing or repeated ID in a stable group of buttons. The editor announces the position. Use this only when you know the action. A changed layout can stop the match. If an app swaps actions without changing the layout, the name can be wrong. These names are spoken on focus and object navigation even if automatic suggestions are off. Uncheck this option to stop using them without deleting them.</p>
+<p>To manage saved names, tab past the checkboxes to <strong>Search labels</strong>. Search matches names without regard to case. Next is <strong>Applications</strong>: use the arrow keys to choose <strong>All applications</strong> (first) or a specific application. Search only filters the <strong>Saved labels</strong> list within that application selection. Each row identifies its application and control role; duplicate names can include the control’s location and identifier. If there are no matches, the list says so.</p>
+<p>In <strong>Saved labels</strong>, select a row, then tab to <strong>Edit</strong> or <strong>Remove</strong> and activate that button. To remove a name from the edit box, leave it empty or enter only whitespace. These edits do not need the application to be open. <strong>Apply</strong> or <strong>OK</strong> saves the staged changes; <strong>Cancel</strong> or closing the window discards only unapplied changes. Pressing <kbd>Enter</kbd> on either list acts like the main <strong>OK</strong>, not Edit or Remove. If a saved name you changed was also changed outside Settings, none of the staged label changes are saved; reopen General Settings to use the current library.</p>
+<p>To share or back up labels, select an application or <strong>All applications</strong> in <strong>Applications</strong>, then choose <strong>Export labels...</strong> (after <strong>Remove</strong> and <strong>Import labels...</strong>). This writes a separate JSON file with saved labels for that selection, ignoring Search labels and unapplied changes. Confirm before replacing an existing file. Custom names may contain personal information. Export does not include the enable setting or replace the live library.</p>
+<p><strong>Import labels...</strong> reads all applications in a ClassicSpeech Custom Labels export and shows how many labels are new, identical, or in conflict. Only new labels are added; existing labels and pending edits or removals are kept. Cancel the preview to leave pending changes alone. After accepting, choose <strong>Apply</strong> or <strong>OK</strong> to save, or <strong>Cancel</strong> to discard the unapplied import. If a new conflict occurs before saving, no staged label changes are saved. Imported labels only work where the control can be matched by the same stable identity.</p>
+<p>The following commands have <strong>no default gestures</strong>. Assign keys in NVDA’s Input Gestures dialog under ClassicSpeech:</p>
+<ul>
+<li><strong>Label focused control</strong>: edit the control with keyboard focus.</li>
+<li><strong>Label navigator object</strong>: edit the object navigator target.</li>
+</ul>
+<p>For a supported desktop button, checkbox, radio button, single-line or multiline edit field, combo box, list, tree, slider, spin button, progress bar or tab control, open the quick editor and activate <strong>Suggest name</strong> while <strong>Custom name</strong> is empty. If a native or saved name is selected, press Delete to clear the field, then Alt+G to request a suggestion. Cancel keeps the original name. Saving a blank field removes a saved label. ClassicSpeech uses an accessible caption supplied by the app or, when unambiguous, nearby accessible text. It speaks the suggestion and selects it in <strong>Custom name</strong>, where you can edit it. If no reliable caption is found, the field stays unchanged. Nothing is kept until you choose <strong>Save</strong>. The lookup uses static captions, not what you type or select. Password fields are excluded. No screen capture or OCR is used.</p>
+<p>The editor opens in <strong>Control information (Alt+X):</strong>, a read-only multiline text field. Use the arrow keys to review the application, role and any available group, position, nearby captions, neighboring controls or description. Press Tab once to edit <strong>Custom name</strong>. Alt+X returns to the information without changing your name.</p>
+<p>The saved or native name is selected for editing. For unnamed controls, automatic labeling for the command you used may supply a suggestion instead. Choose <strong>Save</strong> to keep the name or <strong>Cancel</strong> to leave it unchanged. To delete a saved name, choose <strong>Remove custom label</strong> or save a blank name. This does not turn off automatic labeling. Save and removal recheck the original target.</p>
+<p>You can also use <strong>Label focused control</strong> or <strong>Label navigator object</strong> on some Windows desktop (WPF) buttons inside groups or toolbars. No automatic labeling option is required. The button, its containers and window must supply reliable identifiers. A title read with <kbd>NVDA+T</kbd> is not enough.</p>
+<p>If the app supplies no product name, these button labels depend on where the program is installed. The Applications list shows the program name and a short installation code. Moving the program can stop the match. Exports include a fingerprint of the path, not the path itself. Older builds that do not recognize these labels may open the library read-only.</p>
+<p>Custom Labels supports desktop UIA controls with stable IDs in a stable dialog, and native Win32/IAccessible controls with a stable native container path. Except for the optional button positions above, ambiguous or missing required IDs are rejected. Provider failures, shared-host applications, password/protected controls, secure/locked contexts and web/Chromium providers are rejected. This is not a Browse Mode content rewrite.</p>
+<p>Saved names, the enabled preference and automatic-labeling options are stored immediately in <strong>ClassicSpeech/Labels/library.json</strong> under NVDA’s configuration folder when you save in the label editor or choose Apply or OK here. This personal library survives Reset All ClassicSpeech Settings and ordinary uninstall. Corrupt or newer unsupported libraries are preserved read-only, not overwritten.</p>
+
 <h3 id="advanced">Advanced</h3>
 <ul>
-<li><strong>Enable ClassicSpeech speech processing hook</strong>: the main switch for ClassicSpeech's speech changes. When cleared, NVDA speech passes through without ClassicSpeech processing, but ClassicSpeech commands still work. Default: checked.</li>
-<li><strong>Speak a message when the speech hook loads</strong>, with <strong>Speech hook loaded message</strong>: say a message when ClassicSpeech starts processing speech, for example after NVDA starts. Default: off, "ClassicSpeech hook loaded".</li>
+<li><strong>Enable ClassicSpeech speech processing hook</strong>: the main switch for ClassicSpeech's live speech processing. Clearing it stops object speech formatting, text and number processing, menu and Windows toast formatting, Voice Profiles, Speech and Sound Schemes, Key Labels, Prevent automatic speech interruptions, and window-state suffixes on <kbd>NVDA+T</kbd>, while ClassicSpeech dialogs, commands (such as <kbd>NVDA+E</kbd> and speech history), message priority, and saved NVDA settings continue to work. Default: checked.</li>
+<li><strong>Speak a message when the speech hook loads</strong>, with <strong>Speech hook loaded message</strong>: say a message when ClassicSpeech registers its speech hook (at NVDA startup or when you turn the hook back on). The message field is enabled while the checkbox is checked, and leaving it blank falls back to "ClassicSpeech hook loaded". Default: off, "ClassicSpeech hook loaded".</li>
 <li><strong>Enable ClassicSpeech diagnostic logging</strong>: write detailed ClassicSpeech entries to the NVDA log. It slows speech, so turn it on only to record a problem, then turn it off. Default: off.</li>
 <li><strong>Check for updates automatically:</strong> once a day, about 30 seconds after NVDA starts, check the selected channel. Uncheck to stop automatic checks only; Check for Updates still works. Default: checked.</li>
-<li><strong>Update from:</strong> choose <strong>stable</strong> (default) or <strong>dev</strong> for both manual and automatic checks. Changing this preference never installs anything. Apply and OK accept it; Cancel and Close restore the last accepted settings. See <a href="#updates">Updating ClassicSpeech</a>.</li>
+<li><strong>Update from:</strong> choose <strong>stable</strong> or <strong>dev</strong> for both manual and automatic checks. With no saved choice, development packages default to dev; stable, unknown and older packages without build metadata default to stable. An explicitly saved choice is kept across updates. Changing this preference never installs anything. Apply and OK accept it; Cancel and Close restore the last accepted settings. See <a href="#updates">Updating ClassicSpeech</a>.</li>
 </ul>
 
+<h3 id="compact-windows-toasts">Windows toast announcements</h3>
+<p>When a new Windows toast arrives, ClassicSpeech automatically removes the exact leading English phrase <code>New notification from </code> from its spoken name while the ClassicSpeech speech hook is enabled. There is no separate setting.</p>
+<p>For a recognized announcement containing just the exact toast name followed by a separate <code>window</code> text item, ClassicSpeech also removes a trailing numeric <code>N of M</code> count and that window item. If the exact Windows <code> . Actions.</code> marker immediately precedes the count, it is removed too. Non-text speech commands are preserved. For example, <code>New notification from Hermes, Hermes finished, Hi Tim! What’s up?.. 1 of 1</code> followed by <code>window</code> becomes <code>Hermes, Hermes finished, Hi Tim! What’s up?..</code>.</p>
+<p>The remaining message, including punctuation, line breaks and mentions of Actions, window or counts, stays unchanged. Unrecognized suffixes or speech layouts receive only the existing prefix cleanup. The prefix phrase is retained within a message. Suffix recognition uses exact English spelling, ASCII digits and spaces; it does not translate or normalize other forms. Notification Center navigation, Microsoft Edge notification rules, and ordinary application messages are unchanged.</p>
+<p>This is text formatting only. Existing System Voice/Profile routing, Speech and Sound Schemes, and message priority are unchanged. NVDA still controls whether notifications are announced, duplicate handling and braille. The source object and speech history retain the original announcement.</p>
+
+<h2 id="presentation-presets">Presentation Presets</h2>
+<p>Open Preferences, ClassicSpeech, <strong>Presentation Presets...</strong> (or assign a shortcut to <strong>Opens ClassicSpeech Presentation Presets</strong> in Input Gestures under <strong>ClassicSpeech</strong>). This standalone dialog provides the <strong>Presentation presets</strong> list (<kbd>Alt+P</kbd>) and <strong>Load</strong>, <strong>Save as...</strong>, <strong>Update</strong>, <strong>Rename...</strong>, <strong>Delete</strong>, <strong>Import…</strong> and <strong>Export…</strong> buttons. It reads accepted settings, not unfinished controls in another dialog. Close General or Web / Browse Mode Settings before opening it; requesting an overlapping dialog raises the existing one instead. Voice Profiles and Schemes remain independent.</p>
+<p>Presets save token order, renamed and muted role/state labels, speech timing, all three verbosity profiles, menu announcements, hotkeys, key labels, two Misc announcements, and Browse/Focus Mode indication together. Edit and accept values in General Settings and Web / Browse Mode Settings, then open this dialog to save them together.</p>
+<ul>
+<li><strong>Browse/Focus Mode indication:</strong> both custom messages and NVDA's Audio indication of focus and browse modes setting. All three editing controls stay in Web / Browse Mode Settings. Sound mode retains custom text for later use; blank text uses native localized messages. Protected defaults restore blank custom messages and native audio indication enabled.</li>
+<li><strong>Verbosity:</strong> the selected profile plus Name, Role, State, Description, Tooltip, position behavior and reading edit-field contents for Beginner, Intermediate and Advanced, including inactive profiles accepted in General Settings.</li>
+<li><strong>Token Editor and Speech Timing:</strong> token order/labels and global/per-token pauses, placement and final pause.</li>
+<li><strong>Menus:</strong> all four announcement switches and their messages, including retained messages while disabled.</li>
+<li><strong>Hotkeys and Key Labels:</strong> where/which shortcuts are spoken, formatting, simple dialog access-key behavior, and key-name renames/mutes.</li>
+<li><strong>Misc:</strong> Include window state when reporting the title and Announce default button in dialogs. Other Misc options are excluded.</li>
+<li><strong>Speech hook startup announcement:</strong> Speak a message when the speech hook loads and Speech hook loaded message, edited in General Settings, Advanced. Presets retain the text even while the announcement is off. Defaults are off and “ClassicSpeech hook loaded”. Load changes only this preference and text; it does not play the startup message, restart or enable the hook, or change voices. You hear only the existing preset-loaded feedback.</li>
+</ul>
+<p>Use the arrow keys in the native preset list to select a preset. Selection alone never loads it. While the list has focus, unmodified <kbd>Enter</kbd> or numeric keypad <kbd>Enter</kbd> accepts current changes and closes the dialog, just like <strong>OK</strong>; it does not load the selected preset. Tab to <strong>Load</strong> to use the selected preset. A successful Load announces the preset name followed by “preset loaded”; a rejected or failed Load reports failure and restores changes made by that attempt. If the current presentation has been modified, ClassicSpeech asks before discarding those changes; cancelling that prompt is silent and changes nothing. The status line names the loaded preset (or <strong>Custom settings</strong> when no preset is loaded) and appends <strong>— modified</strong> when live presentation settings differ; changing settings back removes that suffix. Every confirmation prompt defaults to <strong>No</strong>.</p>
+<ul>
+<li><strong>Save as...</strong> creates a preset from the current presentation settings accepted in the editing dialogs, or currently previewed here (up to 100 user presets; "ClassicSpeech defaults" is reserved). Names must be unique, ignoring letter case, and contain 1 to 80 characters.</li>
+<li><strong>Update</strong> replaces the selected user preset with current presentation settings, after a confirmation naming that preset. Updating an older token/timing preset adds the newly supported categories while preserving unknown future data.</li>
+<li><strong>Rename...</strong> changes a user preset's name.</li>
+<li><strong>Delete</strong> removes a user preset, after confirmation. It does not change the current presentation.</li>
+<li><strong>Import…</strong> opens a native file picker for one ClassicSpeech presentation preset JSON file. It validates the file before staging a new entry, then selects that entry without loading it or changing your current presentation. Select <strong>Load</strong> separately to use it. If the name already exists, choose a new name; cancelling changes nothing. Import never overwrites another preset or the protected defaults.</li>
+<li><strong>Export…</strong> opens a native Save dialog and writes only the selected saved user preset, not unsaved live settings or the whole library. Update first if you want to export current edits. The Save dialog confirms overwriting an existing file. Export writes immediately; cancelling this settings dialog later does not undo the file. Generated ClassicSpeech defaults cannot be exported directly; Save as a named copy first.</li>
+<li><strong>ClassicSpeech defaults</strong> restores canonical defaults for all included presentation categories, not native NVDA defaults or a copy of your personal settings. This built-in preset cannot be updated, renamed or deleted.</li>
+</ul>
+<p>Library changes are staged: <strong>Apply</strong> or <strong>OK</strong> accepts them; <strong>Cancel</strong>, Escape or closing the window discards changes since opening or the last Apply. Loading previews the presentation immediately, with the same rollback boundary. These actions do not immediately write settings.ini; the existing NVDA configuration-save boundary still applies.</p>
+<p>Older presets without the startup-announcement category leave its preference and text unchanged. Older token/timing presets leave all newer categories unchanged when loaded. Their modified status compares only categories they actually contain. <strong>Save as</strong> always captures all currently supported presentation categories; Update adds missing supported categories. This is not an all-settings snapshot: text/number processing, document/proofing, custom labels, other web settings, voices, schemes, interruption/priority controls, command-source/navigation-processing switches, updates, diagnostics and hook enablement are excluded. The two startup-announcement controls are the only Advanced exception. Apart from the audio-indication choice, native preferences are not saved as preset content; the existing verbosity/hotkey behavior still synchronizes NVDA's object-description, tooltip, position and shortcut-reporting switches. Cancel restores those exact previous values and the audio-indication choice.</p>
+<p>Portable files contain the supported presentation categories above, with saved literal labels/messages in their original language, not voices, schemes, credentials, machine-specific paths or a whole-settings backup captured from your configuration. Opaque future fields already attached to a record are preserved but never executed or applied; review a file before sharing if its producer added private metadata. Import accepts only version 1 ClassicSpeech single-preset UTF-8 JSON files up to 600,000 bytes. Invalid JSON, duplicate fields, invalid known values and unsupported file versions are rejected without changing your library or presentation. Import/export results and file errors are announced once; cancelling a file or naming dialog is silent. An export failure leaves an existing destination intact.</p>
+<p>Invalid preset records are ignored without replacing current settings. Future fields/domains are preserved but not applied. An unsupported library version is read-only: its exact data is kept unchanged through Apply, OK, Cancel and Close. Save as, Import, Update, Rename and Delete are unavailable until you use a compatible version or explicitly replace the library. You can still load ClassicSpeech defaults without replacing the saved library.</p>
+
 <h2 id="web-browse-mode-settings">Web / Browse Mode Settings</h2>
-<p>Open this dialog from the NVDA menu: Preferences, then ClassicSpeech, then Web / Browse Mode Settings. Its Categories list has four pages.</p>
+<p>Open this dialog from the NVDA menu: Preferences, then ClassicSpeech, then <strong>Web / Browse Mode Settings...</strong>, or assign a gesture to <strong>Opens ClassicSpeech Web / Browse Mode Settings</strong> (none by default). Close <a href="#presentation-presets">Presentation Presets</a> first; opening Web / Browse Mode Settings while Presentation Presets is open focuses Presentation Presets instead. The dialog opens in the <strong>Categories</strong> list with four pages. Choose a page with the arrow keys, then press <kbd>Tab</kbd> to reach its controls. While focus is in <strong>Categories</strong>, unmodified <kbd>Enter</kbd> or numeric keypad <kbd>Enter</kbd> saves your changes and closes the dialog, just like <strong>OK</strong>. <strong>Apply</strong> (<kbd>Alt+A</kbd>) appears after a change and accepts changes without closing or forcing NVDA to write its configuration to disk; <strong>Cancel</strong>, <kbd>Escape</kbd> or closing the window restores the settings from opening or the last Apply.</p>
 
 <h3 id="browse-mode">Browse Mode</h3>
 <p>This page shows NVDA's own browse mode settings, plus two ClassicSpeech additions.</p>
 <ul>
-<li>NVDA's settings: Maximum number of characters on one line, Number of lines per page, Use screen layout (when supported), Enable browse mode on page load, Automatic Say All on page load, Automatic focus mode for focus changes, Automatic focus mode for caret movement, Trap all non-command gestures from reaching the document, Touch navigation elements (available on touch screens), and Load Chromium virtual buffer when document busy.</li>
+<li>NVDA's settings: <strong>Maximum number of characters on one line</strong> (10 to 250; default 100), <strong>Number of lines per page</strong> (5 to 150; default 25), <strong>Use screen layout (when supported)</strong> (default: checked), <strong>Enable browse mode on page load</strong> (default: checked), <strong>Automatic Say All on page load</strong> (default: checked), <strong>Automatic focus mode for focus changes</strong> (default: checked), <strong>Automatic focus mode for caret movement</strong> (default: off), <strong>Trap all non-command gestures from reaching the document</strong> (default: checked), <strong>Touch navigation elements</strong> (checklist available when touch is supported; Headings, Links, Form fields, Lists and Tables checked by default), and <strong>Load Chromium virtual buffer when document busy</strong> (NVDA feature flag; default: Default / enabled).</li>
 <li><strong>Audio indication of focus and browse modes</strong>: NVDA's setting that plays a sound when you switch between browse mode and focus mode. Default: checked. When you clear it, NVDA speaks the mode's name instead, and ClassicSpeech makes two fields available:
 <ul>
-<li><strong>Browse mode message</strong> and <strong>Focus mode message</strong>: the words spoken for each mode. They start as NVDA's own "Browse mode" and "Focus mode". Clear a field to go back to NVDA's wording.</li>
+<li><strong>Browse mode message</strong> and <strong>Focus mode message</strong>: the words spoken for each mode. Default: "Browse mode" and "Focus mode". Leaving a field blank or entering that default text uses NVDA's own localized wording.</li>
 </ul>
 </li>
-<li><strong>Reduce repeated heading levels on continuation lines</strong>, in the <strong>Experimental heading presentation</strong> group: when a heading wraps onto more than one line, stop repeating "heading level 2" on each line. Default: off.</li>
+<li><strong>Reduce repeated heading levels on continuation lines</strong>, in the <strong>Experimental heading presentation</strong> group: when a heading wraps onto more than one line in a ready browse mode document, stop repeating the heading announcement (such as "heading level 2") on continuation lines during line movement and Say All. Works independently of the ClassicSpeech speech processing hook. Default: off.</li>
 </ul>
 
 <h3 id="web-element-reporting">Web Element Reporting</h3>
-<p>These are NVDA's own settings for elements in documents and web pages, gathered from NVDA's Document Formatting and Braille settings: Report 'has details' for structured annotations, Report aria-description always, Include layout tables, Headings, Links, Link type, Graphics, Lists, Block quotes, Groupings, Landmarks, Articles, Frames, Figures, Clickable, and Braille report live regions.</p>
+<p>These are NVDA's own settings for elements in documents and web pages, gathered from NVDA's Annotations, Document Formatting and Braille settings: Report 'has details' for structured annotations, Report aria-description always, Include layout tables, Headings, Links, Link type, Graphics, Lists, Block quotes, Groupings, Landmarks, Articles, Frames, Figures, Clickable, and Braille report live regions (NVDA feature flag; default: Default / enabled). Include layout tables and Articles are off by default; all other checkboxes here are checked by default.</p>
 
 <h3 id="page-summary">Page Summary</h3>
 <p>Page Summary counts elements on a web page and speaks the result, for example "4 headings, 2 landmarks, 37 links." Press <kbd>NVDA+Shift+U</kbd> in browse mode to hear it. It counts without moving your position on the page.</p>
 <ul>
-<li><strong>Notify when page is ready</strong>: speak a message when a page finishes loading. <strong>Page ready message</strong> sets the words. Default: off, "Page ready".</li>
+<li><strong>Notify when page is ready</strong>: speak a message when a page finishes loading. Checking it shows <strong>Page ready message</strong>; clearing a blank message restores "Page ready". Default: off, "Page ready".</li>
 <li><strong>Page-load summary</strong>: whether ClassicSpeech speaks the summary on its own when a page opens.
 <ul>
 <li>NVDA native, no summary. This is the default.</li>
 <li>Summary after page is ready: NVDA reads the page as usual, then ClassicSpeech speaks the summary.</li>
-<li>Replace initial page speech with summary: ClassicSpeech speaks the summary instead of what NVDA normally says when a page opens.</li>
+<li>Replace initial page speech with summary: ClassicSpeech speaks the summary instead of NVDA's initial document and first-line announcement when a ready browse mode page first opens (if <strong>Automatic Say All on page load</strong> is checked, Say All starts from the initial caret after the summary).</li>
 </ul>
 </li>
-<li><strong>Automatic page-entry summary delay</strong>: how long to wait before the automatic summary, from No additional delay to 5 seconds. Available when Page-load summary is not NVDA native. Default: 2 seconds.</li>
-<li><strong>Page Summary choices</strong>: a checklist of what the summary includes: Title (the page title, spoken first), Annotations, Buttons, Combo boxes, Landmarks, Edit fields, Form fields, Graphics, Headings, Links, Lists, Frames, Embedded objects, Block quotes, Radio buttons, Separators, Tables, Errors and Check boxes. Checked by default: Buttons, Landmarks, Form fields, Headings, Links and Tables.</li>
+<li><strong>Automatic page-entry summary delay</strong>: how long to wait before the automatic summary, from No additional delay to 5 seconds (No additional delay, 1 second, 2 seconds, 3 seconds, 4 seconds, or 5 seconds). Available when Page-load summary is not NVDA native. Default: 2 seconds.</li>
+<li><strong>Page Summary choices</strong>: a checklist (<kbd>Space</kbd> checks or clears an item) of what the summary includes: Title (the page title, spoken first without a "Title:" prefix; off by default), Annotations, Buttons, Combo boxes, Landmarks, Edit fields, Form fields, Graphics, Headings, Links, Lists, Frames, Embedded objects, Block quotes, Radio buttons, Separators, Tables, Errors and Check boxes. Checked by default: Buttons, Landmarks, Form fields, Headings, Links and Tables, spoken in the order Headings, Landmarks, Links, Form fields, Buttons, Tables.</li>
 </ul>
 <p>Types with none on the page are left out. If nothing is found, you hear "No selected element types found."</p>
 
@@ -340,14 +405,14 @@ li { margin: .25em 0; }
 <p>Choose which Microsoft Edge notifications are spoken, such as download progress or zoom changes. Each notification type in the <strong>Microsoft Edge notifications</strong> list is either announced or suppressed:</p>
 <ul>
 <li><kbd>Space</kbd> switches between Announce and Suppress.</li>
-<li><kbd>F2</kbd> sets your own message for that notification.</li>
-<li><kbd>Delete</kbd> goes back to Edge's own message.</li>
-<li><kbd>Shift+F10</kbd> opens a menu with these actions.</li>
+<li><kbd>F2</kbd> sets your own message for that notification (leaving it blank restores Edge's own message).</li>
+<li><kbd>Delete</kbd> goes back to Edge's own message without changing whether the notification is announced or suppressed.</li>
+<li><kbd>Shift+F10</kbd> or the <kbd>Applications</kbd> key opens a menu with these actions.</li>
 </ul>
-<p>Announced by default: Start download, Download completed, Edge update, Zoom changes, Remove suggestion, Site permission or content setting, and Excel autofill suggestion. The other types, such as Page loading, Back and New tab, are suppressed by default. Edge notifications that are not in the list keep NVDA's normal handling.</p>
+<p>Announced by default (7): Start download, Download completed, Edge update, Zoom changes, Remove suggestion, Site permission or content setting, and Excel autofill suggestion. Suppressed by default (20): Page loading, Page refresh, Close tab, New tab, Open window, Open InPrivate window, Back, Forward, No previous page, No next page, Download progress, Download progress unavailable, Toolbar button removed, Search mode, Search mode available, General browser notification, Autofill option, Autofill filled, Autofill popup closed, and Hide autofill suggestion. For <strong>Page loading</strong>, a custom message replaces Edge's start notice ("Loading page"); Edge's "Loading complete" notice is suppressed when <strong>Notify when page is ready</strong> is checked and otherwise keeps native handling. Edge notifications that are not in the list keep NVDA's normal handling.</p>
 
 <h2 id="voice-profiles">Voice Profiles</h2>
-<p>Voice Profiles give different kinds of speech their own voice settings, so you can tell them apart by ear. For example, review cursor speech could use a lower pitch, or mouse speech a faster rate. Open this dialog from the NVDA menu: Preferences, then ClassicSpeech, then Voice Profiles.</p>
+<p>Voice Profiles give different kinds of speech their own voice settings, so you can tell them apart by ear. For example, review cursor speech could use a lower pitch, or mouse speech a faster rate. Open this dialog from the NVDA menu: Preferences, then ClassicSpeech, then <strong>Voice Profiles...</strong>, or assign a gesture to <strong>Opens ClassicSpeech Voice Profiles</strong> (none by default). Category voice profiles require <strong>Enable ClassicSpeech speech processing hook</strong> (checked by default in General Settings, Advanced).</p>
 <table>
 <caption>Voice profile categories</caption>
 <thead>
@@ -358,25 +423,30 @@ li { margin: .25em 0; }
 <tr><th scope="row">Review and object navigation</th><td>NVDA's review cursor and object navigation commands.</td></tr>
 <tr><th scope="row">Mouse</th><td>NVDA's mouse tracking, when you move a mouse or touchpad.</td></tr>
 <tr><th scope="row">Keyboard entry</th><td>Characters and words that NVDA echoes as you type.</td></tr>
-<tr><th scope="row">System and notifications</th><td>Windows notifications, switching desktops, secure screens such as User Account Control, screen orientation, power and battery changes, saving or reverting NVDA's configuration, and NVDA's status commands for speech mode, date and time, battery status, screen curtain, configuration profiles, audio ducking and sleep mode.</td></tr>
+<tr><th scope="row">System and notifications</th><td>Incoming Windows toast notifications, switching desktops, secure screens such as User Account Control, screen orientation, power and battery changes, saving or reverting NVDA's configuration, and NVDA's status and profile commands for speech mode, date and time, battery status, screen curtain, configuration profiles (reporting the active profile, toggling profile triggers, and profile commands), audio ducking and sleep mode.</td></tr>
 <tr><th scope="row">Document and web formatting</th><td>A voice for each formatting option and web element. See <a href="#formatting-voices">Document and web formatting voices</a>.</td></tr>
 </tbody>
 </table>
 
 <h3 id="changing-a-voice-profile">Changing a category's voice</h3>
+<p>While focus is in the main <strong>Voice profiles</strong> list, unmodified <kbd>Enter</kbd> or numeric keypad <kbd>Enter</kbd> saves your changes and closes the dialog, just like <strong>OK</strong>. This also applies to the Document and web formatting row. Space, arrow keys and modified shortcuts keep their normal behavior. Keys in the voice settings, Preview text and buttons are unchanged.</p>
 <ol>
-<li>In the <strong>Voice profiles</strong> list, select a category.</li>
+<li>In the <strong>Voice profiles</strong> list, select a category. Its voice immediately auditions normal dialog speech, including as you move through the list.</li>
 <li>Press <kbd>Tab</kbd> to move through the settings your synthesizer offers, such as Voice, Variant, Rate, Pitch, Volume and Inflection. The settings depend on your synthesizer.</li>
-<li>Change the settings that should be different for that category. Each category starts with your current NVDA voice settings.</li>
-<li>To hear the result, change <strong>Preview text</strong> if you like, then press <strong>Preview selected profile</strong>.</li>
-<li>Press <strong>OK</strong> to save, or <strong>Cancel</strong> to discard your changes. An <strong>Apply</strong> button appears after you change something.</li>
+<li>Change the settings that should be different for that category. Changes are heard immediately, like NVDA's Voice Settings. The controls show the selected voice's actual settings, including its native defaults and your explicit changes.</li>
+<li>For a separate spoken sample, change <strong>Preview text</strong> (default: "This is a preview of the selected ClassicSpeech voice profile.") if you like, then press <strong>Preview selected profile</strong> (<kbd>Alt+V</kbd>; unavailable on the <strong>Document and web formatting</strong> row). While the sample speaks, the profile list, voice controls, Preview text and Preview button are temporarily disabled; when it finishes or is interrupted, they re-enable and the selected category's live audition continues.</li>
+<li>Press <strong>OK</strong> to save and close, or <strong>Cancel</strong> to discard your changes. An <strong>Apply</strong> button (<kbd>Alt+A</kbd>) appears after you change something; <strong>OK</strong> and <strong>Apply</strong> save voice profiles and any Document and web formatting changes immediately, including writing NVDA's configuration to disk.</li>
 </ol>
 <ul>
 <li>ClassicSpeech saves only the settings you change, and keeps them separately for each synthesizer.</li>
+<li>If a category has no saved profile, its live audition and controls start with all your NVDA voice settings as they were when this dialog opened, not the synthesizer's factory defaults. Untouched categories remain native after saving and reopening. If you edit only Rate, Pitch or other non-selector settings, only those edits are saved; the remaining settings continue to follow NVDA, including later changes to your NVDA voice settings. This inheritance also travels with exported and imported voice profiles, and applies to Preview and normal category speech. Deliberately selecting Voice or Variant instead uses that selection's native defaults, while retaining your explicit edits. Older saved profiles keep their existing behavior; ClassicSpeech does not guess whether an older baseline was intended to inherit.</li>
+<li>Changing Voice or Variant refreshes the displayed preset values without saving them as edits or repeatedly restarting the audition. Only settings you deliberately edit become overrides, and the selected control keeps focus. Unless you explicitly override Rate for that category, automatic category routing carries your configured NVDA Rate through Voice and Variant changes. If a synthesizer setting uses <kbd>Alt+A</kbd> in NVDA's Voice Settings, ClassicSpeech reserves <kbd>Alt+A</kbd> for <strong>Apply</strong> and leaves that setting accessible with <kbd>Tab</kbd>.</li>
+<li>Live audition belongs only to this ClassicSpeech dialog and uses your current synthesizer; it does not switch synthesizers. Selecting another category switches the audition. Selecting <strong>Document and web formatting</strong> returns normal dialog speech to your original voice; its item voices still have their own explicit previews.</li>
+<li><strong>Apply</strong> saves profile edits and continues auditioning. <strong>OK</strong> saves and closes. Cancel, Escape or closing discards edits since opening or the last successful Apply. Every close restores the original native voice and all its settings, even after Apply. Saving NVDA's configuration during audition does not save the audition as your NVDA voice.</li>
 <li>ClassicSpeech never changes your NVDA voice settings. It uses a category's settings while speaking that kind of speech, then returns to your voice.</li>
-<li>While a settings dialog of NVDA or ClassicSpeech, or the NVDA menu, is open, a category that uses another voice speaks with your own NVDA voice. NVDA treats its configuration profiles the same way, so the settings you change there, including your voice settings, are saved as you set them. Preview still uses the category's voice. A category that changes only rate, pitch or volume keeps doing so.</li>
+<li>While the NVDA menu or a settings dialog that suspends NVDA configuration-profile triggers is open, all automatic ClassicSpeech category and scheme voice changes are bypassed, including rate, pitch and volume. Speech uses your current NVDA voice settings, except for the deliberately selected live audition in ClassicSpeech's own Voice Profiles dialog and explicit previews. NVDA's own Settings keeps the normal automatic-routing suspension. A shown settings dialog keeps that suspension active even after switching applications. Automatic voices resume when the menu or dialog closes. This bypass does not turn off ClassicSpeech speech processing: text formatting, scheme sounds and speech history remain active. Your active NVDA configuration profiles are not reset.</li>
 <li>If you change an NVDA setting while a category's voice is still speaking, for example with a toggle command, your change is kept.</li>
-<li><strong>Reset all Voice Profile overrides</strong> removes your changes to the first five categories for the active synthesizer, after asking you to confirm. Document and web formatting voices are not affected.</li>
+<li><strong>Reset all Voice Profile overrides</strong> removes your changes to the first five categories for the active synthesizer immediately (and saves to disk), after asking you to confirm (<strong>No</strong> is the default, and <strong>Cancel</strong> does not undo a confirmed reset). Document and web formatting voices and other synthesizers' profiles are not affected.</li>
 </ul>
 
 <h3 id="sharing-voice-profiles">Sharing voice profiles</h3>
@@ -387,7 +457,7 @@ li { margin: .25em 0; }
 <p>Voice profiles belong to a synthesizer, so imported profiles for a synthesizer you aren't using wait until you switch to it. A voice that isn't installed on your computer can't be used. Document and web formatting voices are part of Speech and Sound Schemes, so share them by <a href="#sharing-schemes">exporting a scheme</a>.</p>
 
 <h3 id="formatting-voices">Document and web formatting voices</h3>
-<p>When you select <strong>Document and web formatting</strong> in the Voice profiles list, the rest of the dialog lists every formatting option and web element NVDA can report. A voice set here is used for the announcement and for the text itself. For example, bold words are read in the bold voice, and a link's text in the link voice.</p>
+<p>When you select <strong>Document and web formatting</strong> in the Voice profiles list, the rest of the dialog shows <strong>Document and web formatting items</strong> (plus Search items, List, and buttons to add or remove fonts, font sizes and styles). For formatting runs and content elements (such as bold text, headings, links and tables), a voice set here is used for both the announcement and the text itself; for announcement-only items (such as font name or size changes, leaving formatting, page or line numbers, table cell coordinates, visited or same-page link states, clickable and math), it applies to the announcement (as shown in <strong>Item details</strong>).</p>
 <p>The items are grouped as follows:</p>
 <ul>
 <li><strong>Font and text formatting</strong>: font name and size changes, bold, italic, underline, strikethrough, hidden text, superscript and subscript, emphasis, highlighting, style changes and colors.</li>
@@ -397,7 +467,7 @@ li { margin: .25em 0; }
 <li><strong>Document information</strong>: comments, bookmarks, editor revisions, and spelling and grammar errors.</li>
 <li><strong>Pages and spacing</strong>: page and section numbers, columns, breaks, line numbers, indentation, line spacing, alignment, and list bullets and numbers.</li>
 <li><strong>Table information</strong>: tables, cell coordinates, headers and cell borders.</li>
-<li><strong>Elements (documents and web pages)</strong>: headings and each heading level, links (including visited and same-page links), graphics, lists and list items, block quotes, groupings, articles, frames, figures, captions, clickable elements, forms and math.</li>
+<li><strong>Elements (documents and web pages)</strong>: headings and each heading level (1 to 6), links (including visited and same-page links), graphics (and graphics without a label), lists and list items, block quotes, groupings, articles, frames and inline frames, figures, captions, clickable elements, forms and math.</li>
 <li><strong>Landmarks and regions</strong>: each landmark type, and regions.</li>
 </ul>
 <p>Select an item, check <strong>Use a custom voice for this item</strong>, and change its settings. The controls are the same as in Speech and Sound Schemes: see <a href="#item-voice">Giving an item a voice</a>. Here, <strong>Reset this item</strong> removes only the item's voice.</p>
@@ -415,15 +485,15 @@ li { margin: .25em 0; }
 <p>This does not depend on NVDA's Document Formatting settings. If you ask a scheme for underlined text but have NVDA's <strong>Font attributes</strong> announcement turned off, ClassicSpeech asks NVDA for the formatting it needs and NVDA still says nothing about it: you hear the scheme's voice or sound, not the word "underlined". Your Document Formatting settings are not changed, and NVDA announces exactly what you told it to announce.</p>
 <p>A sound set for a formatting option or an element is played where that formatting or element begins in the text, once for each run of it, and again on the next line. A sound set for an object type or a state is played where the object starts.</p>
 <p>An object's states are part of the object. NVDA never speaks some of the states it knows about, such as Focusable, Checkable and Selectable, so an item for one of those is used for any object in that state rather than for a word NVDA would say. An object's type comes first: if you set a sound for both <strong>check box</strong> and <strong>checked</strong>, you hear the check box sound. A negated state such as <strong>not checked</strong> is different: it is used where NVDA says those words, because that is the only place the absence of a state means anything.</p>
-<p>A voice that only changes the rate, the pitch or the volume is normally sent to your synthesizer as a speech command, which keeps speech flowing. Some synthesizers act on only some of those commands; BestSpeech, for example, acts on pitch and ignores rate and volume. ClassicSpeech checks what your synthesizer will act on, and where a command would be ignored it changes the synthesizer's own settings instead. That way is always heard, but it takes effect at a speech boundary, so it can add a very short pause where the formatting starts.</p>
+<p>A voice that only changes the rate, the pitch or the volume is normally sent to your synthesizer as a speech command, which keeps speech flowing. Some synthesizers act on only some of those commands; BestSpeech, for example, acts on pitch and ignores rate and volume. ClassicSpeech checks what your synthesizer will act on, and where a command would be ignored (or when your saved base setting is 0, or a Voice Profile already wraps the sequence) it changes the synthesizer's own settings instead. That way is always heard, but it takes effect at a speech boundary, so it can add a very short pause where the formatting starts.</p>
 <p>Rate, pitch and volume are relative to your own settings. If your synthesizer's pitch is already near the bottom of its range, choosing a slightly lower pitch for an item is a slight change; pick a value further from your own, or a different voice, when you want an item to stand out.</p>
-<p>Open this dialog from the NVDA menu: Preferences, then ClassicSpeech, then Speech and Sound Schemes. Its buttons are OK, Cancel and Apply.</p>
+<p>Scheme speech sounds and voices run when <strong>Enable ClassicSpeech speech processing hook</strong> is checked (default in General Settings, Advanced); replacements in <strong>NVDA sounds</strong> work even when the speech hook is off. Open this dialog from the NVDA menu: Preferences, then ClassicSpeech, then <strong>Speech and Sound Schemes...</strong>, or assign a gesture to <strong>Opens ClassicSpeech Speech and Sound Schemes</strong> (none by default). Focus starts on <strong>Enable speech and sound schemes</strong>. Unlike the category dialogs, edits stay staged in the dialog until you press <strong>OK</strong> or <strong>Apply</strong> (<kbd>Alt+A</kbd>, disabled until you change something), which writes the changed scheme folders and saves NVDA's configuration to disk; <strong>Cancel</strong>, <kbd>Escape</kbd> or closing the window discards unapplied changes. <strong>OK</strong> is the default button, so pressing <kbd>Enter</kbd> in controls that do not handle <kbd>Enter</kbd> themselves (including the <strong>Scheme items</strong> tree) saves and closes.</p>
 
 <h3 id="choosing-a-scheme">Turning schemes on and choosing a scheme</h3>
 <ul>
-<li><strong>Enable speech and sound schemes</strong>: turns every scheme sound and voice on or off, including document and web formatting voices. Default: checked.</li>
-<li><strong>Active scheme</strong>: the scheme in use. A scheme is a named set of sounds and voices. ClassicSpeech starts with one scheme, called Default.</li>
-<li><strong>New scheme...</strong> creates an empty scheme, <strong>Copy scheme...</strong> copies the active one, <strong>Rename scheme...</strong> renames it, and <strong>Delete scheme</strong> deletes it after asking you to confirm.</li>
+<li><strong>Enable speech and sound schemes</strong> (<kbd>Alt+E</kbd>): turns every scheme sound and voice on or off, including document and web formatting voices. Default: checked.</li>
+<li><strong>Active scheme</strong> (<kbd>Alt+H</kbd>): the scheme in use. A scheme is a named set of sounds and voices. ClassicSpeech starts with one scheme, called Default (with no items configured by default).</li>
+<li><strong>New scheme...</strong> (<kbd>Alt+W</kbd>) creates an empty scheme, <strong>Copy scheme...</strong> (<kbd>Alt+O</kbd>) copies the active one, <strong>Rename scheme...</strong> (<kbd>Alt+M</kbd>) renames it, and <strong>Delete scheme</strong> (<kbd>Alt+T</kbd>; disabled when only one scheme exists) deletes it after asking you to confirm (<strong>No</strong> is the default).</li>
 </ul>
 <p>Two commands do the same without opening the dialog: <strong>Turns ClassicSpeech speech and sound schemes on or off</strong>, and <strong>Switches to the next ClassicSpeech speech and sound scheme</strong>. They have no gestures until you assign them.</p>
 <p>Below the scheme buttons are <strong>Export scheme...</strong>, <strong>Import scheme...</strong> and <strong>Open schemes folder</strong>, described in <a href="#scheme-folders">Where schemes are kept</a> and <a href="#sharing-schemes">Sharing schemes</a>.</p>
@@ -467,23 +537,23 @@ li { margin: .25em 0; }
 <li>Select the item in the tree.</li>
 <li>Press <strong>Browse for sound...</strong> and choose a WAV file. The <strong>Sound file</strong> field shows its location.</li>
 <li>Press <strong>Play sound</strong> to hear it.</li>
-<li>In <strong>When playing the sound</strong>, choose Also speak the announcement, or Do not speak the announcement (sound only).</li>
+<li>In <strong>When playing the sound</strong>, choose <strong>Also speak the announcement</strong> (the default), or <strong>Do not speak the announcement (sound only)</strong>.</li>
 </ol>
 <p><strong>Remove sound</strong> removes the item's sound. Only WAV files are supported. Short sounds work best, because a sound plays at the same moment as the announcement.</p>
 
 <h3 id="item-voice">Giving an item a voice</h3>
 <ol>
-<li>Select the item and check <strong>Use a custom voice for this item</strong>.</li>
-<li>In <strong>Synthesizer</strong>, keep Active synthesizer, or choose Other synthesizers... to pick another installed synthesizer.</li>
-<li>Change the voice settings that appear, such as Voice, Rate or Pitch.</li>
-<li>Press <strong>Speak a voice preview</strong> to hear it.</li>
+<li>Select the item and check <strong>Use a custom voice for this item</strong> (<kbd>Alt+V</kbd>). Clearing it turns off the item's voice while keeping its saved voice settings if you check it again later.</li>
+<li>In <strong>Synthesizer</strong> (<kbd>Alt+Y</kbd>), keep <strong>Active synthesizer (<em>name</em>)</strong> (default), or choose <strong>Other synthesizers...</strong> once to load the list of installed synthesizers, then select one. In the tree, an item using another synthesizer shows <code>voice on <em>engine</em></code>.</li>
+<li>Change the voice settings that appear, such as Voice, Rate or Pitch (kept per synthesizer, using the active synthesizer's current settings as the starting baseline and retaining NVDA's configured Rate unless Rate is overridden).</li>
+<li>Press <strong>Speak a voice preview</strong> (<kbd>Alt+K</kbd>) to hear the item's name spoken in that voice.</li>
 </ol>
-<p><strong>Reset this item</strong> removes the item's sound and voice.</p>
-<p>While a settings dialog of NVDA or ClassicSpeech, or the NVDA menu, is open, an item whose voice uses another voice or synthesizer speaks with your own NVDA voice, and <strong>Speak a voice preview</strong> still uses the item's voice. See <a href="#changing-a-voice-profile">Changing a category's voice</a>.</p>
+<p><strong>Reset this item</strong> (<kbd>Alt+R</kbd>) removes the item's sound and voice.</p>
+<p>While the NVDA menu or a settings dialog that suspends NVDA configuration-profile triggers is open, all automatic scheme voices are bypassed, including rate, pitch and volume changes. Scheme sounds and text processing remain active, and <strong>Speak a voice preview</strong> still uses the item's voice. A shown settings dialog keeps this bypass active even after switching applications. See <a href="#changing-a-voice-profile">Changing a category's voice</a>.</p>
 <p>The active synthesizer switches voices fastest. Another synthesizer has to be loaded each time the item is spoken and unloaded afterwards, which adds a noticeable delay. If ClassicSpeech can't load it, the item keeps using your active synthesizer.</p>
 
 <h3 id="nvda-sounds">Replacing NVDA's own sounds</h3>
-<p>NVDA plays sounds of its own for some events, from the waves folder in its program folder: when it switches between browse mode and focus mode, when it starts and exits, when auto-suggestions appear and close, for spelling errors, when it logs an error, when the screen curtain turns on or off, and for Remote Access. The <strong>NVDA sounds</strong> category lists each of them by the event it reports. Item details names the file NVDA plays and the NVDA option that turns that sound on.</p>
+<p>NVDA plays sounds of its own for some events, from the waves folder in its program folder: when it switches between browse mode and focus mode, when it starts and exits, when auto-suggestions appear and close, for spelling or grammar errors, when it logs an error, when the screen curtain turns on or off, and for Remote Access (plus any newer WAV files found in NVDA's waves folder). The <strong>NVDA sounds</strong> category lists each of them by the event it reports. Item details names the file NVDA plays and the NVDA option that turns that sound on.</p>
 <ol>
 <li>Select the event in the NVDA sounds category.</li>
 <li>Press <strong>Play sound</strong> to hear NVDA's own sound.</li>
@@ -536,17 +606,17 @@ li { margin: .25em 0; }
 <p>ClassicSpeech replaces NVDA's report current focus command with its own announcement. It uses your verbosity settings and always includes the object's shortcut key when there is one. Press <kbd>NVDA+Tab</kbd> twice quickly to spell the announcement and copy it to the clipboard.</p>
 <p><strong>Insert+Tab reports</strong>, in General Settings on the <a href="#misc">Misc</a> page, chooses whether the command reports the focused object or the navigator object, or runs NVDA's own command. When the speech processing hook is off, NVDA's own command runs.</p>
 <h3 id="default-button">Default button: NVDA+E</h3>
-<p>Says the default button of the current dialog: the button that <kbd>Enter</kbd> presses after you change something in one of the dialog's other controls, for example "Default button OK". If there isn't one, you hear "No default button".</p>
-<p>ClassicSpeech names the dialog's default button even while focus is on another button. For example, on the Cancel button of a file dialog you hear "Default button Open". Pressing <kbd>Enter</kbd> on a button still presses that button.</p>
+<p>Reports the focused push button or split button first, for example "Default button Cancel" when Cancel has focus, even if the dialog designates Open or Details as its default. Disabled or hidden buttons are not eligible. When focus is on another kind of control, ClassicSpeech finds the dialog's default button using the detection below. If none can be resolved, you hear "No default button".</p>
+<p>This is a focused-button priority rule, not a prediction of every program's <kbd>Enter</kbd> handling. For example, NVDA settings can handle <kbd>Enter</kbd> as OK even while another button has focus; this command still reports the focused button. The optional automatic "default" announcement on focus continues to mark only the dialog's own default button.</p>
 <p>ClassicSpeech finds the default button in:</p>
 <ul>
-<li>NVDA's and ClassicSpeech's own dialogs. In NVDA's settings dialogs this is OK, which <kbd>Enter</kbd> presses from any control.</li>
+<li>NVDA's and ClassicSpeech's own dialogs. With focus on a non-button control in NVDA's settings dialogs, this is OK.</li>
 <li>Standard Windows dialogs, such as Open and Save As in LibreOffice, Notepad and most other programs, message boxes and property sheets. A split button, such as the Open button of the file dialog, counts too.</li>
 <li>Dialogs of other programs whose buttons report the default state, such as LibreOffice's own dialogs and Microsoft Office dialogs.</li>
 <li>Web forms: the button that <kbd>Enter</kbd> presses in the form's edit fields, when the browser reports it.</li>
 </ul>
-<p>In many programs, a button counts as the default only while it has focus, so the dialog's own default button can't be read while you are on another button. ClassicSpeech remembers it from when focus was in another control of the dialog. If focus has only been on buttons since the dialog opened, you hear, for example, "No default button known. Enter presses Cancel". Move to an edit field or another control and press <kbd>NVDA+E</kbd> again.</p>
-<p>When neither Windows nor the program reports a default button, ClassicSpeech looks at the dialog's buttons on the screen, the way a sighted person tells them apart: many dialogs fill their default button, or draw its border, in the accent color. If exactly one button stands out that way, you hear, for example, "Default button Save, by appearance". This check needs the dialog on the screen. While NVDA's Screen Curtain is on, ClassicSpeech can't see the buttons, and you hear "No default button found. Turn off Screen Curtain so ClassicSpeech can check how the buttons look." ClassicSpeech only compares the colors of the buttons; nothing is saved. Focus speech never uses this check.</p>
+<p>ClassicSpeech retains the dialog's default-button detection and remembers defaults seen while focus was on a non-button control. The focused-button query does not replace that remembered value: move to an edit field or another non-button control and press <kbd>NVDA+E</kbd> to query the dialog's own default.</p>
+<p>When no eligible button has focus and neither Windows nor the program reports a default button, ClassicSpeech looks at the dialog's buttons on the screen, the way a sighted person tells them apart: many dialogs fill their default button, or draw its border, in the accent color. If exactly one button stands out that way, you hear, for example, "Default button Save, by appearance". This check needs the dialog on the screen. While NVDA's Screen Curtain is on, ClassicSpeech can't see the buttons, and you hear "No default button found. Turn off Screen Curtain so ClassicSpeech can check how the buttons look." ClassicSpeech only compares the colors of the buttons; nothing is saved. Focus speech never uses this check.</p>
 <h3 id="page-summary-command">Page summary: NVDA+Shift+U</h3>
 <p>In browse mode, speaks the element counts chosen on the <a href="#page-summary">Page Summary</a> page. Elsewhere, you hear "Page summary is not available here."</p>
 
@@ -559,6 +629,7 @@ li { margin: .25em 0; }
 </thead>
 <tbody>
 <tr><td>Opens ClassicSpeech settings</td><td>None</td></tr>
+<tr><td>Opens ClassicSpeech Presentation Presets</td><td>None</td></tr>
 <tr><td>Opens ClassicSpeech Web / Browse Mode Settings</td><td>None</td></tr>
 <tr><td>Opens ClassicSpeech Voice Profiles</td><td>None</td></tr>
 <tr><td>Opens ClassicSpeech Speech and Sound Schemes</td><td>None</td></tr>
@@ -567,6 +638,8 @@ li { margin: .25em 0; }
 <tr><td>Resets all ClassicSpeech settings and restores the NVDA settings it changed</td><td>None</td></tr>
 <tr><td>Turns ClassicSpeech speech and sound schemes on or off</td><td>None</td></tr>
 <tr><td>Switches to the next ClassicSpeech speech and sound scheme</td><td>None</td></tr>
+<tr><td>Label focused control</td><td>None</td></tr>
+<tr><td>Label navigator object</td><td>None</td></tr>
 <tr><td>Speaks the current object. Press twice quickly to spell and copy it</td><td><kbd>NVDA+Tab</kbd></td></tr>
 <tr><td>Announces the default button in the current dialog</td><td><kbd>NVDA+E</kbd></td></tr>
 <tr><td>Reports selected Browse Mode element counts for the current page</td><td><kbd>NVDA+Shift+U</kbd></td></tr>
@@ -597,9 +670,9 @@ li { margin: .25em 0; }
 <ul>
 <li>If the published version is newer, it offers the update.</li>
 <li>If the versions match, it reports that ClassicSpeech is up to date. A changed package published with the same version number is not offered again.</li>
-<li>If your installed version is newer, for example a local 2.0 build while GitHub still publishes 1.01, it reports both versions and explains that no update is available. This does not mean your local build has been published.</li>
+<li>If your installed version is newer, for example a local test build ahead of the latest published release, it reports both versions and explains that no update is available. This does not mean your local build has been published.</li>
 </ul>
-<p>To switch channels, choose <strong>Update from:</strong>, accept the settings, then run <strong>Check for Updates...</strong>. A manual channel-switch offer identifies the installed and target channels and versions and warns that the target may be numerically lower. This supports returning from a date-version dev build to stable 2.01. Automatic checks never switch channels. Development builds may be unstable. Choosing a channel alone does not install it: you must accept the download and NVDA's own installation and compatibility checks.</p>
+<p>To switch channels, choose <strong>Update from:</strong>, accept the settings, then run <strong>Check for Updates...</strong>. A manual channel-switch offer identifies the installed and target channels and versions and warns that the target may be numerically lower. This supports returning from a date-version dev build to the current stable release. Automatic checks never switch channels. Development builds may be unstable. Choosing a channel alone does not install it: you must accept the download and NVDA's own installation and compatibility checks.</p>
 <p>New packages record their installed build channel separately from this preference. Older date/run packages without that metadata are treated as unknown and require a manual channel transition. Equal versions are not offered repeatedly; replacing one with a different package of the same version requires downloading it yourself.</p></li>
 <li>With <strong>Check for updates automatically:</strong> checked on the <a href="#advanced">Advanced</a> page, ClassicSpeech checks once a day, about 30 seconds after NVDA starts. It says nothing unless there is an update.</li>
 </ul>
@@ -620,6 +693,7 @@ li { margin: .25em 0; }
 <p>Updating keeps all your ClassicSpeech settings, voice profiles and schemes. To check for updates, ClassicSpeech contacts GitHub (api.github.com and github.com). It sends only what any web request sends, plus the ClassicSpeech version, and nothing about you or your settings.</p>
 
 <h3 id="whats-new-in-the-add-on-store">What's new in the Add-on Store</h3>
+<p>Development packages include accumulated development changes in these notes, rather than repeating the stable release changelog. They are experimental builds. Each published version keeps the notes from its source commit; stable release notes remain separate.</p>
 <p>Every ClassicSpeech release also tells NVDA what is new in it, and NVDA 2026.1 and later show those notes in the Add-on Store. Press <kbd>NVDA+N</kbd>, then choose Tools, then Add-on Store, and move to ClassicSpeech in the list. Press the <kbd>Applications</kbd> key or <kbd>Shift+F10</kbd>, then choose <strong>What's new</strong>.</p>
 <p>NVDA opens the notes in a window titled "Changes for" followed by the version. You read it in browse mode, like a web page. Its <strong>Copy</strong> button (<kbd>Control+Shift+C</kbd>) copies the notes, and its <strong>Close</strong> button closes the window.</p>
 <ul>
@@ -636,8 +710,9 @@ li { margin: .25em 0; }
 <tr><th scope="col">File or folder</th><th scope="col">What it holds</th></tr>
 </thead>
 <tbody>
-<tr><th scope="row">settings.ini</th><td>Every ClassicSpeech setting: the pages of General Settings and Web / Browse Mode Settings, verbosity profiles, the Token Editor, key labels, voice profiles, and which speech and sound scheme is active. For an installed copy of NVDA, its full name is <strong>%APPDATA%\nvda\ClassicSpeech\settings.ini</strong>. It has the same format as NVDA's own nvda.ini, and you can read it in Notepad.</td></tr>
+<tr><th scope="row">settings.ini</th><td>Every ClassicSpeech setting: the pages of General Settings and Web / Browse Mode Settings, verbosity profiles, the Token Editor, key labels, Presentation Presets, voice profiles, and which speech and sound scheme is active. For an installed copy of NVDA, its full name is <strong>%APPDATA%\nvda\ClassicSpeech\settings.ini</strong>. It has the same format as NVDA's own nvda.ini, and you can read it in Notepad.</td></tr>
 <tr><th scope="row">Schemes</th><td>One folder for each speech and sound scheme, with its sounds. See <a href="#scheme-folders">Where schemes are kept</a>.</td></tr>
+<tr><th scope="row">Labels</th><td>Your saved Custom Labels and automatic-labeling options, in <strong>Labels\library.json</strong>. This personal folder is kept when you reset or remove ClassicSpeech. See <a href="#custom-labels">Custom Labels</a>.</td></tr>
 <tr><th scope="row">nvda-settings-backup.json</th><td>The NVDA settings ClassicSpeech has changed, and the value each one had before. ClassicSpeech uses it to put NVDA back when you reset or remove ClassicSpeech. See <a href="#nvda-settings-changed">NVDA settings ClassicSpeech changes</a>.</td></tr>
 </tbody>
 </table>
@@ -664,7 +739,7 @@ li { margin: .25em 0; }
 <p>Close the ClassicSpeech settings dialogs first. A dialog asks "Do you really want to reset all ClassicSpeech settings?", because you can't undo a reset. Press <strong>Yes</strong> to reset, or <strong>No</strong>, the default, to keep everything as it is. To keep your schemes or voice profiles, <a href="#sharing-schemes">export your schemes</a> and <a href="#sharing-voice-profiles">export your voice profiles</a> first. When you press Yes, ClassicSpeech:</p>
 <ol>
 <li>puts back each NVDA setting it changed, with the value it had before, in your normal configuration and in each configuration profile where it changed one;</li>
-<li>deletes the ClassicSpeech folder, including settings.ini, every scheme and the sounds copied into your schemes, and any [classicSpeech] section an earlier version left in nvda.ini;</li>
+<li>deletes ClassicSpeech settings in the ClassicSpeech folder, including settings.ini, Presentation Presets, every scheme and the sounds copied into your schemes, and any [classicSpeech] section an earlier version left in nvda.ini, while keeping <strong>Labels\library.json</strong>;</li>
 <li>starts again with its default settings;</li>
 <li>saves NVDA's configuration, so the reset lasts even if NVDA doesn't save its configuration when it exits.</li>
 </ol>

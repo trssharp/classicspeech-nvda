@@ -129,7 +129,11 @@ class SemanticCleanup:
 		focus = api.getFocusObject()
 		focus_role_key = self._get_object_role_key(focus)
 		if not focus_role_key:
-			return semantic_tokens
+			return [
+				self._demote_role_token(token)
+				if token.kind == TOKEN_ROLE and (getattr(token, "meta", {}) or {}).get("roleCandidates")
+				else token for token in semantic_tokens
+			]
 
 		# Dialog ancestry is only needed for a spoken "dialog" role token.
 		in_dialog_cache = []
@@ -144,6 +148,16 @@ class SemanticCleanup:
 			if token.kind != TOKEN_ROLE:
 				validated.append(token)
 				continue
+
+			# A shared translated label is not evidence for either enum identity.
+			# Bind it only to an actual focused member of that native candidate set.
+			candidates = (getattr(token, "meta", {}) or {}).get("roleCandidates", ())
+			if candidates:
+				focus_role_name = str(getattr(getattr(focus, "role", None), "name", "")).lower()
+				if focus_role_name not in candidates:
+					validated.append(self._demote_role_token(token))
+					continue
+				token = token.clone(raw=focus_role_name)
 
 			token_role_key = self._normalize_role_key(getattr(token, "raw", ""))
 			token = self._promote_editable_combo_role_token(token, token_role_key, focus_role_key)

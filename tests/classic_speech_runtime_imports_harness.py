@@ -26,13 +26,13 @@ import classic_speech_nvda_master_harness as nvda_harness  # noqa: E402
 _SHIPPED_INDIRECTLY = {"calendar", "contextvars"}
 
 
-def _imports(path):
+def _imports(path, *, parse=ast.parse):
 	"""Yield ``(top-level module, line)`` for every absolute import in ``path``.
 
 	Imports inside functions and try blocks count too: they fail the same way
 	when they run.
 	"""
-	tree = ast.parse(path.read_text(encoding="utf-8", errors="replace"))
+	tree = parse(path.read_text(encoding="utf-8", errors="replace"))
 	for node in ast.walk(tree):
 		if isinstance(node, ast.Import):
 			for alias in node.names:
@@ -45,10 +45,11 @@ def _modules_nvda_ships(source):
 	"""Return NVDA's own modules plus every module its source imports, which its build bundles."""
 	own = {path.stem for path in source.glob("*.py")}
 	own |= {path.name for path in source.iterdir() if path.is_dir()}
+	from nvda_source_ast import parse_nvda
 	imported = set()
 	for path in source.rglob("*.py"):
 		try:
-			imported |= {name for name, _line in _imports(path)}
+			imported |= {name for name, _line in _imports(path, parse=parse_nvda)}
 		except SyntaxError:
 			continue
 	return own | imported | set(sys.builtin_module_names) | _SHIPPED_INDIRECTLY
@@ -63,6 +64,15 @@ def _runtime_files():
 
 
 class RuntimeImportTests(unittest.TestCase):
+	def test_upstream_exception_lists_preserve_imports_and_unrelated_errors(self):
+		from nvda_source_ast import parse_nvda
+		source = "import numbers\ntry: pass\nexcept AttributeError, ValueError: pass\n"
+		self.assertEqual(ast.dump(parse_nvda(source)), ast.dump(ast.parse(
+			source.replace("AttributeError, ValueError", "(AttributeError, ValueError)")
+		)))
+		with self.assertRaises(SyntaxError):
+			parse_nvda(source + "if : pass\n")
+
 	def test_runtime_code_imports_only_modules_nvda_ships(self):
 		available = _modules_nvda_ships(nvda_harness.NVDA_SOURCE)
 		missing = []

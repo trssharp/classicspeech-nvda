@@ -38,13 +38,13 @@ Git tags and GitHub releases may still carry human-facing labels such as `RC` or
 
 ## Release builds
 
-For an official release, run the workflow manually and fill in **Release version** with a numeric version such as `4.0.0` or `4.0.1`. That value is written into the package manifest and its artifact name is simply:
+For an official stable release, run the workflow manually and fill in **Release version** with the numeric version of `RELEASE_NOTES`, such as `2.02`. That value is written into the package manifest and its artifact name is:
 
 ```text
-ClassicSpeech-4.0.0.nvda-addon
+ClassicSpeech-2.02.nvda-addon
 ```
 
-Leave **Release version** blank for all ordinary main, pull-request, and manual test builds. Those continue to use the generated UTC-date-and-run version.
+Leave **Release version** blank for ordinary main, pull-request, and manual test builds. Those use the generated UTC-date-and-run version. Public `dev` prereleases are built only by `publish-dev.yml` from an explicitly reviewed `dev` commit, tagged `dev-YYYYMMDD.RUN` and packaged with `--channel dev` (see [UPDATE-CHANNELS.md](UPDATE-CHANNELS.md)).
 
 ## What's new in the manifest
 
@@ -56,4 +56,4 @@ The changelog is the `## What's new` section of the release notes named by `RELE
 2. point `RELEASE_NOTES` at it;
 3. run `python scripts/package_addon.py --sync-changelog`, which writes that section into `manifest.ini` as a triple-quoted value.
 
-Packaging stops when the manifest's changelog is missing or is not that section. A release version, the **Release version** above or `--version` given to the script, must also be the version of `RELEASE_NOTES`, so a release can't carry an older release's What's new. Date-and-run builds skip only that last check.
+Packaging stops when the manifest's changelog is missing or is not that section. A stable release version must also match the version of `RELEASE_NOTES`, so a release cannot carry an older release's What's new. Date-and-run builds skip only that version check. Development `--channel dev` packages replace the packaged manifest's changelog with the `## What's new` section of [DEVELOPMENT.md](DEVELOPMENT.md) without modifying the tracked `manifest.ini`.

@@ -14,6 +14,7 @@ from .maps import (
     ALL_SPOKEN_ROLES_LOWER,
     ALL_SPOKEN_STATES_LOWER,
     ROLE_LABEL_ALIASES,
+    ROLE_LABEL_CANDIDATES,
     SPOKEN_TO_ROLE,
     SPOKEN_TO_STATE,
 )
@@ -257,6 +258,8 @@ def classify_tokens(tokens, context=None, protect_first_name=False):
                         raw=SPOKEN_TO_ROLE[spoken_key],
                         spoken=spoken_key,
                         source=[tok],
+                        meta={"roleCandidates": ROLE_LABEL_CANDIDATES[spoken_key]}
+                        if len(ROLE_LABEL_CANDIDATES.get(spoken_key, ())) > 1 else {},
                     )
                 )
                 i += 1

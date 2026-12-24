@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "provider": "MSAA OBJID_CLIENT queried from a separate process",
+  "identity": "container_id + control_id + role; exclude hwnd, title, position, order and state",
+  "cases": [
+    {"case": "primary_button", "container_id": 100, "control_id": 101, "role": 43, "native_name": "", "meaning": "Start task", "clue": "visible text above"},
+    {"case": "primary_checkbox", "container_id": 100, "control_id": 102, "role": 44, "native_name": "", "meaning": "Enable alerts", "clue": "visible text beside"},
+    {"case": "secondary_button", "container_id": 200, "control_id": 101, "role": 43, "native_name": "", "meaning": "Stop task", "clue": "visible text below"},
+    {"case": "ambiguous_button", "container_id": 200, "control_id": 103, "role": 43, "native_name": "", "meaning": "Ambiguous choice", "clue": "equally near left and right text"},
+    {"case": "painted_button", "container_id": 200, "control_id": 104, "role": 43, "native_name": "", "meaning": "Paint-only action", "clue": "painted text above, no accessible label"},
+    {"case": "named_action", "container_id": 200, "control_id": 105, "role": 43, "native_name": "Already named action", "meaning": "Native name override and fallback"}
+  ],
+  "unsupported": {
+    "duplicate": "Two push buttons with ID 999 in container 300; reject both, never first-match",
+    "missing": "Push button with ID 0 in container 300; reject missing identity"
+  }
+}

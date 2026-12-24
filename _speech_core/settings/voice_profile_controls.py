@@ -14,7 +14,25 @@ class ProfileSetting:
 
 
 def _label(setting) -> str:
-	return str(getattr(setting, "displayNameWithAccelerator", getattr(setting, "displayName", setting.id)))
+	label = str(getattr(setting, "displayNameWithAccelerator", getattr(setting, "displayName", setting.id)))
+	# Driver labels belong to NVDA's Voice Settings, where Alt+A may be free.
+	# Both ClassicSpeech hosts already own Apply. Remove only a conflicting
+	# marker: arbitrary third-party/localized labels have no safe replacement
+	# mnemonic without knowing every active control. Keep their text and Tab
+	# access, escaped literal ampersands, and all other driver mnemonics intact.
+	result = []
+	index = 0
+	while index < len(label):
+		if label[index:index + 2] == "&&":
+			result.append("&&")
+			index += 2
+			continue
+		if label[index] == "&" and label[index + 1:index + 2].casefold() == "a":
+			index += 1
+			continue
+		result.append(label[index])
+		index += 1
+	return "".join(result)
 
 
 def _choice_items(value):
@@ -89,6 +107,7 @@ class VoiceProfileControls:
 		# selected voice refresh its inherited dependent values without replacing
 		# the Voice combo that raised the change event.
 		self._controls_by_setting_id = {}
+		self._refresh_depth = 0
 
 	def _include(self, setting):
 		return bool(getattr(setting, "id", "")) and not setting.id.startswith("_")
@@ -106,6 +125,11 @@ class VoiceProfileControls:
 		return ProfileSetting(setting.id, _label(setting), kind, setting)
 
 	def set_value(self, setting_id: str, value) -> None:
+		# EnhancedInputSlider.SetValue synchronously emits EVT_SLIDER. Keep the
+		# native setter/events (including accessibility notifications), but do not
+		# turn display refreshes into explicit edits or audition transactions.
+		if self._refresh_depth:
+			return
 		if setting_id not in {setting.setting_id for setting in self.settings}:
 			raise KeyError(setting_id)
 		self.snapshot[setting_id] = value
@@ -149,7 +173,7 @@ class VoiceProfileControls:
 					control.SetSelection(values.index(self.snapshot.get(setting.id)))
 				except ValueError:
 					control.SetSelection(wx.NOT_FOUND)
-				control.Bind(wx.EVT_CHOICE, lambda evt, item=profile_setting, values=values: self.set_value(item.setting_id, values[evt.GetSelection()]))
+				control.Bind(wx.EVT_CHOICE, lambda evt, key=setting.id: self._choice_changed(evt, key))
 			control.SetName(profile_setting.label.replace("&", ""))
 			controls.append(control)
 			self._controls_by_setting_id[profile_setting.setting_id] = control
@@ -164,7 +188,12 @@ class VoiceProfileControls:
 		when this editor no longer matches its supported schema; the dialog can
 		then take its existing safe rebuild path.
 		"""
-		settings_by_id = {setting.setting_id: setting for setting in self.settings}
+		fresh = tuple(self._make_setting(setting) for setting in getattr(self.driver, "supportedSettings", ()) if self._include(setting))
+		fresh = tuple(setting for setting in fresh if setting is not None)
+		if [(s.setting_id, s.kind) for s in fresh] != [(s.setting_id, s.kind) for s in self.settings]:
+			return False
+		previous = {setting.setting_id: setting for setting in self.settings}
+		settings_by_id = {setting.setting_id: setting for setting in fresh}
 		for setting_id in settings_by_id:
 			if setting_id == skip_setting_id:
 				continue
@@ -178,6 +207,7 @@ class VoiceProfileControls:
 				# Harness controls need only the same setter surface as wx controls.
 				pass
 
+		self._refresh_depth += 1
 		try:
 			for setting_id, profile_setting in settings_by_id.items():
 				if setting_id == skip_setting_id:
@@ -189,6 +219,8 @@ class VoiceProfileControls:
 				elif profile_setting.kind == "boolean":
 					control.SetValue(bool(self.snapshot.get(setting_id, False)))
 				else:
+					if profile_setting.choices != previous[setting_id].choices:
+						control.SetItems([label for _value, label in profile_setting.choices])
 					values = [value for value, _label_text in profile_setting.choices]
 					try:
 						selection = values.index(self.snapshot.get(setting_id))
@@ -197,7 +229,17 @@ class VoiceProfileControls:
 					control.SetSelection(selection)
 		except Exception:
 			return False
+		finally:
+			# Nested synchronous refreshes must not release their caller's guard.
+			self._refresh_depth -= 1
+		self.settings = fresh
 		return True
+
+	def _choice_changed(self, event, setting_id):
+		setting = next(item for item in self.settings if item.setting_id == setting_id)
+		index = event.GetSelection()
+		if 0 <= index < len(setting.choices):
+			self.set_value(setting_id, setting.choices[index][0])
 
 	def _numeric_changed(self, event, profile_setting, control):
 		try:

@@ -43,7 +43,8 @@ from ._speech_core.prosody_routing import (
     wrap_system_notification_sequence,
 )
 from ._speech_core import nvda_settings_backup
-from ._speech_core import settings_file
+from ._speech_core import settings_file, compact_toasts
+from ._speech_core import title_window_state
 from ._speech_core.key_labels import apply_key_labels_live, get_key_label_config, get_key_label_runtime
 from ._speech_core.processors.core_ui import CoreUISpeechProcessor
 from ._speech_core.settings import (
@@ -61,6 +62,7 @@ from ._speech_core.settings.config_core import _forget_normalized_section
 from ._speech_core.settings.profile_config import nvda_settings_set_by_saved_settings
 from ._speech_core.settings.web import WebBrowseSettingsDialog
 from ._speech_core.settings.voice_profiles_dialog import VoiceProfilesDialog
+from ._speech_core.settings.presets.dialog import PresentationPresetsDialog
 from ._speech_core.schemes import store as scheme_store
 from ._speech_core.cancelable import strip_cancelable
 from ._speech_core.history import SpeechHistoryBuffer, consume_history_native_passthrough
@@ -628,8 +630,16 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
         self.history = SpeechHistoryBuffer()
         self._settingsDialog = None
         self._webBrowseDialog = None
+        self._presentationPresetsDialog = None
         self._voiceProfilesDialog = None
         self._schemesDialog = None
+        self._customLabelRuntime = None
+        try:
+            from ._speech_core.custom_labels.runtime import create_runtime
+            self._customLabelRuntime = create_runtime()
+            self._customLabelRuntime.arrivals.debug = self._debug_log
+        except Exception:
+            log.debug("ClassicSpeech: Custom Labels unavailable", exc_info=True)
         self._classicSpeechMenu = None
         self._classicSpeechMenuItem = None
         self._classicSpeechPreferencesMenu = None
@@ -644,8 +654,13 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
         self._install_keyboard_entry_profile_route()
         self._install_mouse_pointer_profile_route()
         self._install_windows_toast_system_route()
+        self._toastArrival = compact_toasts.ToastArrivalRuntime(
+            lambda: bool(getattr(self, "_speechHookRegistered", False)), log
+        )
+        self._toastArrival.install()
         self._install_system_notification_profile_routes()
         self._install_configuration_save_revert_system_routes()
+        self._titleWindowStateRuntime = title_window_state.install()
         self._install_remote_speech_compatibility()
         self._schemeTagger = SchemeTagger(
             is_active=lambda: bool(getattr(self, "_speechHookRegistered", False))
@@ -682,6 +697,33 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
         log.info(f"ClassicSpeech loaded (profile: {defaultProfile}, hook: {self._speechHookRegistered})")
 
     def terminate(self):
+        voices = getattr(self, "_voiceProfilesDialog", None)
+        if voices is not None:
+            try:
+                voices.onCancel(None)
+            except Exception:
+                log.exception("ClassicSpeech: failed to close Voice Profiles during unload")
+            finally:
+                self._voiceProfilesDialog = None
+        customLabels = getattr(self, "_customLabelRuntime", None)
+        if customLabels is not None:
+            try:
+                customLabels.close()
+            except Exception:
+                log.exception("ClassicSpeech: failed to close Custom Labels during unload")
+            finally:
+                self._customLabelRuntime = None
+        presets = getattr(self, "_presentationPresetsDialog", None)
+        if presets is not None:
+            try:
+                presets.onCancel(None)
+            except Exception:
+                log.exception("ClassicSpeech: failed to close Presentation Presets during unload")
+            finally:
+                self._presentationPresetsDialog = None
+        titleRuntime = getattr(self, "_titleWindowStateRuntime", None)
+        if titleRuntime is not None:
+            titleRuntime.restore()
         self._remove_config_reset_handler()
         checker = getattr(self, "_updateChecker", None)
         if checker is not None:
@@ -699,6 +741,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
         self._uninstall_speech_schemes()
         self._uninstall_nvda_sounds()
         self._restore_remote_speech_compatibility()
+        if getattr(self, "_toastArrival", None) is not None:
+            self._toastArrival.restore()
         self._restore_windows_toast_system_route()
         self._restore_system_notification_profile_routes()
         self._restore_configuration_save_revert_system_routes()
@@ -1055,13 +1099,56 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
             return False
         return False
 
+    def _semantic_text_processing_indices(self, sequence):
+        """Protect native labels only on paths that will interpret UI semantics.
+
+        Classify before literal transforms erase label identity. Use indexed
+        copies so repeated equal strings (a name and a state, for example) do
+        not protect one another. Never install aliases for transformed text.
+        """
+        if (
+            self._is_review_cursor_literal_script_active()
+            or self._is_review_cursor_status_script_active()
+            or (self._is_object_navigation_script_active() and not get_object_navigation_processing_enabled())
+            or has_range_marks(sequence)
+            or is_history_list_focus(sequence)
+            or not self.processor.should_process(sequence)
+            or self.processor.should_bypass_literal_review(sequence)
+        ):
+            return set()
+        context = self.processor._get_focus_context()
+        if self.processor._is_spelling_sequence(sequence, context):
+            return set()
+        from ._speech_core.base_classifier import classify_tokens
+
+        class SourceText(str):
+            pass
+
+        indexed = [SourceText(item) if isinstance(item, str) else item for item in sequence]
+        indices = {id(item): index for index, item in enumerate(indexed) if isinstance(item, str)}
+        protect_name = self.processor._should_protect_leading_control_name(sequence)
+        first = next((index for index, item in enumerate(sequence) if isinstance(item, str) and item.strip()), None)
+        # An actual accessible name remains literal even when its spelling is
+        # itself a native state label (including outside a dialog).
+        focus = api.getFocusObject()
+        if first is not None and focus is not None:
+            name = getattr(focus, "name", None)
+            if name and self.processor._normalize_accessible_label_text(sequence[first]) == self.processor._normalize_accessible_label_text(name):
+                protect_name = True
+        tokens = classify_tokens(indexed, context=context, protect_first_name=protect_name)
+        return {
+            indices[id(source)]
+            for token in tokens if token.kind in {"role", "state"}
+            for source in token.source if id(source) in indices
+        }
+
     def _apply_text_processing(self, speechSequence):
         """Apply text-only processors at the speech-hook boundary.
 
-        Text processors operate on literal string data and must be independent
-        from semantic role demotion / formatting bypasses. This lets editor,
-        Say All, and command-wrapped text sequences use the same transformation
-        path while still preserving non-string speech commands.
+        Literal text uses the same transformations across editor, Say All and
+        command-wrapped sequences. Native role/state slots are identified before
+        those transformations so the semantic formatter can still recognize,
+        rename or mute their exact original labels. Names and values stay literal.
         """
         try:
             textProcessor = getattr(self.processor, "text_processor", None)
@@ -1072,9 +1159,15 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
             except Exception:
                 repeatedMode = "unknown"
             allowNumberModes = not self._sequence_is_character_navigation(speechSequence)
+            try:
+                preserveIndices = self._semantic_text_processing_indices(speechSequence)
+            except Exception:
+                log.debug("ClassicSpeech: semantic text protection unavailable", exc_info=True)
+                preserveIndices = ()
             processed = textProcessor.process_literal_sequence(
                 speechSequence,
                 allow_number_modes=allowNumberModes,
+                preserve_indices=preserveIndices,
             )
             if processed != list(speechSequence):
                 speechSequence.clear()
@@ -1283,6 +1376,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
                 output = wrap_keyboard_entry_sequence(speechSequence)
                 self._record_history(rawHistorySequence, output)
                 self._debug_log("typed keyboard/braille entry uses Keyboard profile")
+                if get_debug_logging_enabled():
+                    self._debug_log(f"filter output: {output}")
                 return output
 
             if is_mouse_pointer_profile_routing_active():
@@ -1290,13 +1385,19 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
                 output = wrap_mouse_sequence(speechSequence)
                 self._record_history(rawHistorySequence, output)
                 self._debug_log("mouse pointer feedback uses Mouse profile")
+                if get_debug_logging_enabled():
+                    self._debug_log(f"filter output: {output}")
                 return output
 
             if is_system_notification_profile_routing_active() or self._is_system_voice_script_active():
                 self._clear_hotkey_carryover()
-                output = wrap_system_notification_sequence(speechSequence)
+                # Text-only toast presentation; retain existing routing priority,
+                # raw history, scheme processing and message completion commands.
+                output = wrap_system_notification_sequence(compact_toasts.transform(speechSequence))
                 self._record_history(rawHistorySequence, output)
                 self._debug_log("scoped System notification uses System profile")
+                if get_debug_logging_enabled():
+                    self._debug_log(f"filter output: {output}")
                 return output
 
             if self._is_review_cursor_status_script_active():
@@ -1304,6 +1405,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
                 output = wrap_review_literal_sequence(speechSequence)
                 self._record_history(rawHistorySequence, output)
                 self._debug_log("review cursor status uses Review profile")
+                if get_debug_logging_enabled():
+                    self._debug_log(f"filter output: {output}")
                 return output
 
             self._apply_text_processing(speechSequence)
@@ -1340,6 +1443,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
                 output = wrap_review_literal_sequence(speechSequence)
                 self._record_history(rawHistorySequence, output)
                 self._debug_log("object navigation native sequence uses Review profile")
+                if get_debug_logging_enabled():
+                    self._debug_log(f"filter output: {output}")
                 return output
 
             # A real Review Cursor reading script owns every one of its native
@@ -1351,6 +1456,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
                 output = wrap_review_literal_sequence(speechSequence)
                 self._record_history(rawHistorySequence, output)
                 self._debug_log("review cursor sequence uses Review profile")
+                if get_debug_logging_enabled():
+                    self._debug_log(f"filter output: {output}")
                 return output
 
             # Speech for actual history entries inside our own history dialog is
@@ -1381,6 +1488,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
                 )
                 self._record_history(rawHistorySequence, output)
                 self._debug_log("bypass: NVDA text speech carrying scheme marks")
+                if get_debug_logging_enabled():
+                    self._debug_log(f"filter output: {output}")
                 return output
 
             # Sequence merging is for focus-mode/app control chatter only.
@@ -1412,18 +1521,20 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
                 self._clear_hotkey_carryover()
                 output = (
                     wrap_review_literal_sequence(speechSequence)
-                    if isReviewCursorLiteral
+                    if isReviewCursorLiteral or isObjectNavigation
                     else speechSequence
                 )
                 self._record_history(rawHistorySequence, output)
                 self._debug_log(
-                    "review cursor literal sequence uses Review profile"
-                    if isReviewCursorLiteral
+                    "literal review or object navigation uses Review profile"
+                    if isReviewCursorLiteral or isObjectNavigation
                     else (
                         "bypass: literal review/caret text after text processing "
                         f"(script={self._current_speech_script_name()}): {speechSequence}"
                     ),
                 )
+                if get_debug_logging_enabled():
+                    self._debug_log(f"filter output: {output}")
                 return output
 
             # NVDA's own role/state label markers are dropped before semantic
@@ -1490,6 +1601,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
             preferencesMenu = sysTrayIcon.preferencesMenu
             classicSpeechMenu = wx.Menu()
             generalItem = classicSpeechMenu.Append(wx.ID_ANY, _("General Settings..."))
+            presetsItem = classicSpeechMenu.Append(wx.ID_ANY, _("Presentation Presets..."))
             webItem = classicSpeechMenu.Append(wx.ID_ANY, _("Web / Browse Mode Settings..."))
             voiceProfilesItem = classicSpeechMenu.Append(wx.ID_ANY, _("Voice Profiles..."))
             schemesItem = classicSpeechMenu.Append(wx.ID_ANY, _("Speech and Sound Schemes..."))
@@ -1498,6 +1610,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
             resetItem = classicSpeechMenu.Append(wx.ID_ANY, _("Reset All ClassicSpeech Settings..."))
             submenuItem = preferencesMenu.AppendSubMenu(classicSpeechMenu, _("ClassicSpeech"))
             sysTrayIcon.Bind(wx.EVT_MENU, self.onClassicSpeechGeneralSettingsMenu, generalItem)
+            sysTrayIcon.Bind(wx.EVT_MENU, self.onClassicSpeechPresentationPresetsMenu, presetsItem)
             sysTrayIcon.Bind(wx.EVT_MENU, self.onClassicSpeechWebBrowseSettingsMenu, webItem)
             sysTrayIcon.Bind(wx.EVT_MENU, self.onClassicSpeechVoiceProfilesMenu, voiceProfilesItem)
             sysTrayIcon.Bind(wx.EVT_MENU, self.onClassicSpeechSchemesMenu, schemesItem)
@@ -1507,7 +1620,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
             self._classicSpeechMenu = classicSpeechMenu
             self._classicSpeechMenuItem = submenuItem
             self._classicSpeechMenuItems = [
-                generalItem, webItem, voiceProfilesItem, schemesItem, updateItem, resetItem,
+                generalItem, presetsItem, webItem, voiceProfilesItem, schemesItem, updateItem, resetItem,
             ]
         except Exception:
             self._classicSpeechPreferencesMenu = None
@@ -1572,6 +1685,16 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
     def onClassicSpeechGeneralSettingsMenu(self, evt):
         queueHandler.queueFunction(queueHandler.eventQueue, self._openSettings)
 
+    def onClassicSpeechPresentationPresetsMenu(self, evt):
+        queueHandler.queueFunction(queueHandler.eventQueue, self._openPresentationPresets)
+
+    @scriptHandler.script(
+        description=_("Opens ClassicSpeech Presentation Presets"),
+        category=_("ClassicSpeech"),
+    )
+    def script_openClassicSpeechPresentationPresets(self, gesture):
+        queueHandler.queueFunction(queueHandler.eventQueue, self._openPresentationPresets)
+
     def onClassicSpeechWebBrowseSettingsMenu(self, evt):
         queueHandler.queueFunction(queueHandler.eventQueue, self._openWebBrowseSettings)
 
@@ -1580,6 +1703,25 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 
     def onClassicSpeechSchemesMenu(self, evt):
         queueHandler.queueFunction(queueHandler.eventQueue, self._openSpeechSchemes)
+
+    def chooseNVDAObjectOverlayClasses(self, obj, clsList):
+        runtime = getattr(self, "_customLabelRuntime", None)
+        if runtime is not None:
+            runtime.choose(obj, clsList)
+
+    @scriptHandler.script(
+        description=_("Label focused control"), category=_("ClassicSpeech"),
+    )
+    def script_labelFocusedControl(self, gesture):
+        from ._speech_core.custom_labels.editor import request_editor
+        request_editor(self, api.getFocusObject())
+
+    @scriptHandler.script(
+        description=_("Label navigator object"), category=_("ClassicSpeech"),
+    )
+    def script_labelNavigatorObject(self, gesture):
+        from ._speech_core.custom_labels.editor import request_editor
+        request_editor(self, api.getNavigatorObject(), source="review")
 
     def _outside_nvda_core(self, function):
         """Run ``function`` from wx's event loop, never inside NVDA's core queue.
@@ -1719,6 +1861,15 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
         return self._get_web_page_lifecycle().report_page_orientation(
             document, on_summary, on_fallback
         )
+
+    def event_becomeNavigatorObject(self, obj, nextHandler, isFocus=False):
+        try:
+            runtime = getattr(self, "_customLabelRuntime", None)
+            if runtime is not None and runtime.alive and runtime.arrivals is not None:
+                runtime.arrivals.navigator(obj, isFocus)
+        except Exception:
+            pass
+        nextHandler()
 
     def event_gainFocus(self, obj, nextHandler):
         """Keep NVDA's native focus event first, exactly once."""
@@ -1862,10 +2013,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
             # application does not report it.
             return _("Default button {name}, by appearance").format(name=name)
         if not button.certain:
-            # Translators: NVDA+E cannot tell the dialog's default button,
-            # because the focused button counts as the default for as long as
-            # it has focus; Enter presses that button.
-            return _("No default button known. Enter presses {name}").format(name=name)
+            return _("No default button")
         return _("Default button {name}").format(name=name)
 
     @scriptHandler.script(
@@ -1874,9 +2022,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
     )
     def script_announceDefaultButton(self, gesture):
         try:
-            # The dialog's default button is the one Enter activates after a
-            # change in another control, reported even while focus is on a
-            # different button.
+            # Prefer an eligible focused button; otherwise retain the dialog's
+            # default detection, including the qualified appearance fallback.
             speak_message(self._defaultButtonMessage(self._getDefaultButton()))
         except Exception as e:
             log.error(f"Failed announcing default button: {e}", exc_info=True)
@@ -1988,7 +2135,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
 
     def _open_settings_dialogs(self):
         dialogs = []
-        for name in ("_settingsDialog", "_webBrowseDialog", "_voiceProfilesDialog", "_schemesDialog"):
+        for name in ("_settingsDialog", "_webBrowseDialog", "_presentationPresetsDialog", "_voiceProfilesDialog", "_schemesDialog"):
             dialog = getattr(self, name, None)
             if dialog:
                 dialogs.append(dialog)
@@ -2072,7 +2219,42 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
         nvda_settings_backup.save_nvda_configuration()
         return result
 
+    def _raisePresentationOverlap(self, names):
+        # General owns the preset leaves; Web owns mode indication. Do not let
+        # either dialog's Cancel roll back the other one's accepted changes.
+        # Voice Profiles and Schemes own separate data and remain available.
+        for name in names:
+            dialog = getattr(self, name, None)
+            if dialog:
+                try:
+                    dialog.Raise()
+                    dialog.SetFocus()
+                    return True
+                except RuntimeError:
+                    setattr(self, name, None)
+        return False
+
+    def _onPresentationPresetsDestroyed(self, event):
+        event.Skip()
+        if event.GetEventObject() is self._presentationPresetsDialog:
+            self._presentationPresetsDialog = None
+
+    def _openPresentationPresets(self):
+        if self._raisePresentationOverlap(("_settingsDialog", "_webBrowseDialog", "_presentationPresetsDialog")):
+            return
+        gui.mainFrame.prePopup()
+        try:
+            dialog = PresentationPresetsDialog(gui.mainFrame)
+            self._presentationPresetsDialog = dialog
+            dialog.Bind(wx.EVT_WINDOW_DESTROY, self._onPresentationPresetsDestroyed)
+            dialog.Show()
+        except Exception:
+            gui.mainFrame.postPopup()
+            log.exception("ClassicSpeech: failed to open Presentation Presets")
+
     def _openSettings(self):
+        if self._raisePresentationOverlap(("_presentationPresetsDialog",)):
+            return
         try:
             if self._settingsDialog:
                 try:
@@ -2083,7 +2265,7 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
                     self._settingsDialog = None
 
             gui.mainFrame.prePopup()
-            dlg = ClassicSpeechDialog(gui.mainFrame)
+            dlg = ClassicSpeechDialog(gui.mainFrame, custom_label_runtime=self._customLabelRuntime)
             dlg._popupActive = True
             dlg.Bind(wx.EVT_CLOSE, self._onDialogClosed)
             self._settingsDialog = dlg
@@ -2097,6 +2279,8 @@ class GlobalPlugin(globalPluginHandler.GlobalPlugin):
                 pass
 
     def _openWebBrowseSettings(self):
+        if self._raisePresentationOverlap(("_presentationPresetsDialog",)):
+            return
         try:
             if self._webBrowseDialog:
                 try:

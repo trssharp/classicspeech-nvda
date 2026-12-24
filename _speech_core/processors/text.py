@@ -357,7 +357,7 @@ class TextProcessor:
 		"""Expose the active repeated-character mode for diagnostics."""
 		return get_repeated_character_mode()
 
-	def process_literal_sequence(self, speech_sequence, allow_number_modes: bool = True):
+	def process_literal_sequence(self, speech_sequence, allow_number_modes: bool = True, preserve_indices=()):
 		"""Return a processed copy of a literal speech sequence.
 
 		The first v2 feature is intentionally tiny: if Say All is running and a
@@ -383,7 +383,14 @@ class TextProcessor:
 		message = get_new_line_message()
 		processed = []
 
-		for item in speech_sequence:
+		# The UI hook may identify native semantic label slots before literal
+		# transformations run. Preserve those exact strings, not global aliases;
+		# direct/literal callers still process every string by default.
+		preserve_indices = set(preserve_indices)
+		for index, item in enumerate(speech_sequence):
+			if index in preserve_indices:
+				processed.append(item)
+				continue
 			if isinstance(item, str):
 				shortcut_like = _looks_like_shortcut_text(item)
 				text = item

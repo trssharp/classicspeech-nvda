@@ -2,6 +2,9 @@
 
 from speech.commands import BreakCommand
 import logHandler
+from controlTypes import state as ctStateModule
+
+from .maps import get_native_negative_state_labels
 
 from .prosody_routing import (
 	focus_navigation_prosody_commands,
@@ -24,6 +27,7 @@ from .tokens import (
 	coerce_tokens,
 )
 from .schemes.runtime import label_marker_for_token
+from .processors.numbers import format_position_numbers
 
 log = logHandler.log
 DEBUG = False
@@ -298,16 +302,7 @@ class SpeechFormatter:
 		if bool(meta.get("suppressProfileLabelMute", False)):
 			return False
 
-		candidates = []
-
-		spoken_text = token.text().strip()
-		if spoken_text:
-			candidates.append(spoken_text)
-
-		raw = getattr(token, "raw", None)
-		raw_text = self._normalize_candidate(raw)
-		if raw_text:
-			candidates.append(raw_text)
+		candidates = self._profile_label_candidates(token)
 
 		seen = set()
 		for candidate in candidates:
@@ -393,20 +388,10 @@ class SpeechFormatter:
 		Find a rename for a semantic token.
 
 		For role/state tokens, prefer the concrete spoken label first,
-		then fall back to semantic identity (token.raw). This lets explicit
-		rules like "not checked -> off" win over broader semantic aliases
-		like "checked -> on".
+		then eligible semantic identity (token.raw). Concrete negative rows
+		remain independent of their shared positive state identity.
 		"""
-		candidates = []
-
-		spoken_text = token.text().strip()
-		if spoken_text:
-			candidates.append(spoken_text)
-
-		raw = getattr(token, "raw", None)
-		raw_text = self._normalize_candidate(raw)
-		if raw_text:
-			candidates.append(raw_text)
+		candidates = self._profile_label_candidates(token)
 
 		seen = set()
 		for candidate in candidates:
@@ -422,6 +407,28 @@ class SpeechFormatter:
 				return lower_map[candidate_key]
 
 		return None
+
+	def _profile_label_candidates(self, token):
+		"""Keep negative rows separate while retaining other canonical fallbacks.
+
+		Native negatives share the positive raw ID; object queries may use a
+		concrete negative ID instead. NVDA's translated negative table identifies
+		the former without assuming English prefixes ('off', 'done dragging').
+		"""
+		spoken = token.text().strip()
+		raw = self._normalize_candidate(getattr(token, "raw", None))
+		candidates = [spoken] if spoken else []
+		if token.kind == TOKEN_STATE and spoken and raw:
+			for state, negative in get_native_negative_state_labels().items():
+				if spoken.lower() != str(negative).strip().lower():
+					continue
+				positive = getattr(ctStateModule, "_stateLabels", {}).get(state, "")
+				shared_keys = {state.name.lower(), str(positive).strip().lower()}
+				if raw.lower() in shared_keys and raw.lower() != spoken.lower():
+					return candidates
+		if raw:
+			candidates.append(raw)
+		return candidates
 
 	def _normalize_candidate(self, value):
 		if value is None:
@@ -512,7 +519,8 @@ class SpeechFormatter:
 			# Complete formatter output is owned by the one profile transaction added
 			# by ``format``. Do not inject token-scoped prosody inside it: that
 			# would duplicate Rate/Pitch/Volume and bypass the direct transaction.
-			sequence.append(text)
+			# Position filtering has already run; change presentation only.
+			sequence.append(format_position_numbers(text) if token.kind == TOKEN_POSITION else text)
 
 			# In after-token placement, pauses between tokens are owned by the
 			# preceding token. The final-token option controls the trailing pause.

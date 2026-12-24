@@ -1,25 +1,41 @@
 # ClassicSpeech
 
-ClassicSpeech is an NVDA add-on for configurable speech verbosity, conservative text and number processing, Web / Browse Mode tools, and same-synth Voice Profiles.
+ClassicSpeech is an NVDA add-on for controlling what NVDA says and how it sounds. You can change spoken details, label desktop controls, review speech history, summarize web pages and assign voices or sounds to specific items.
 
-> **Current release:** Download the [latest stable ClassicSpeech release](https://github.com/trssharp/classicspeech-nvda/releases/latest). The `main` branch remains active development; commits after a release may not yet have completed live NVDA validation.
+This guide covers **ClassicSpeech 2.5**. Read [what changed in 2.5](docs/RELEASE-2.5.md) or [download the latest published stable release](https://github.com/trssharp/classicspeech-nvda/releases/latest). Check the version on the release page before installing.
 
 ## Settings access
 
-All ClassicSpeech settings are available from **NVDA menu → Preferences → ClassicSpeech**:
+Press **NVDA+N**, then choose **Preferences → ClassicSpeech**:
 
 - **General Settings**
+- **Presentation Presets**
 - **Web / Browse Mode Settings**
 - **Voice Profiles**
 - **Speech and Sound Schemes**
+- **Check for Updates**
+- **Reset All ClassicSpeech Settings**
 
-The same commands appear in NVDA's **Input Gestures** dialog under the **ClassicSpeech** category, together with commands that turn speech and sound schemes on or off, switch to the next scheme, and open the user guide. They intentionally have **no default gestures**, so they do not compete with gestures supplied by other add-ons. Assign a gesture there only if it suits your configuration.
+These menu commands have no default gestures. To assign one, open **Preferences → Input Gestures** and filter by **ClassicSpeech**. You can also assign gestures for labeling controls, toggling schemes, switching to the next scheme and opening Help.
+
+### Commands to try
+
+- **NVDA+Shift+H** opens speech history. Use **Shift+F11** and **Shift+F12** to review previous and next entries, and **F12** to copy the current entry.
+- **NVDA+Shift+U** reports selected element counts for the current Browse Mode page.
+- **NVDA+E** reports an eligible focused push or split button first, even Cancel. Otherwise it looks for the dialog default. It cannot predict every application's Enter behavior.
+- With **Include window state when reporting the title** enabled in **Misc**, the first **NVDA+T** also reports the window state when available. This option is off by default.
 
 ## User guide
 
-The user guide explains every setting and command. Open it from NVDA's **Add-on Store**: on the **Installed add-ons** tab, select ClassicSpeech, press the Applications key or Shift+F10, and choose **Help**. You can also assign a gesture to **Opens the ClassicSpeech user guide** in Input Gestures. The guide's source is [doc/en/readme.html](doc/en/readme.html).
+The user guide explains every setting and command. Open it from NVDA's **Add-on Store**: on the **Installed add-ons** tab, select ClassicSpeech, press the Applications key or Shift+F10, and choose **Help**. You can also assign a gesture to **Opens the ClassicSpeech user guide** in Input Gestures. The guide's source is [English user guide source](doc/en/readme.html).
 
 ## What it does
+
+### Custom Labels and Presentation Presets
+
+Assign **Label focused control** or **Label navigator object**. Read **Control information**, then press Tab to edit **Custom name**. Save a blank name to remove an override. **General Settings → Custom Labels** lets you manage saved labels and separately enable temporary suggestions during focus or object review. Automatic names are not saved. See [Custom Labels and identification limits](docs/CUSTOM_LABELS.md).
+
+[Presentation Presets](docs/PRESENTATION_PRESETS.md) capture selected settings such as verbosity, token order and key labels. Choose **Load** explicitly: Enter on the list acts like OK. Presets do not switch voices or schemes.
 
 ### Speech verbosity and formatting
 
@@ -48,7 +64,9 @@ Current Voice Profile categories are:
 - **System and notifications** for explicitly scoped NVDA system-origin speech
 - **Document and web formatting**, a voice for any item from NVDA's Document Formatting panel (font attributes, specific fonts and sizes, document information, pages and spacing, table information, headings and each heading level, links, lists, landmarks and other elements)
 
-A Voice Profile may select an exposed Voice or Variant and supported synthesizer settings. ClassicSpeech applies a profile only to an owned complete speech sequence, then restores the active synthesizer settings.
+In the Voice Profiles dialog, you hear the selected category as you edit it. Document and web formatting uses explicit item previews instead. Closing the dialog restores the opening voice. See [how live audition works](docs/VOICE_PROFILE_LIVE_AUDITION.md).
+
+A Voice Profile may select an exposed Voice or Variant and supported synthesizer settings. Untouched categories follow your NVDA voice. Automatic voice changes pause while NVDA suspends configuration profile triggers, such as in the NVDA menu.
 
 **Export voice profiles** saves every synthesizer's profiles in one `.classicspeech-voices` file, and **Import voice profiles** reads one, replacing only the synthesizers and categories it contains.
 
@@ -56,7 +74,7 @@ A document and web formatting voice is used for the announcement and for the tex
 
 ### Speech and Sound Schemes
 
-**Speech and Sound Schemes** works like the JAWS Speech and Sounds Manager. Every NVDA object type and state, unknown objects, unlabeled graphics, window classes you add, and every document formatting and web element option can have:
+You can replace selected NVDA sounds without changing NVDA’s own files. For roles, states, unlabeled graphics, window classes, document formatting and web elements, you can assign:
 
 - a WAV sound, played in addition to the announcement or instead of it;
 - a custom voice.
@@ -77,9 +95,7 @@ Web / Browse Mode Settings provide ClassicSpeech's Web, Page Summary, Page Ready
 
 ### Conservative number processing
 
-Number Processing is opt-in. It changes only standalone whole-number groups, with or without comma separators. Dates, times, currency, phone numbers, fractions, alphanumeric identifiers, and other combined tokens remain native.
-
-For example, `5'5` remains literal rather than becoming `five'five`.
+By default NVDA and your synthesizer read numbers. You can choose digits, pairs or full numbers for standalone whole numbers and recognized Position announcements such as `1 of 1900`. Separate options handle supported dates, currency, ordinals and phone numbers. Combined strings such as `5'5` stay literal.
 
 ## Safety boundaries
 
@@ -92,7 +108,9 @@ For example, `5'5` remains literal rather than becoming `five'five`.
 
 ## Installation and manual testing
 
-The source manifest currently supports NVDA 2025.1 through 2026.2. Download the `.nvda-addon` from the [latest release](https://github.com/trssharp/classicspeech-nvda/releases/latest), open it in Windows Explorer, and accept NVDA's add-on installation prompt. Restart NVDA when prompted.
+The ClassicSpeech 2.5 manifest declares NVDA 2025.1 as the minimum and 2026.3.3 as last tested. Check the requirements of the release you choose. Open its `.nvda-addon` in File Explorer, accept NVDA's installation prompt and restart NVDA when prompted.
+
+For experimental builds, use an official prerelease from [ClassicSpeech releases and prereleases](https://github.com/trssharp/classicspeech-nvda/releases), not an Actions artifact. With no saved choice, published dev builds check dev; stable, unknown, legacy and Scratchpad copies default to stable. To switch, choose the channel in **General Settings → Advanced**, accept it, then use **Check for Updates** and confirm. Automatic checks never switch channels or install updates. See [update channels](docs/UPDATE-CHANNELS.md).
 
 For a manual development test, deploy only a verified source tree to the scratchpad using the process in the [development workflow](docs/DEVELOPMENT-WORKFLOW.md). Do not edit the scratchpad copy as the source of a change.
 
@@ -107,22 +125,16 @@ For ordinary problems, use the [bug-report template](https://github.com/trssharp
 5. expected versus actual speech;
 6. a relevant NVDA log excerpt with personal data removed.
 
-Do not include passwords, API keys, access tokens, private account data, or unredacted sensitive logs in an issue. See [SUPPORT.md](SUPPORT.md) for support boundaries and [SECURITY.md](SECURITY.md) for security reporting.
+Do not include passwords, API keys, access tokens, private account data, or unredacted sensitive logs in an issue. See [support guidelines](SUPPORT.md) for support boundaries and [private vulnerability reporting instructions](SECURITY.md) for security reporting.
 
 ## Development and verification
 
-The source is organized as an NVDA global plugin with an `_speech_core` package. Local harness scripts live under `tests/` and are intentionally excluded from release archives.
+The global plugin uses `_speech_core` and a separate Microsoft Edge app module. With the [development prerequisites](docs/DEVELOPMENT-WORKFLOW.md) in place, run `python scripts/verify.py` from the repository root to compile the source and run each harness in a separate process.
 
-Run the local harness gate from the active source folder:
-
-```bash
-for test in tests/*harness.py; do python "$test"; done
-```
-
-GitHub Actions runs on pull requests, pushes to `main`, and manual workflow dispatches. It compiles the source, runs every harness against a fresh NVDA source checkout, builds a `.nvda-addon` archive, and uploads the archive with its SHA-256 sidecar. CI does not replace live NVDA or synthesizer validation.
+GitHub Actions verifies and packages pull requests, pushes to `main` and manual verification runs. A separate workflow verifies pushes to `dev`. Neither publishes releases or proves live NVDA speech behavior.
 
 See the [development workflow](docs/DEVELOPMENT-WORKFLOW.md), [current status](docs/ROADMAP-STATUS.md), and [versioning guide](docs/VERSIONING.md).
 
 ## License
 
-ClassicSpeech is licensed under the **GNU General Public License, version 2 or later** (`GPL-2.0-or-later`). See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+ClassicSpeech is licensed under the **GNU General Public License, version 2 or later** (`GPL-2.0-or-later`). See the [GPL license](LICENSE) and [attribution notice](NOTICE).

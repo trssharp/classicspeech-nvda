@@ -48,7 +48,11 @@ def shareable_profiles(registry) -> dict:
 		kept = {}
 		for profile_id, record in profiles.items():
 			if profile_id in _PROFILE_IDS:
+				inherited = isinstance(record, dict) and record.get("inheritNVDA") is True
 				record = clean_voice_record(record)
+				if inherited and "baseline" in record and "overrides" in record:
+					record["inheritNVDA"] = True
+					record["baseline"] = {}
 				if record:
 					kept[profile_id] = record
 		if kept:

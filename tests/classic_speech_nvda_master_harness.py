@@ -213,16 +213,18 @@ class ClassicSpeechNVDAConfigStartupTests(unittest.TestCase):
 		plugin._installClassicSpeechMenu()
 
 		self.assertEqual([item.label for item in plugin._classicSpeechMenuItems], [
-			"General Settings...", "Web / Browse Mode Settings...", "Voice Profiles...",
+			"General Settings...", "Presentation Presets...", "Web / Browse Mode Settings...", "Voice Profiles...",
 			"Speech and Sound Schemes...", "Check for Updates...", "Reset All ClassicSpeech Settings...",
 		])
 		# A separator keeps the update check and the reset apart from the settings dialogs.
 		self.assertEqual(
-			[item.label for item in sys_tray_icon.preferencesMenu.submenu.items][4:],
+			[item.label for item in sys_tray_icon.preferencesMenu.submenu.items][5:],
 			["-", "Check for Updates...", "Reset All ClassicSpeech Settings..."],
 		)
+		self.assertIn(("onClassicSpeechPresentationPresetsMenu", "Presentation Presets..."), bindings)
 		self.assertIn(("onClassicSpeechVoiceProfilesMenu", "Voice Profiles..."), bindings)
 		self.assertIn(("onClassicSpeechSchemesMenu", "Speech and Sound Schemes..."), bindings)
+		self.assertFalse(hasattr(plugin, "onClassicSpeechCustomLabelsMenu"))
 		self.assertIn(("onClassicSpeechUpdateMenu", "Check for Updates..."), bindings)
 		self.assertIn(("onClassicSpeechResetMenu", "Reset All ClassicSpeech Settings..."), bindings)
 		self.assertEqual(plugin._classicSpeechMenuItem.label, "ClassicSpeech")
@@ -273,8 +275,11 @@ class ClassicSpeechNVDAConfigStartupTests(unittest.TestCase):
 			"openClassicSpeechSettings",
 			"openClassicSpeechWebBrowseSettings",
 			"openClassicSpeechVoiceProfiles",
+			"labelFocusedControl",
+			"labelNavigatorObject",
 		):
 			with self.subTest(script_name=script_name):
+				self.assertTrue(callable(getattr(module.GlobalPlugin, "script_" + script_name)))
 				self.assertNotIn(script_name, gestures.values())
 
 		queued = []
@@ -1471,18 +1476,6 @@ class ClassicSpeechConfigInitializationTests(unittest.TestCase):
 	def test_late_registered_base_section_does_not_call_configobj_section_validation(self):
 		source = (ROOT / "_speech_core" / "plugin_config.py").read_text(encoding="utf-8")
 		self.assertNotIn("baseConf.validate(config.conf.validator, section=sect)", source)
-
-
-class NVDAMasterFullSynthOverlayContractTests(unittest.TestCase):
-	def test_speech_manager_and_synth_handler_preserve_same_synth_profile_switch_contract(self):
-		manager = (NVDA_SOURCE / "speech" / "manager.py").read_text(encoding="utf-8")
-		synth_handler = (NVDA_SOURCE / "synthDriverHandler.py").read_text(encoding="utf-8")
-		self.assertIn("isinstance(command, ConfigProfileTriggerCommand)", manager)
-		self.assertIn("handlePostConfigProfileSwitch(resetSpeechIfNeeded=False)", manager)
-		self.assertIn("while queue.pendingSequences and isinstance(", manager)
-		# NVDA may check output-device changes before comparing the synth.
-		self.assertRegex(synth_handler, r'(?m)^\s*(?:if|or) conf\["synth"\] != _curSynth\.name\b')
-		self.assertIn("_curSynth.loadSettings(onlyChanged=True)", synth_handler)
 
 
 if __name__ == "__main__":

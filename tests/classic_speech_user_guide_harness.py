@@ -171,6 +171,13 @@ class UserGuideDocumentTests(unittest.TestCase):
 			for name in _category_names(relative_path):
 				self.assertIn(name, headings, f"no guide section for the {name} page")
 
+	def test_guide_storage_and_channel_sections_stay_current(self):
+		guide = _parse_guide().text
+		for expected in ("Presets", "Labels", "Control information (Alt+X)", "Remove custom label"):
+			self.assertIn(expected, guide)
+		for stale in ("while GitHub still publishes 1.01", "returning from a date-version dev build to stable 2.0"):
+			self.assertNotIn(stale, guide)
+
 	def test_guide_names_the_supported_nvda_versions(self):
 		expected = (
 			f"NVDA {_manifest_value('minimumNVDAVersion')} through {_manifest_value('lastTestedNVDAVersion')}"

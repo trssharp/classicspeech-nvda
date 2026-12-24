@@ -17,22 +17,9 @@ log = logHandler.log
 
 
 def _to_plain_data(value):
-	if hasattr(value, "dict") and callable(value.dict):
-		try:
-			value = value.dict()
-		except Exception:
-			pass
-
-	if isinstance(value, dict):
-		return {k: _to_plain_data(v) for k, v in value.items()}
-
-	if isinstance(value, (list, tuple)):
-		return [_to_plain_data(v) for v in value]
-
-	try:
-		return copy.deepcopy(value)
-	except Exception:
-		return value
+	"""Copy owned settings literally, including nested ConfigObj sections."""
+	from ..config_raw import to_plain_data
+	return to_plain_data(value)
 
 
 def _normalize_late_registered_boolean_values(section, spec):
