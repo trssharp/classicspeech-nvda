@@ -2,7 +2,7 @@
 
 ClassicSpeech is an NVDA add-on for controlling what NVDA says and how it sounds. You can change spoken details, label desktop controls, review speech history, summarize web pages and assign voices or sounds to specific items.
 
-**For everyday use**, download the [latest stable ClassicSpeech release](https://github.com/trssharp/classicspeech-nvda/releases/latest). This README describes `dev`, not the contents of that download. See the [rolling development changes](docs/DEVELOPMENT.md) for experimental features. A commit on `dev` does not automatically produce a public prerelease.
+This guide covers **ClassicSpeech 2.5**. Read [what changed in 2.5](docs/RELEASE-2.5.md) or [download the latest published stable release](https://github.com/trssharp/classicspeech-nvda/releases/latest). Check the version on the release page before installing.
 
 ## Settings access
 
@@ -108,7 +108,7 @@ By default NVDA and your synthesizer read numbers. You can choose digits, pairs 
 
 ## Installation and manual testing
 
-The development manifest declares NVDA 2025.1 as the minimum and 2026.2 as last tested. Check the requirements of the release you choose. Open its `.nvda-addon` in File Explorer, accept NVDA's installation prompt and restart NVDA when prompted.
+The ClassicSpeech 2.5 manifest declares NVDA 2025.1 as the minimum and 2026.3.3 as last tested. Check the requirements of the release you choose. Open its `.nvda-addon` in File Explorer, accept NVDA's installation prompt and restart NVDA when prompted.
 
 For experimental builds, use an official prerelease from [ClassicSpeech releases and prereleases](https://github.com/trssharp/classicspeech-nvda/releases), not an Actions artifact. With no saved choice, published dev builds check dev; stable, unknown, legacy and Scratchpad copies default to stable. To switch, choose the channel in **General Settings → Advanced**, accept it, then use **Check for Updates** and confirm. Automatic checks never switch channels or install updates. See [update channels](docs/UPDATE-CHANNELS.md).
 

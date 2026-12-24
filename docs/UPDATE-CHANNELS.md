@@ -45,13 +45,12 @@ The existing stable `verify-and-package.yml` is unchanged.
 The manual publisher is registered on the default branch, `main` (workflow-only
 enablement `e53860e`). Dispatch **main**, supplying the reviewed full dev SHA;
 main's workflow validates and checks out that SHA explicitly. Its build scripts,
-notes and runtime all come from the pinned dev checkout, not main. The dev-branch
-workflow retains its dev-dispatch guard; do not copy it wholesale over main's
-adapted workflow.
+notes and runtime all come from the pinned dev checkout, not main. Both branches
+carry the same main-only dispatch guard. Do not dispatch from dev.
 
 `main` generates release notes with `python -m scripts.dev_release_notes --version
 "$version" --commit "$COMMIT" --output release-assets/notes.md` from the pinned
-`dev` checkout (`b886f4b`), while retaining its dispatch guards and commit-keyed
+`dev` checkout, while retaining its dispatch guards and commit-keyed
 artifact names. Every ClassicSpeech workflow runs on Python 3.15.3, matching
 current NVDA master.
 
