@@ -19,7 +19,7 @@ APP_MODULE_DIRECTORIES = ("appModules",)
 # NVDA's Add-on Store Help opens doc/<language>/<docFileName> from the add-on root.
 DOC_DIRECTORIES = ("doc",)
 LOCALE_DIRECTORIES = ("locale",)
-RELEASE_NOTES = "RELEASE-2.0.md"
+RELEASE_NOTES = "RELEASE-2.02.md"
 DEVELOPMENT_NOTES = "DEVELOPMENT.md"
 # NVDA 2026.1 and later show the manifest's changelog, rendered from Markdown, when you choose
 # "What's new" for an add-on in the Add-on Store. Every release's changelog is this section of
